@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-6",
+    date: "2026-11-29",
+    title: "Sticky messages, timers and the update log",
+    summary: "Keep messages at the bottom of a channel, post on a schedule, and read every INFERA update in the dashboard.",
+    features: [
+      "Sticky messages: one per channel, reposted after a quiet moment so busy chats stay clean. Text or embed.",
+      "Timers: repeating messages from every 5 minutes to every week, with 'only when active' and 'delete previous'.",
+      "Manage both under Community → Sticky & Timers, or with stick, unstick, stickies, timer, timers, timerpause and timerdelete.",
+      "New Updates page in the dashboard with the full INFERA update history.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-5",
     date: "2026-11-29",
     title: "Applications and ban appeals",

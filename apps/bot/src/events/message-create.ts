@@ -7,6 +7,7 @@ import { runCommand } from "../lib/command-runner";
 import { ensureGuild, readConfig } from "../lib/guilds";
 import { sendBoostNotification } from "../lib/boost";
 import { handleUwuLock } from "../lib/uwulock";
+import { handleStickyMessage } from "../lib/posting";
 import { grantMessageXp } from "../lib/leveling";
 import { toPermissionInput } from "../lib/permissions";
 
@@ -101,6 +102,7 @@ export async function onMessageCreate(client: InferaClient, message: Message): P
     if (!message.author.bot && !message.system) await handleDmCommand(client, message);
     return;
   }
+  if (!message.system) void handleStickyMessage(client, message).catch(() => undefined);
   if (message.author.bot || message.system) return;
 
   const guild = message.guild;

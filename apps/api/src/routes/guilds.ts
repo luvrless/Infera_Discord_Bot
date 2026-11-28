@@ -1,4 +1,4 @@
-import { ErrorCode, InferaError, configSchemaDocument, defaultConfig } from "@infera/shared";
+import { ErrorCode, InferaError, RELEASES, configSchemaDocument, defaultConfig } from "@infera/shared";
 import { guildMemberCount } from "@infera/services";
 import type { FastifyPluginAsync } from "fastify";
 import { BASE_PATH, db, services } from "../lib/config";
@@ -441,6 +441,24 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
       }
     }
     return { alerts, bot: status, guilds: guilds.length };
+  });
+
+  /** Public release log for the dashboard's Updates page. */
+  app.get(`${BASE_PATH}/changelog`, async (_request, reply) => {
+    void reply.header("cache-control", "public, max-age=300");
+    return {
+      releases: RELEASES.map((release) => ({
+        version: release.version,
+        date: release.date,
+        title: release.title,
+        summary: release.summary,
+        features: release.features ?? [],
+        fixes: release.fixes ?? [],
+        system: release.system ?? [],
+        downtime: release.downtime ?? null,
+        major: Boolean(release.major),
+      })),
+    };
   });
 
   app.get(`${BASE_PATH}/status`, async () => {

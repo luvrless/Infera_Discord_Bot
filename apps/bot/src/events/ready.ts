@@ -8,6 +8,7 @@ import { startHeartbeat } from "../lib/heartbeat";
 import { deliverUpdateNotices } from "../lib/update-notices";
 import { primeInvites } from "../lib/invites";
 import { startStoreLoop } from "../lib/stores";
+import { startTimerLoop } from "../lib/posting";
 
 const log = createLogger("bot:ready");
 
@@ -43,6 +44,7 @@ export async function onReady(client: InferaClient): Promise<void> {
 
   startHeartbeat(client);
   startStoreLoop(client);
+  startTimerLoop(client);
   void primeInvites(client).catch((error: unknown) => log.warn({ err: error }, "invite snapshot failed"));
 
   // Operator panel: presence and blacklisted servers, refreshed every minute.
