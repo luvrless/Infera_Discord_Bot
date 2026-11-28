@@ -157,33 +157,67 @@ const general: CommandDefinition[] = [
   },
   {
     name: "serverinfo",
-    description: "Display detailed information about this server.",
+    description: "Server info: this server, or any server by invite link or ID (works in DMs too).",
     category: "general",
+    aliases: ["si", "guildinfo", "server"],
+    usage: "serverinfo [invite or server ID]",
+    guildOnly: false,
     slash: true,
+    slashOptions: [{ name: "server", description: "Invite link/code or server ID (empty = this server)", type: "string", required: false }],
     async execute(ctx) {
-      const guild = ctx.requireGuild();
-      const owner = await guild.fetchOwner().catch(() => null);
-      const channels = guild.channels.cache.size;
-      const roles = guild.roles.cache.size;
-      const emojis = guild.emojis.cache.size;
+      const input = ctx.args.join(" ").trim();
+      const local = !input && ctx.guild ? ctx.guild : /^\d{17,20}$/.test(input) ? ctx.client.guilds.cache.get(input) ?? null : null;
+      if (local) {
+        const owner = await local.fetchOwner().catch(() => null);
+        return ctx.reply({
+          embeds: [
+            embed({
+              title: local.name,
+              description: local.description ?? undefined,
+              thumbnail: local.iconURL({ size: 256 }) ?? undefined,
+              image: local.bannerURL({ size: 1024 }) ?? undefined,
+              fields: [
+                { name: "Owner", value: owner ? `${owner.user.tag}` : local.ownerId, inline: true },
+                { name: "ID", value: `\`${local.id}\``, inline: true },
+                { name: "Created", value: discordTimestamp(local.createdAt, "D"), inline: true },
+                { name: "Members", value: formatNumber(local.memberCount), inline: true },
+                { name: "Channels", value: formatNumber(local.channels.cache.size), inline: true },
+                { name: "Roles", value: formatNumber(local.roles.cache.size), inline: true },
+                { name: "Emojis", value: formatNumber(local.emojis.cache.size), inline: true },
+                { name: "Boosts", value: `${local.premiumSubscriptionCount ?? 0} (Tier ${local.premiumTier})`, inline: true },
+                { name: "Vanity", value: local.vanityURLCode ? `discord.gg/${local.vanityURLCode}` : "None", inline: true },
+              ],
+            }),
+          ],
+        });
+      }
+      if (!input) return ctx.error("Give an invite link or server ID, e.g. serverinfo discord.gg/abc123");
+      const code = input.replace(/^(https?:\/\/)?(www\.)?(discord\.gg|discord(app)?\.com\/invite)\//i, "").split(/[\s/?#]/)[0] ?? "";
+      if (/^\d{17,20}$/.test(code)) {
+        // A server INFERA isn't in: only its public widget can be read.
+        const widget = await fetch(`https://discord.com/api/v10/guilds/${code}/widget.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null) as { name?: string; presence_count?: number; instant_invite?: string | null } | null;
+        if (!widget?.name) return ctx.error("I'm not in that server and its widget is disabled. Use an invite link instead.");
+        return ctx.reply({ embeds: [embed({ title: widget.name, fields: [{ name: "ID", value: `\`${code}\``, inline: true }, { name: "Online now", value: formatNumber(widget.presence_count ?? 0), inline: true }, ...(widget.instant_invite ? [{ name: "Invite", value: widget.instant_invite, inline: false }] : [])] })] });
+      }
+      const invite = await ctx.client.fetchInvite(code, { withCounts: true } as never).catch(() => null);
+      if (!invite?.guild) return ctx.error("That invite is invalid or expired.");
+      const g = invite.guild;
       return ctx.reply({
         embeds: [
           embed({
-            title: guild.name,
-            thumbnail: guild.iconURL({ size: 256 }) ?? undefined,
-            image: guild.bannerURL({ size: 1024 }) ?? undefined,
+            title: g.name,
+            description: ("description" in g && g.description) || undefined,
+            thumbnail: g.iconURL({ size: 256 }) ?? undefined,
+            image: g.bannerURL({ size: 1024 }) ?? undefined,
             fields: [
-              { name: "Owner", value: owner ? `${owner.user.tag}` : guild.ownerId, inline: true },
-              { name: "ID", value: guild.id, inline: true },
-              { name: "Created", value: discordTimestamp(guild.createdAt, "D"), inline: true },
-              { name: "Members", value: formatNumber(guild.memberCount), inline: true },
-              { name: "Channels", value: formatNumber(channels), inline: true },
-              { name: "Roles", value: formatNumber(roles), inline: true },
-              { name: "Emojis", value: formatNumber(emojis), inline: true },
-              { name: "Boosts", value: `${guild.premiumSubscriptionCount ?? 0} (Tier ${guild.premiumTier})`, inline: true },
-              { name: "Verification", value: String(guild.verificationLevel), inline: true },
+              { name: "ID", value: `\`${g.id}\``, inline: true },
+              { name: "Created", value: discordTimestamp(g.createdAt, "D"), inline: true },
+              { name: "Members", value: invite.memberCount ? formatNumber(invite.memberCount) : "Unknown", inline: true },
+              { name: "Online", value: invite.presenceCount ? formatNumber(invite.presenceCount) : "Unknown", inline: true },
+              { name: "Boosts", value: "premiumSubscriptionCount" in g && g.premiumSubscriptionCount != null ? String(g.premiumSubscriptionCount) : "Unknown", inline: true },
+              { name: "Vanity", value: g.vanityURLCode ? `discord.gg/${g.vanityURLCode}` : "None", inline: true },
+              { name: "Invite", value: `discord.gg/${invite.code}${invite.inviter ? ` · by ${invite.inviter.username}` : ""}${invite.channel ? ` · #${invite.channel.name}` : ""}`, inline: false },
             ],
-            footer: INFERA_NAME,
           }),
         ],
       });
