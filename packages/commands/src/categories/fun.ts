@@ -1,4 +1,5 @@
 import { randomInt } from "@infera/shared";
+import { uwuify } from "@infera/shared";
 import { embed } from "../core/context";
 import type { CommandDefinition } from "../core/types";
 
@@ -113,17 +114,13 @@ const fun: CommandDefinition[] = [
     aliases: ["uwu"],
     usage: "uwuify <text>",
     cooldownMs: 2_000,
+    guildOnly: false,
     slash: true,
     slashOptions: [{ name: "text", description: "Text to uwuify", type: "string", required: true }],
     async execute(ctx) {
       const text = ctx.args.join(" ").trim();
       if (!text) return ctx.error("Provide some text to uwuify.");
-      const out = text
-        .replace(/[rl]/g, "w")
-        .replace(/[RL]/g, "W")
-        .replace(/n([aeiou])/gi, "ny$1")
-        .replace(/ove/gi, "uv");
-      return ctx.reply({ content: `${out.slice(0, 1900)} uwu`, allowedMentions: { parse: [] } });
+      return ctx.reply({ content: uwuify(text).slice(0, 1990), allowedMentions: { parse: [] } });
     },
   },
   {

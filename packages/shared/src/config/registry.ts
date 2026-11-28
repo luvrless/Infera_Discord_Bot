@@ -239,6 +239,10 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   snowflakeList("welcome.autoroles", "welcome", "Roles granted automatically on join."),
 
   // ---------------------------------------------------------------- goodbye
+  // Invite tracker (off by default).
+  bool("invites.enabled", "welcome", false, "Track which invite each new member used."),
+  snowflake("invites.log_channel", "welcome", "Channel that announces who invited each new member."),
+  str("invites.message", "welcome", "{user} joined using **{inviter}**'s invite (`{code}`). They now have **{invites}** invites.", "Join announcement. Placeholders: {user} {inviter} {code} {invites}.", { max: 1000 }),
   // Server boost notifications (independent from welcome/goodbye).
   bool("boost.enabled", "welcome", false, "Announce when someone boosts the server."),
   snowflake("boost.channel_id", "welcome", "Channel for boost notifications."),

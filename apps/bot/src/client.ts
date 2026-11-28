@@ -15,6 +15,8 @@ const INTENTS = [
   GatewayIntentBits.MessageContent,
   GatewayIntentBits.GuildVoiceStates,
   GatewayIntentBits.GuildMessageReactions,
+  GatewayIntentBits.GuildInvites,
+  GatewayIntentBits.DirectMessages,
 ] as const;
 
 function shardIds(env: Env): number[] | undefined {

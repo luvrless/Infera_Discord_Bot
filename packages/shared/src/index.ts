@@ -13,3 +13,4 @@ export * from "./localization";
 export * from "./changelog";
 export * from "./tickets";
 export * from "./operator";
+export * from "./uwu";
