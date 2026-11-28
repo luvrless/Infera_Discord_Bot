@@ -3,6 +3,7 @@ import configuration from "./categories/configuration";
 import economy from "./categories/economy";
 import extras from "./categories/extras";
 import storeCommands from "./categories/stores";
+import applicationCommands from "./categories/applications";
 import fun from "./categories/fun";
 import general from "./categories/general";
 import leveling from "./categories/leveling";
@@ -30,6 +31,7 @@ export const COMMANDS: CommandDefinition[] = [
   ...fun,
   ...extras,
   ...storeCommands,
+  ...applicationCommands,
 ];
 
 // Side-effect registration: importing this package populates the registry used

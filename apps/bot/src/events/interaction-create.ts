@@ -8,6 +8,7 @@ import { toPermissionInput } from "../lib/permissions";
 import { collectSlashArgs } from "../lib/slash-options";
 import { handleTicketInteraction } from "../lib/ticket-interactions";
 import { handleStoreInteraction } from "../lib/stores";
+import { handleAppealInteraction, handleApplicationInteraction } from "../lib/applications";
 
 const log = createLogger("bot:interactions");
 
@@ -151,6 +152,8 @@ export async function onInteractionCreate(
     return;
   }
   if (await handleStoreInteraction(client, interaction)) return;
+  if (await handleApplicationInteraction(client, interaction)) return;
+  if (await handleAppealInteraction(client, interaction)) return;
   if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) && (await handleTicketInteraction(client, interaction))) {
     return;
   }

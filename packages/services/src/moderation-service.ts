@@ -107,10 +107,20 @@ export class ModerationService {
     }
   }
 
-  private async notifyUser(guildId: string, userId: string, content: string): Promise<void> {
+  private async notifyUser(guildId: string, userId: string, content: string, appealable = false): Promise<void> {
     const dmUsers = await this.config.getValue<boolean>(guildId, "moderation.dm_users");
     if (!dmUsers) return;
     try {
+      if (appealable) {
+        const [enabled, linkInDm] = await Promise.all([
+          this.config.getValue<boolean>(guildId, "moderation.appeals_enabled"),
+          this.config.getValue<boolean>(guildId, "moderation.appeals_link_in_dm"),
+        ]);
+        if (enabled && linkInDm !== false) {
+          const base = (process.env.WEB_APP_URL ?? "https://infera.wtf").replace(/\/$/, "");
+          content += `\nThink this was a mistake? Appeal here: ${base}/appeal/${guildId}`;
+        }
+      }
       await this.discord.sendDirectMessage(userId, { content });
     } catch {
       // DMs closed or user unreachable; moderation must still succeed.
@@ -161,6 +171,7 @@ export class ModerationService {
       guildId,
       targetId,
       `You were banned from the server${options.reason ? `: ${options.reason}` : "."}`,
+      true,
     );
     return record;
   }
@@ -264,6 +275,7 @@ export class ModerationService {
       guildId,
       targetId,
       `You received a warning${reason ? `: ${reason}` : "."} You now have ${count} active warning(s).`,
+      true,
     );
     const escalation = await this.applyEscalation(guildId, actorId, targetId, count);
     return { case: record, warning, count, escalation };

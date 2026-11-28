@@ -59,6 +59,14 @@ export interface ApplicationSettings {
   approvedMessage: string;
   rejectedMessage: string;
   announceMessage: string;
+  /** Where the apply panel was posted. */
+  panelChannelId: string | null;
+  panelMessageId: string | null;
+  buttonLabel: string;
+  /** Remove these roles on approval (e.g. "Applicant"). */
+  removeRolesOnApprove: string[];
+  /** Minimum Discord account age to apply. 0 = off. */
+  requireMinAccountAgeDays: number;
 }
 
 export const MAX_APPLICATION_QUESTIONS = 25;
@@ -137,6 +145,11 @@ export function normalizeApplicationSettings(raw: unknown): ApplicationSettings 
     approvedMessage: text(value.approvedMessage, 1000, "Congratulations, your application was approved! 🎉"),
     rejectedMessage: text(value.rejectedMessage, 1000, "Thanks for applying. Unfortunately your application wasn't accepted this time."),
     announceMessage: text(value.announceMessage, 1000, "Welcome {user}, your **{application}** application was approved! 🎉"),
+    panelChannelId: snowflake(value.panelChannelId),
+    panelMessageId: snowflake(value.panelMessageId),
+    buttonLabel: text(value.buttonLabel, 80, "Apply") || "Apply",
+    removeRolesOnApprove: ids(value.removeRolesOnApprove),
+    requireMinAccountAgeDays: int(value.requireMinAccountAgeDays, 0, 3650, 0),
   };
 }
 
@@ -172,4 +185,79 @@ export function validateAppAnswer(question: AppQuestion, answer: string): string
     }
   }
   return null;
+}
+
+/** Custom ids for application components. */
+export const APP_IDS = {
+  apply: (formId: string) => `app:apply:${formId}`,
+  page: (formId: string, page: number) => `app:p:${formId}:${page}`,
+  next: (formId: string, page: number) => `app:next:${formId}:${page}`,
+  decide: (decision: "approve" | "reject" | "info" | "review", submissionId: string) => `app:${decision}:${submissionId}`,
+  reason: (decision: "approve" | "reject" | "info", submissionId: string) => `app:r:${decision}:${submissionId}`,
+  pick: "app:pick",
+};
+
+export interface ApplicationAnswer {
+  questionId: string;
+  question: string;
+  answer: string;
+}
+
+export function fillApplicationMessage(template: string, vars: { user: string; application: string; server: string; reason?: string | null; number?: number }): string {
+  return template
+    .replaceAll("{user}", vars.user)
+    .replaceAll("{application}", vars.application)
+    .replaceAll("{server}", vars.server)
+    .replaceAll("{reason}", vars.reason || "No reason given")
+    .replaceAll("{number}", vars.number !== undefined ? String(vars.number) : "");
+}
+
+/** Raw Discord message for a submission in the review channel. */
+export function renderApplicationReview(input: {
+  formName: string;
+  color: string;
+  submission: { id: string; number: number; userId: string; username: string; avatarUrl: string | null; status: ApplicationStatus; answers: ApplicationAnswer[]; reviewerId: string | null; decisionReason: string | null; createdAt: Date | string; accountCreatedAt?: Date | string | null };
+  mentionRoles?: string[];
+}): Record<string, unknown> {
+  const { submission } = input;
+  const decided = submission.status === "approved" || submission.status === "rejected";
+  const created = Math.floor(new Date(submission.createdAt).getTime() / 1000);
+  const fields = submission.answers.slice(0, 24).map((answer) => ({
+    name: answer.question.slice(0, 256) || "Question",
+    value: (answer.answer.trim() || "*No answer*").slice(0, 1024),
+    inline: false,
+  }));
+  const meta = [`**Applicant:** <@${submission.userId}> (\`${submission.userId}\`)`, `**Submitted:** <t:${created}:f>`];
+  if (submission.accountCreatedAt) meta.push(`**Account created:** <t:${Math.floor(new Date(submission.accountCreatedAt).getTime() / 1000)}:R>`);
+  meta.push(`**Status:** ${APPLICATION_STATUS_LABEL[submission.status]}`);
+  if (submission.reviewerId) meta.push(`**Reviewed by:** <@${submission.reviewerId}>`);
+  if (submission.decisionReason) meta.push(`**Reason:** ${submission.decisionReason.slice(0, 500)}`);
+  const color = decided ? APPLICATION_STATUS_COLOR[submission.status] : Number.parseInt((HEX.test(input.color) ? input.color : "#3B82F6").slice(1), 16);
+  const components = decided
+    ? []
+    : [
+        {
+          type: 1,
+          components: [
+            { type: 2, style: 3, label: "Approve", emoji: { name: "✅" }, custom_id: APP_IDS.decide("approve", submission.id) },
+            { type: 2, style: 4, label: "Reject", emoji: { name: "✖️" }, custom_id: APP_IDS.decide("reject", submission.id) },
+            { type: 2, style: 2, label: "Ask for more info", emoji: { name: "💬" }, custom_id: APP_IDS.decide("info", submission.id) },
+            ...(submission.status === "pending" ? [{ type: 2, style: 2, label: "Mark reviewing", emoji: { name: "👀" }, custom_id: APP_IDS.decide("review", submission.id) }] : []),
+          ],
+        },
+      ];
+  return {
+    content: input.mentionRoles?.length && submission.status === "pending" ? input.mentionRoles.map((id) => `<@&${id}>`).join(" ") : undefined,
+    embeds: [
+      {
+        author: { name: `${submission.username} · ${input.formName} #${submission.number}`.slice(0, 256), ...(submission.avatarUrl ? { icon_url: submission.avatarUrl } : {}) },
+        description: meta.join("\n"),
+        color,
+        fields,
+        footer: { text: `Application ${submission.id}` },
+      },
+    ],
+    components,
+    allowed_mentions: { roles: input.mentionRoles ?? [] },
+  };
 }

@@ -230,16 +230,7 @@ export const moderationRoutes: FastifyPluginAsync = async (app) => {
     if (body.status !== "approved" && body.status !== "rejected") {
       throw new InferaError("status must be approved or rejected", { code: ErrorCode.VALIDATION_ERROR });
     }
-    const existing = await db.moderationAppeal.findFirst({ where: { id: appealId, guildId } });
-    if (!existing) throw new InferaError("Appeal not found", { code: ErrorCode.NOT_FOUND });
-    const updated = await db.moderationAppeal.update({
-      where: { id: appealId },
-      data: {
-        status: body.status,
-        reviewerId: access.session.user.id,
-        reviewNotes: body.notes?.slice(0, 2000) ?? null,
-      },
-    });
+    const result = await services.appeals.decide(guildId, appealId, access.session.user.id, body.status, body.notes ?? null, { guildName: access.userGuild.name });
     await services.audit.record({
       guildId,
       actorId: access.session.user.id,
@@ -248,7 +239,7 @@ export const moderationRoutes: FastifyPluginAsync = async (app) => {
       metadata: { status: body.status },
     });
     hub.broadcast(guildId, "moderation.appeal.updated", { appealId, status: body.status });
-    return { appeal: updated };
+    return { appeal: result.appeal, warnings: result.warnings };
   });
 
   app.post(`${BASE_PATH}/guilds/:guildId/moderation/purge`, async (request) => {

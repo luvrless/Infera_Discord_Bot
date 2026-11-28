@@ -27,6 +27,24 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-5",
+    date: "2026-11-29",
+    title: "Applications and ban appeals",
+    summary: "Build application forms for staff, partners or whitelists, and let punished members appeal from the website.",
+    features: [
+      "Applications (Support → Applications): forms with up to 25 questions, answered in Discord page by page.",
+      "Question types: short and long text, dropdowns, multiple choice, yes/no, numbers, dates and member pickers, with limits and validation.",
+      "Staff review in Discord with Approve, Reject and Ask for info buttons, or from the dashboard inbox with notes and a timeline.",
+      "Approvals can give and remove roles, DM the applicant and post an announcement. Cooldowns, open/close times and submission limits included.",
+      "New /apply and applicationhistory commands.",
+      "Appeals: members appeal bans, timeouts and warnings at infera.wtf/appeal/<server>, even while banned.",
+      "Appeals are posted to a staff channel with Accept/Deny buttons; accepting lifts the punishment and DMs the member.",
+      "Ban and warning DMs include the appeal link when appeals are on.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: true,
+  },
+  {
     version: "2026.11.29-4",
     date: "2026-11-29",
     title: "Store integrations: SellAuth and Sellix",
