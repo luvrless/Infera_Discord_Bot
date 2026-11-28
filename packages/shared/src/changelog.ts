@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-3",
+    date: "2026-11-29",
+    title: "Lookups everywhere",
+    summary: "Roblox lookups and server info now work in DMs and group chats.",
+    features: [
+      "All Roblox lookups (user, avatar, game, group, search, friends, badges) work in DMs and group chats",
+      "Server info accepts an invite link or a server ID and works outside servers",
+    ],
+    downtime: "A few seconds while the bot restarts.",
+    major: false,
+  },
+  {
     version: "2026.11.29-2",
     major: true,
     date: "2026-11-29",
