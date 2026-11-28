@@ -245,3 +245,29 @@ export async function handleApplicationInteraction(client: InferaClient, interac
   }
   return true;
 }
+
+/* ---------------------------------------------------------------- appeals */
+
+/** Accept / deny buttons on appeal review messages. */
+export async function handleAppealInteraction(client: InferaClient, interaction: Interaction): Promise<boolean> {
+  if (!interaction.isButton() || !interaction.customId.startsWith("apl:")) return false;
+  if (!interaction.inCachedGuild()) return true;
+  const [, status, appealId] = interaction.customId.split(":");
+  if ((status !== "approved" && status !== "rejected") || !appealId) return true;
+  const allowed = interaction.memberPermissions.has(PermissionFlagsBits.BanMembers) || interaction.memberPermissions.has(PermissionFlagsBits.ModerateMembers);
+  if (!allowed) {
+    await interaction.reply({ content: "Only moderators can review appeals.", ephemeral: true });
+    return true;
+  }
+  await interaction.deferReply({ ephemeral: true });
+  try {
+    const result = await client.services.appeals.decide(interaction.guildId, appealId, interaction.user.id, status, null, {
+      guildName: interaction.guild.name,
+      message: { channelId: interaction.channelId, messageId: interaction.message.id },
+    });
+    await interaction.editReply(`Appeal ${status === "approved" ? "accepted ✅" : "denied"}.${result.warnings.length ? `\n⚠️ ${result.warnings.join(" · ")}` : ""}`);
+  } catch (error) {
+    await interaction.editReply(error instanceof Error ? error.message : "That didn't work.");
+  }
+  return true;
+}

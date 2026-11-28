@@ -171,6 +171,12 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   bool("moderation.require_reason", "moderation", false, "Require a reason for punishments."),
   enumOf("moderation.case_numbering", "moderation", ["incremental", "random"], "incremental", "Case ID strategy."),
   bool("moderation.appeals_enabled", "moderation", false, "Allow users to submit appeals."),
+  snowflake("moderation.appeals_channel", "moderation", "Channel where new appeals are posted for staff to review."),
+  snowflakeList("moderation.appeals_ping_roles", "moderation", "Roles pinged when a new appeal arrives."),
+  stringList("moderation.appeals_questions", "moderation", "Questions on the appeal form (first 5 are used). Empty uses the default questions."),
+  num("moderation.appeals_cooldown_days", "moderation", 7, "Days before someone can appeal the same case again after a denial.", { min: 0, max: 365 }),
+  bool("moderation.appeals_auto_lift", "moderation", true, "Lift the ban or timeout automatically when an appeal is accepted."),
+  bool("moderation.appeals_link_in_dm", "moderation", true, "Include the appeal link in punishment DMs."),
   num("moderation.warning_expiration_days", "moderation", 0, "Days before a warning expires. 0 never expires.", { min: 0, max: 3650 }),
   base<WarningThreshold[]>(
     "moderation.warning_thresholds",
