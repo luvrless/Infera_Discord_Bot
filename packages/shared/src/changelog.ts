@@ -26,6 +26,7 @@ export interface ReleaseNote {
 }
 
 export const RELEASES: ReleaseNote[] = [
+  { version: "2026.11.29-1", major: false, date: "2026-11-29", title: "Faster dashboard", summary: "Fixed slow or unresponsive dashboard actions caused by Discord rate limits." },
   { version: "2026.11.28-6", major: false, date: "2026-11-28", title: "Platform tooling", summary: "Internal operator tooling." },
   {
     version: "2026.11.28-5",
