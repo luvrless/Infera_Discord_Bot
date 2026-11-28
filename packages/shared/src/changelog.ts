@@ -27,6 +27,23 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-4",
+    date: "2026-11-29",
+    title: "Store integrations: SellAuth and Sellix",
+    summary: "Connect your SellAuth or Sellix store to show live stock in Discord and give buyer roles automatically.",
+    features: [
+      "Connect SellAuth (and Sellix in beta) under Economy → Stores. API keys are encrypted.",
+      "Live stock panels that update themselves, with buy, refresh and claim buttons.",
+      "Members verify purchases with /claim or the Claim purchase button and get buyer roles, including per-product roles.",
+      "Restock and sold-out alerts, with an optional role ping.",
+      "SellAuth webhook: instant sale announcements and sold-out notices.",
+      "New commands: stock, claim, claimpanel and storeclaims.",
+    ],
+    fixes: ["Red delete buttons on the dashboard are styled correctly again."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: true,
+  },
+  {
     version: "2026.11.29-3",
     date: "2026-11-29",
     title: "Lookups everywhere",
