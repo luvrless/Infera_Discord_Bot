@@ -7,6 +7,7 @@ import { ensureGuild, readConfig } from "../lib/guilds";
 import { toPermissionInput } from "../lib/permissions";
 import { collectSlashArgs } from "../lib/slash-options";
 import { handleTicketInteraction } from "../lib/ticket-interactions";
+import { handleStoreInteraction } from "../lib/stores";
 
 const log = createLogger("bot:interactions");
 
@@ -149,6 +150,7 @@ export async function onInteractionCreate(
     else await interaction.reply({ ...(view as object), ephemeral: true } as never).catch(() => undefined);
     return;
   }
+  if (await handleStoreInteraction(client, interaction)) return;
   if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) && (await handleTicketInteraction(client, interaction))) {
     return;
   }

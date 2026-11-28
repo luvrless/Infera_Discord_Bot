@@ -2,6 +2,7 @@ import community from "./categories/community";
 import configuration from "./categories/configuration";
 import economy from "./categories/economy";
 import extras from "./categories/extras";
+import storeCommands from "./categories/stores";
 import fun from "./categories/fun";
 import general from "./categories/general";
 import leveling from "./categories/leveling";
@@ -28,6 +29,7 @@ export const COMMANDS: CommandDefinition[] = [
   ...roblox,
   ...fun,
   ...extras,
+  ...storeCommands,
 ];
 
 // Side-effect registration: importing this package populates the registry used
@@ -46,3 +48,5 @@ export type {
   SlashOption,
   SlashOptionType,
 } from "./core/types";
+
+export { runStoreClaim, pickStore } from "./store-claim";
