@@ -17,6 +17,7 @@ import { PlatformNotificationService } from "./platform-notification-service";
 import { PlatformService } from "./platform-service";
 import { TicketService } from "./ticket-service";
 import { StoreService } from "./store-service";
+import { ApplicationService } from "./application-service";
 
 export interface ServiceContainer {
   db: PrismaClient;
@@ -38,6 +39,7 @@ export interface ServiceContainer {
   reminders: ReminderService;
   scheduler: SchedulerService;
   stores: StoreService;
+  applications: ApplicationService;
 }
 
 export interface ServiceOptions {
@@ -73,6 +75,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const reminders = new ReminderService(db);
   const scheduler = new SchedulerService(db, discord);
   const stores = new StoreService(db, cache);
+  const applications = new ApplicationService(db, discord);
   scheduler.isFrozen = (guildId: string) => platform.isBlacklisted("frozen", guildId);
 
   return {
@@ -95,6 +98,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     reminders,
     scheduler,
     stores,
+    applications,
   };
 }
 
@@ -114,6 +118,7 @@ export { PlatformNotificationService, type PlatformNotificationView } from "./pl
 export { PlatformService } from "./platform-service";
 export { DiscordApi, guildMemberCount } from "./discord-api";
 export { EconomyService } from "./economy-service";
+export { ApplicationService, formView, submissionView, type FormView, type SubmissionView } from "./application-service";
 export { StoreService, type PublicStore, type ClaimResult, type StoreShop } from "./store-service";
 export { GiveawayService } from "./giveaway-service";
 export { LevelingService, levelFromXp, xpForLevel } from "./leveling-service";

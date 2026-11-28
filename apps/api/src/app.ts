@@ -26,6 +26,7 @@ import { moderationRoutes } from "./routes/moderation";
 import { systemRoutes } from "./routes/system";
 import { operatorRoutes } from "./routes/operator";
 import { storeRoutes } from "./routes/stores";
+import { applicationRoutes } from "./routes/applications";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -99,6 +100,7 @@ export function createApp(): FastifyInstance {
   void app.register(dashboardRoutes);
   void app.register(operatorRoutes);
   void app.register(storeRoutes);
+  void app.register(applicationRoutes);
 
   const stopBridge = startRealtimeBridge(app.log);
 
