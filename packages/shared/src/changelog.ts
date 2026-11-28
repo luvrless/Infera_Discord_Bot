@@ -26,6 +26,24 @@ export interface ReleaseNote {
 }
 
 export const RELEASES: ReleaseNote[] = [
+  {
+    version: "2026.11.29-2",
+    major: true,
+    date: "2026-11-29",
+    title: "Invite tracker, uwulock, DM commands and a new help menu",
+    summary: "New features for every server, plus a faster, more reliable dashboard.",
+    features: [
+      "Invite tracker (off by default): see who invited each member, with invites and inviteleaderboard commands.",
+      "uwulock and uwulockremove: lock a member into uwu-speak.",
+      "Use INFERA in DMs and group chats (server-only commands stay hidden there).",
+      "Look up any user, avatar or banner by ID, even outside your server.",
+      "New interactive help menu with categories.",
+      "In your DMs with INFERA, the clear command deletes everything INFERA sent you.",
+      "Commands page: switch commands on and off right in the list.",
+    ],
+    fixes: ["Dashboard buttons and tabs no longer stall when Discord rate-limits a request."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+  },
   { version: "2026.11.29-1", major: false, date: "2026-11-29", title: "Faster dashboard", summary: "Fixed slow or unresponsive dashboard actions caused by Discord rate limits." },
   { version: "2026.11.28-6", major: false, date: "2026-11-28", title: "Platform tooling", summary: "Internal operator tooling." },
   {

@@ -12,6 +12,7 @@ import {
 } from "@infera/shared";
 import { embed } from "../core/context";
 import { registry } from "../core/registry";
+import { helpHome } from "../help-panel";
 import type { CommandDefinition } from "../core/types";
 
 const general: CommandDefinition[] = [
@@ -22,6 +23,7 @@ const general: CommandDefinition[] = [
     aliases: ["h", "commands"],
     usage: "help [command]",
     examples: ["help", "help ban"],
+    guildOnly: false,
     slash: true,
     slashOptions: [{ name: "command", description: "Command to inspect", type: "string", required: false }],
     async execute(ctx) {
@@ -52,31 +54,7 @@ const general: CommandDefinition[] = [
         });
       }
 
-      const categories = registry.byCategory();
-      const fields = Object.entries(categories)
-        .sort(([a], [b]) => a.localeCompare(b))
-        .slice(0, 25)
-        .map(([category, commands]) => ({
-          name: `${category} (${commands.length})`,
-          value: truncate(commands.slice(0, 20).map((command) => `\`${command.name}\``).join(" "), 1024),
-        }));
-
-      return ctx.reply({
-        embeds: [
-          embed({
-            title: ctx.t("commands.general.help.title"),
-            description: `${ctx.t("commands.general.help.description", { prefix: ctx.prefix })}\n**${registry.count()}** canonical commands · **${registry.aliasCount()}** aliases`,
-            fields: [
-              ...fields,
-              {
-                name: "Server setup",
-                value: `Welcome, logging, autoroles, leveling, tickets, automod and security are configured per server in the [INFERA dashboard](${(process.env.WEB_APP_URL ?? INFERA_WEBSITE).replace(/\/$/, "")}/dashboard).`,
-              },
-            ],
-            footer: `${INFERA_NAME} · ${INFERA_WEBSITE}`,
-          }),
-        ],
-      });
+      return ctx.reply(helpHome({ prefix: ctx.prefix, userId: ctx.user.id, avatarUrl: ctx.client.user?.displayAvatarURL({ size: 256 }) ?? null, botName: ctx.client.user?.username }));
     },
   },
   {
@@ -84,6 +62,7 @@ const general: CommandDefinition[] = [
     description: "Check the bot's gateway and round-trip latency.",
     category: "general",
     aliases: ["latency"],
+    guildOnly: false,
     slash: true,
     cooldownMs: 2000,
     async execute(ctx) {
@@ -380,18 +359,23 @@ const general: CommandDefinition[] = [
   },
   {
     name: "avatar",
-    description: "Show a member's avatar.",
+    description: "Show anyone's avatar (server or global).",
     category: "general",
-    aliases: ["av"],
+    aliases: ["av", "pfp"],
+    guildOnly: false,
     slash: true,
-    slashOptions: [{ name: "member", description: "Member whose avatar to show", type: "member", required: false }],
+    slashOptions: [{ name: "user", description: "User whose avatar to show", type: "user", required: false }],
     async execute(ctx) {
-      const member = ctx.args[0] ? await ctx.resolveMember(ctx.args[0]) : ctx.requireMember();
+      // Works for anyone: server members show their server avatar, others their global one.
+      const member = ctx.guild && ctx.args[0] ? await ctx.resolveMember(ctx.args[0]).catch(() => null) : ctx.args[0] ? null : ctx.member;
+      const user = member?.user ?? (ctx.args[0] ? await ctx.resolveUser(ctx.args[0]) : ctx.user);
+      const url = member?.displayAvatarURL({ size: 1024 }) ?? user.displayAvatarURL({ size: 1024 });
       return ctx.reply({
         embeds: [
           embed({
-            title: `${member.user.tag}'s avatar`,
-            image: member.displayAvatarURL({ size: 1024 }),
+            title: `${user.username}'s avatar`,
+            description: `[Open full size](${member?.displayAvatarURL({ size: 4096 }) ?? user.displayAvatarURL({ size: 4096 })})${member && member.avatar ? ` · [Global avatar](${user.displayAvatarURL({ size: 4096 })})` : ""}`,
+            image: url,
           }),
         ],
       });
@@ -399,8 +383,9 @@ const general: CommandDefinition[] = [
   },
   {
     name: "banner",
-    description: "Show a user's profile banner.",
+    description: "Show any user's profile banner.",
     category: "general",
+    guildOnly: false,
     slash: true,
     slashOptions: [{ name: "user", description: "User whose banner to show", type: "user", required: false }],
     async execute(ctx) {

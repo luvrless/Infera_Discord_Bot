@@ -1,4 +1,4 @@
-import { CommandContext, registry } from "@infera/commands";
+import { CommandContext, helpCategory, helpHome, registry } from "@infera/commands";
 import { PermissionLevel, isPlatformOwner, createLogger } from "@infera/shared";
 import type { Interaction } from "discord.js";
 import type { InferaClient } from "../client";
@@ -137,6 +137,18 @@ export async function onInteractionCreate(
   client: InferaClient,
   interaction: Interaction,
 ): Promise<void> {
+  // Help panel category menu.
+  if (interaction.isStringSelectMenu() && interaction.customId.startsWith("help:")) {
+    const ownerId = interaction.customId.slice(5);
+    const values = interaction.guildId ? await readConfig(client, interaction.guildId).catch(() => null) : null;
+    const prefix = values?.str("general.prefix", ".") ?? ".";
+    const category = interaction.values[0] ?? "home";
+    const avatarUrl = client.user?.displayAvatarURL({ size: 256 }) ?? null;
+    const view = category === "home" ? helpHome({ prefix, userId: interaction.user.id, avatarUrl, botName: client.user?.username }) : helpCategory({ prefix, userId: interaction.user.id, category, avatarUrl });
+    if (interaction.user.id === ownerId) await interaction.update(view as never).catch(() => undefined);
+    else await interaction.reply({ ...(view as object), ephemeral: true } as never).catch(() => undefined);
+    return;
+  }
   if ((interaction.isButton() || interaction.isStringSelectMenu() || interaction.isModalSubmit()) && (await handleTicketInteraction(client, interaction))) {
     return;
   }
@@ -151,7 +163,11 @@ export async function onInteractionCreate(
     return;
   }
   if (!interaction.isChatInputCommand()) return;
-  if (!interaction.inCachedGuild() && interaction.inGuild()) return;
+  if (!interaction.inCachedGuild() && interaction.inGuild()) {
+    // User-installed command used in a server INFERA isn't in.
+    await interaction.reply({ content: "Add INFERA to this server to use its commands here: https://infera.wtf", ephemeral: true }).catch(() => undefined);
+    return;
+  }
 
   const command = registry.get(interaction.commandName);
   if (!command) {

@@ -1,6 +1,7 @@
 import community from "./categories/community";
 import configuration from "./categories/configuration";
 import economy from "./categories/economy";
+import extras from "./categories/extras";
 import fun from "./categories/fun";
 import general from "./categories/general";
 import leveling from "./categories/leveling";
@@ -26,6 +27,7 @@ export const COMMANDS: CommandDefinition[] = [
   ...utility,
   ...roblox,
   ...fun,
+  ...extras,
 ];
 
 // Side-effect registration: importing this package populates the registry used
@@ -33,6 +35,7 @@ export const COMMANDS: CommandDefinition[] = [
 registry.registerAll(COMMANDS);
 
 export { CommandContext, embed, tokenize } from "./core/context";
+export { helpCategory, helpHome } from "./help-panel";
 export { CommandRegistry, buildSlashData, registry } from "./core/registry";
 export type { CommandManifestEntry } from "./core/registry";
 export type {

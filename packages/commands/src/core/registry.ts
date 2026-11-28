@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from "discord.js";
+import { ApplicationIntegrationType, InteractionContextType, SlashCommandBuilder } from "discord.js";
 import { InferaError, PermissionLevel } from "@infera/shared";
 import type { CommandCategory, CommandDefinition, SlashOption } from "./types";
 
@@ -76,8 +76,15 @@ function addOption(builder: SlashCommandBuilder, option: SlashOption): void {
 export function buildSlashData(command: CommandDefinition): ReturnType<SlashCommandBuilder["toJSON"]> {
   const builder = new SlashCommandBuilder()
     .setName(command.name)
-    .setDescription(command.description.slice(0, 100))
-    .setDMPermission(command.guildOnly === false);
+    .setDescription(command.description.slice(0, 100));
+  // Server-only commands (moderation etc.) never appear in DMs or group chats.
+  if (command.guildOnly === false) {
+    builder
+      .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel)
+      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall);
+  } else {
+    builder.setContexts(InteractionContextType.Guild).setIntegrationTypes(ApplicationIntegrationType.GuildInstall);
+  }
 
   for (const option of command.slashOptions ?? []) addOption(builder, option);
 

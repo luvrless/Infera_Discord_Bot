@@ -1218,3 +1218,30 @@ model ConfigBackup {
 
   @@index([guildId, createdAt])
 }
+
+/// A member whose messages are replaced by an uwu version (uwulock command).
+model UwuLock {
+  id        String   @id @default(cuid())
+  guildId   String
+  userId    String
+  createdBy String
+  createdAt DateTime @default(now())
+
+  @@unique([guildId, userId])
+}
+
+/// Who invited whom (invite tracker; off by default).
+model InviteJoin {
+  id        String    @id @default(cuid())
+  guildId   String
+  memberId  String
+  inviterId String?
+  code      String?
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+  /// Account younger than 7 days when it joined.
+  fake      Boolean   @default(false)
+
+  @@index([guildId, inviterId])
+  @@index([guildId, memberId])
+}

@@ -6,6 +6,7 @@ import { ensureGuild, readConfig } from "../lib/guilds";
 import { sendLog } from "../lib/logging";
 import { sendGoodbye, sendWelcome } from "../lib/welcome";
 import { sendBoostNotification } from "../lib/boost";
+import { trackJoin, trackLeave } from "../lib/invites";
 
 const log = createLogger("bot:members");
 
@@ -40,6 +41,7 @@ export async function onGuildMemberAdd(
   }
 
   if (values) await sendWelcome(client, member, values);
+  await trackJoin(client, member).catch(() => undefined);
 
   await client.services.realtime
     .publish(guild.id, "member.joined", {
@@ -65,6 +67,7 @@ export async function onGuildMemberRemove(
   member: GuildMember | PartialGuildMember,
 ): Promise<void> {
   const guild = member.guild;
+  await trackLeave(client, guild.id, member.id);
   const values = await readConfig(client, guild.id);
   if (!values) return;
 

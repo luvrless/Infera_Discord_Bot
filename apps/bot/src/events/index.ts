@@ -15,6 +15,7 @@ import {
 } from "./logging-events";
 import { onMessageCreate } from "./message-create";
 import { onReady } from "./ready";
+import { onInviteCreate, onInviteDelete } from "../lib/invites";
 import { onReactionChange } from "./starboard";
 import { onTempVoice } from "./temp-voice";
 import {
@@ -87,6 +88,9 @@ export function registerEvents(client: InferaClient): void {
   client.once(Events.ClientReady, (ready) => {
     guard("ready", onReady(ready as InferaClient));
   });
+
+  client.on(Events.InviteCreate, (invite) => onInviteCreate(invite));
+  client.on(Events.InviteDelete, (invite) => onInviteDelete(invite));
 
   client.on(Events.MessageCreate, (message) => {
     guard("messageCreate", onMessageCreate(client, message));

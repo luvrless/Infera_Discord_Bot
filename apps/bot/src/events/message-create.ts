@@ -6,6 +6,7 @@ import { runAutomod } from "../lib/automod";
 import { runCommand } from "../lib/command-runner";
 import { ensureGuild, readConfig } from "../lib/guilds";
 import { sendBoostNotification } from "../lib/boost";
+import { handleUwuLock } from "../lib/uwulock";
 import { grantMessageXp } from "../lib/leveling";
 import { toPermissionInput } from "../lib/permissions";
 
@@ -96,13 +97,19 @@ export async function onMessageCreate(client: InferaClient, message: Message): P
     if (values) await sendBoostNotification(client, message.member, values);
     return;
   }
-  if (!message.inGuild() || message.author.bot || message.system) return;
+  if (!message.inGuild()) {
+    if (!message.author.bot && !message.system) await handleDmCommand(client, message);
+    return;
+  }
+  if (message.author.bot || message.system) return;
 
   const guild = message.guild;
   await ensureGuild(client, guild);
 
   const outcome = await runAutomod(client, message);
   if (outcome) return;
+
+  if (await handleUwuLock(client, message).catch(() => false)) return;
 
   // Record ticket conversations so /ticketclose can produce a real transcript.
   if (
@@ -122,6 +129,38 @@ export async function onMessageCreate(client: InferaClient, message: Message): P
 
   const handled = await handlePrefixCommand(client, message, guild);
   if (!handled) await runAutoresponders(client, message, guild);
+}
+
+/** Prefix commands in DMs and group DMs (only commands marked DM-safe run). */
+async function handleDmCommand(client: InferaClient, message: Message): Promise<void> {
+  if (!message.content) return;
+  let body: string | null = null;
+  for (const prefix of [".", ","]) {
+    body = stripPrefix(client, message.content, prefix);
+    if (body) break;
+  }
+  if (!body) return;
+  const tokens = tokenize(body);
+  const name = tokens.shift();
+  if (!name) return;
+  const command = registry.get(name);
+  if (!command) return;
+  if (command.guildOnly !== false) {
+    await message.reply({ content: `\`${command.name}\` only works in servers.`, allowedMentions: { repliedUser: false } }).catch(() => undefined);
+    return;
+  }
+  const context = new CommandContext({
+    client,
+    services: client.services,
+    roblox: client.roblox,
+    source: "prefix",
+    message,
+    args: tokens,
+    rawArgs: tokens.join(" "),
+    prefix: ".",
+    level: PermissionLevel.Member,
+  });
+  await runCommand(client, command, context, "prefix");
 }
 
 function stripPrefix(client: InferaClient, content: string, prefix: string): string | null {
