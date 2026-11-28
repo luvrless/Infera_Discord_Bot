@@ -1301,3 +1301,51 @@ model StoreClaim {
   @@unique([connectionId, invoiceId])
   @@index([guildId, userId])
 }
+
+/// A message kept at the bottom of a channel. One per channel.
+model StickyMessage {
+  id            String   @id @default(cuid())
+  guildId       String
+  channelId     String   @unique
+  content       String
+  /// text | embed
+  style         String   @default("text")
+  embedTitle    String?
+  embedColor    String?
+  /// Seconds of quiet before the sticky is reposted (collapses bursts).
+  delaySeconds  Int      @default(10)
+  enabled       Boolean  @default(true)
+  lastMessageId String?
+  createdBy     String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([guildId])
+}
+
+/// A message posted on a repeating interval.
+model ChannelTimer {
+  id              String    @id @default(cuid())
+  guildId         String
+  channelId       String
+  name            String
+  content         String
+  style           String    @default("text")
+  embedTitle      String?
+  embedColor      String?
+  intervalMinutes Int       @default(60)
+  /// Skip a run when nobody wrote in the channel since the last post.
+  requireActivity Boolean   @default(false)
+  /// Delete the previous post when a new one is sent.
+  deletePrevious  Boolean   @default(false)
+  enabled         Boolean   @default(true)
+  nextRunAt       DateTime
+  lastRunAt       DateTime?
+  lastMessageId   String?
+  createdBy       String
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([guildId])
+  @@index([enabled, nextRunAt])
+}

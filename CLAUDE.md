@@ -1,6 +1,9 @@
 
 ## Release rule (always)
 
+**Owner override (2026-11-29): announce nothing until the owner asks again.** Every changelog entry
+uses `major: false` and no PlatformNotification rows are inserted. This overrides the rule below.
+
 Before every bot/dashboard update that restarts the bot or changes behaviour, add a new
 entry at the TOP of `packages/shared/src/changelog.ts` (unique `version`, include
 `downtime` if the bot restarts). Set `major: true` ONLY for major updates; minor fixes
