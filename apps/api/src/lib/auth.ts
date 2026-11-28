@@ -7,15 +7,26 @@ import {
   PermissionLevel,
   scopesForLevel,
 } from "@infera/shared";
-import { db, env, services } from "./config";
+import { cache, db, env, services } from "./config";
 import { accessTokenFor, type SessionContext } from "./session";
 import { fetchUserGuilds, type DiscordGuildSummary } from "./oauth";
 
 const MANAGE_GUILD = 1n << 5n;
 const ADMINISTRATOR = 1n << 3n;
-const GUILD_CACHE_TTL = 30_000;
-const MEMBER_CACHE_TTL = 60_000;
-const BOT_GUILD_TTL = 60_000;
+const GUILD_CACHE_TTL = 5 * 60_000;
+const MEMBER_CACHE_TTL = 2 * 60_000;
+const BOT_GUILD_TTL = 5 * 60_000;
+const ACCESS_TTL = 60_000;
+
+/** One in-flight request per key: parallel dashboard requests share it. */
+const inflight = new Map<string, Promise<unknown>>();
+function once<T>(key: string, task: () => Promise<T>): Promise<T> {
+  const existing = inflight.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const promise = task().finally(() => inflight.delete(key));
+  inflight.set(key, promise);
+  return promise;
+}
 
 interface CacheEntry<T> {
   expires: number;
@@ -101,12 +112,29 @@ export async function botStatus(): Promise<BotStatus> {
 }
 
 export async function userGuilds(session: SessionContext): Promise<DiscordGuildSummary[]> {
-  const cached = guildListCache.get(session.user.id);
+  const userId = session.user.id;
+  const cached = guildListCache.get(userId);
   if (cached && cached.expires > Date.now()) return cached.value;
-  const token = await accessTokenFor(session.row);
-  const guilds = await fetchUserGuilds(token);
-  guildListCache.set(session.user.id, { expires: Date.now() + GUILD_CACHE_TTL, value: guilds });
-  return guilds;
+  return once(`guilds:${userId}`, async () => {
+    // Shared cache (Redis) survives restarts and is shared by all API processes.
+    const shared = await cache.get<DiscordGuildSummary[]>(`infera:userguilds:${userId}`).catch(() => null);
+    if (shared && !cached) {
+      guildListCache.set(userId, { expires: Date.now() + 60_000, value: shared });
+      return shared;
+    }
+    try {
+      const token = await accessTokenFor(session.row);
+      const guilds = await fetchUserGuilds(token);
+      guildListCache.set(userId, { expires: Date.now() + GUILD_CACHE_TTL, value: guilds });
+      await cache.set(`infera:userguilds:${userId}`, guilds, 30 * 60).catch(() => undefined);
+      return guilds;
+    } catch (error) {
+      // Discord hiccup or rate limit: keep working with the last known list.
+      const stale = cached?.value ?? shared;
+      if (stale) return stale;
+      throw error;
+    }
+  });
 }
 
 export async function guildListForSession(session: SessionContext): Promise<GuildListItem[]> {
@@ -134,18 +162,27 @@ export async function guildListForSession(session: SessionContext): Promise<Guil
 async function getBotGuild(guildId: string): Promise<DiscordGuild> {
   const cached = botGuildCache.get(guildId);
   if (cached && cached.expires > Date.now()) return cached.value;
-  const guild = await services.discord.getGuild(guildId);
-  botGuildCache.set(guildId, { expires: Date.now() + BOT_GUILD_TTL, value: guild });
-  return guild;
+  return once(`botguild:${guildId}`, async () => {
+    try {
+      const guild = await services.discord.getGuild(guildId);
+      botGuildCache.set(guildId, { expires: Date.now() + BOT_GUILD_TTL, value: guild });
+      return guild;
+    } catch (error) {
+      if (cached && !(error instanceof InferaError && error.code === ErrorCode.TARGET_NOT_FOUND)) return cached.value;
+      throw error;
+    }
+  });
 }
 
 async function getMemberRoles(guildId: string, userId: string): Promise<string[]> {
   const key = `${guildId}:${userId}`;
   const cached = memberCache.get(key);
   if (cached && cached.expires > Date.now()) return cached.value.roles;
-  const member = await services.discord.getGuildMember(guildId, userId);
-  memberCache.set(key, { expires: Date.now() + MEMBER_CACHE_TTL, value: { roles: member.roles } });
-  return member.roles;
+  return once(`member:${key}`, async () => {
+    const member = await services.discord.getGuildMember(guildId, userId);
+    memberCache.set(key, { expires: Date.now() + MEMBER_CACHE_TTL, value: { roles: member.roles } });
+    return member.roles;
+  });
 }
 
 export interface GuildAccessOptions {
@@ -165,6 +202,15 @@ export async function assertGuildAccess(
   const cacheKey = `${session.user.id}:${guildId}:${options.requireBot ? "bot" : "any"}`;
   const cached = accessCache.get(cacheKey);
   if (cached && cached.expires > Date.now()) return cached.value;
+  return once(`access:${cacheKey}`, () => computeGuildAccess(session, guildId, options, cacheKey));
+}
+
+async function computeGuildAccess(
+  session: SessionContext,
+  guildId: string,
+  options: GuildAccessOptions,
+  cacheKey: string,
+): Promise<GuildAccess> {
 
   const operator = isOperator(session.user.id);
   // A server frozen by the operator can't be managed from the dashboard.
@@ -250,7 +296,7 @@ export async function assertGuildAccess(
     botGuild,
     roles,
   };
-  accessCache.set(cacheKey, { expires: Date.now() + 15_000, value: access });
+  accessCache.set(cacheKey, { expires: Date.now() + ACCESS_TTL, value: access });
   return access;
 }
 

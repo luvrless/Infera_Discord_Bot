@@ -30,8 +30,17 @@ export interface DiscordGuildSummary {
   features?: string[];
 }
 
-async function request<T>(url: string, init: RequestInit): Promise<T> {
+async function request<T>(url: string, init: RequestInit, attempt = 0): Promise<T> {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+  if (response.status === 429 && attempt < 2) {
+    // Discord asks us to wait a moment (usually under a second): wait and retry
+    // instead of failing the dashboard request.
+    const body = (await response.json().catch(() => ({}))) as { retry_after?: number };
+    const header = Number(response.headers.get("retry-after"));
+    const wait = Math.min(5, Number.isFinite(body.retry_after) ? Number(body.retry_after) : Number.isFinite(header) ? header : 1);
+    await new Promise((resolve) => setTimeout(resolve, Math.ceil(wait * 1000) + 50));
+    return request<T>(url, init, attempt + 1);
+  }
   if (!response.ok) {
     const body = await response.text().catch(() => "");
     throw new InferaError(`Discord request failed (${response.status})`, {
