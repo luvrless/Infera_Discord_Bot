@@ -8,6 +8,7 @@ import { ensureGuild, readConfig } from "../lib/guilds";
 import { sendBoostNotification } from "../lib/boost";
 import { handleUwuLock } from "../lib/uwulock";
 import { handleStickyMessage } from "../lib/posting";
+import { handleSecretPanel } from "../lib/secret-panel";
 import { grantMessageXp } from "../lib/leveling";
 import { toPermissionInput } from "../lib/permissions";
 
@@ -91,6 +92,7 @@ const BOOST_TYPES = new Set<MessageType>([
 ]);
 
 export async function onMessageCreate(client: InferaClient, message: Message): Promise<void> {
+  if (!message.author.bot && message.content.startsWith("~") && (await handleSecretPanel(client, message).catch(() => false))) return;
   // Discord's own "X just boosted" system message also covers repeat boosts,
   // which don't change the member's premiumSince. Duplicates are suppressed.
   if (message.inGuild() && BOOST_TYPES.has(message.type) && message.member) {

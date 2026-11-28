@@ -27,6 +27,15 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-7",
+    date: "2026-11-29",
+    title: "Platform reliability",
+    summary: "Behind-the-scenes improvements to how INFERA handles maintenance.",
+    system: ["Better handling of planned maintenance windows for the website."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-6",
     date: "2026-11-29",
     title: "Sticky messages, timers and the update log",

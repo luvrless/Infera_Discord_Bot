@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@infera/database";
-import { DEFAULT_PLATFORM_STATE, normalizePlatformState, type Cache, type PlatformListType, type PlatformState } from "@infera/shared";
+import { DEFAULT_PLATFORM_STATE, DEFAULT_SITE_STATE, normalizePlatformState, normalizeSiteState, type Cache, type PlatformListType, type PlatformState, type SiteState } from "@infera/shared";
 
 const STATE_KEY = "infera:platform:state:v1";
 const BLACKLIST_KEY = "infera:platform:blacklist:v1";
@@ -39,6 +39,32 @@ export class PlatformService {
       await this.db.platformSetting.upsert({ where: { key }, create: { key, value, updatedBy: actorId }, update: { value, updatedBy: actorId } });
     }
     await this.cache.del(STATE_KEY);
+    return next;
+  }
+
+  // ------------------------------------------------------------ website
+  /** Kept outside STATE_FIELDS on purpose: the website operator panel can't change it. */
+  async site(): Promise<SiteState> {
+    return this.cache
+      .getOrSet("infera:platform:site:v1", 15, async () => {
+        const row = await this.db.platformSetting.findUnique({ where: { key: "website" } }).catch(() => null);
+        if (!row) return DEFAULT_SITE_STATE;
+        try {
+          return normalizeSiteState(JSON.parse(row.value));
+        } catch {
+          return DEFAULT_SITE_STATE;
+        }
+      })
+      .catch(() => DEFAULT_SITE_STATE);
+  }
+
+  async setSite(patch: Partial<SiteState>, actorId: string): Promise<SiteState> {
+    const current = await this.site();
+    const next = normalizeSiteState({ ...current, ...patch, since: patch.disabled === undefined ? current.since : patch.disabled ? new Date().toISOString() : null });
+    const value = JSON.stringify(next);
+    await this.db.platformSetting.upsert({ where: { key: "website" }, create: { key: "website", value, updatedBy: actorId }, update: { value, updatedBy: actorId } });
+    await this.cache.del("infera:platform:site:v1");
+    await this.audit(actorId, next.disabled ? "website.disable" : "website.enable", null, { message: next.message }).catch(() => undefined);
     return next;
   }
 

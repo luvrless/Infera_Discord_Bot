@@ -70,6 +70,19 @@ export function createApp(): FastifyInstance {
     }
   });
 
+  // Website switch (only the in-Discord operator panel can flip it). While the
+  // site is off, every route answers 503 except health, the site status itself
+  // and store webhooks, which must keep working. The operator still gets in.
+  app.addHook("onRequest", async (request, reply) => {
+    const path = request.url.split("?")[0] ?? "";
+    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || request.method === "OPTIONS") return;
+    const site = await services.platform.site().catch(() => null);
+    if (!site?.disabled) return;
+    const session = await readSession(request).catch(() => null);
+    if (session && isOperator(session.user.id)) return;
+    return reply.code(503).send({ error: { code: "SITE_DISABLED", message: site.message, details: [] } });
+  });
+
   // Operator "read-only" mode: nobody but the operator can change server settings.
   app.addHook("preHandler", async (request, reply) => {
     if (!["POST", "PATCH", "PUT", "DELETE"].includes(request.method)) return;
@@ -86,6 +99,14 @@ export function createApp(): FastifyInstance {
   app.setErrorHandler(errorHandler);
 
   app.get("/health", async () => ({ ok: true, service: "infera-api" }));
+  app.get(`${BASE_PATH}/site`, async (request) => {
+    const site = await services.platform.site();
+    if (site.disabled) {
+      const session = await readSession(request).catch(() => null);
+      if (session && isOperator(session.user.id)) return { available: true, message: null, operatorBypass: true };
+    }
+    return { available: !site.disabled, message: site.disabled ? site.message : null };
+  });
   app.get(BASE_PATH, async () => ({
     name: "INFERA API",
     version: "1.0.0",
