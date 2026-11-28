@@ -70,3 +70,25 @@ export function normalizePlatformState(raw: Partial<Record<keyof PlatformState, 
     readOnly: typeof raw.readOnly === "boolean" ? raw.readOnly : d.readOnly,
   };
 }
+
+/** Website availability. Only the in-Discord operator panel can change this. */
+export interface SiteState {
+  disabled: boolean;
+  message: string;
+  since: string | null;
+}
+
+export const DEFAULT_SITE_STATE: SiteState = {
+  disabled: false,
+  message: "INFERA is currently unavailable. Please check again later.",
+  since: null,
+};
+
+export function normalizeSiteState(raw: unknown): SiteState {
+  const value = (raw ?? {}) as Record<string, unknown>;
+  return {
+    disabled: value.disabled === true,
+    message: typeof value.message === "string" && value.message.trim() ? value.message.slice(0, 300) : DEFAULT_SITE_STATE.message,
+    since: typeof value.since === "string" ? value.since : null,
+  };
+}

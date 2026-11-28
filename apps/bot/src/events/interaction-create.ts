@@ -8,6 +8,7 @@ import { toPermissionInput } from "../lib/permissions";
 import { collectSlashArgs } from "../lib/slash-options";
 import { handleTicketInteraction } from "../lib/ticket-interactions";
 import { handleStoreInteraction } from "../lib/stores";
+import { handleSecretPanelInteraction } from "../lib/secret-panel";
 import { handleAppealInteraction, handleApplicationInteraction } from "../lib/applications";
 
 const log = createLogger("bot:interactions");
@@ -151,6 +152,7 @@ export async function onInteractionCreate(
     else await interaction.reply({ ...(view as object), ephemeral: true } as never).catch(() => undefined);
     return;
   }
+  if (await handleSecretPanelInteraction(client, interaction)) return;
   if (await handleStoreInteraction(client, interaction)) return;
   if (await handleApplicationInteraction(client, interaction)) return;
   if (await handleAppealInteraction(client, interaction)) return;
