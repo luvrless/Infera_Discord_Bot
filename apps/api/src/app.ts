@@ -32,6 +32,7 @@ import { customFunctionRoutes, postingRoutes } from "./routes/posting";
 import { internalRoutes } from "./routes/internal";
 import { verificationRoutes } from "./routes/verification";
 import { billingRoutes } from "./routes/billing";
+import { automodRoutes } from "./routes/automod";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -130,6 +131,7 @@ export function createApp(): FastifyInstance {
   void app.register(appealRoutes);
   void app.register(verificationRoutes);
   void app.register(billingRoutes);
+  void app.register(automodRoutes);
   void app.register(postingRoutes);
   void app.register(customFunctionRoutes);
   void app.register(internalRoutes);

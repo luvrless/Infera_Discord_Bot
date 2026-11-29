@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-20",
+    date: "2026-11-29",
+    title: "AutoMod now runs on Discord's native AutoMod",
+    summary: "INFERA's filters are now real Discord AutoMod rules: messages are blocked before anyone sees them.",
+    features: [
+      "Blocked words, anti-link, anti-invite, Discord's word filters, spam filter, mention spam and a name filter, each as a native Discord AutoMod rule.",
+      "Per rule: excluded roles and channels, allowed words/domains/invites, block with a custom message, alert channel and timeouts.",
+      "Your existing filters move to Discord AutoMod automatically (INFERA needs the Manage Server permission).",
+      "The badword, antilink, antiinvite and antimention commands edit the Discord AutoMod rules.",
+      "See and pause other AutoMod rules of your server from the dashboard.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-19",
     date: "2026-11-29",
     title: "More verification panel options",

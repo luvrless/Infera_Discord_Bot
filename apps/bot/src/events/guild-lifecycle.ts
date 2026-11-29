@@ -1,3 +1,4 @@
+import { migrateToNativeAutomod } from "../lib/native-automod";
 import { createLogger } from "@infera/shared";
 import type { Guild } from "discord.js";
 import type { InferaClient } from "../client";
@@ -6,6 +7,8 @@ import { ensureGuild, forgetGuild } from "../lib/guilds";
 const log = createLogger("bot:guilds");
 
 export async function onGuildCreate(client: InferaClient, guild: Guild): Promise<void> {
+  // New servers start on Discord's native AutoMod.
+  setTimeout(() => void migrateToNativeAutomod(client, guild).catch(() => false), 10_000).unref?.();
   log.info({ guildId: guild.id, name: guild.name, members: guild.memberCount }, "joined guild");
   // Operator panel: blacklisted servers, or new servers while invites are paused.
   const blocked = await client.services.platform.isBlacklisted("guild", guild.id).catch(() => false);

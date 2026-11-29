@@ -1,6 +1,7 @@
 import { PermissionLevel, formatNumber, truncate } from "@infera/shared";
 import { embed } from "../core/context";
 import type { CommandDefinition } from "../core/types";
+import type { AutomodSection, AutomodSectionConfig } from "@infera/services";
 
 const Admin = PermissionLevel.Admin;
 
@@ -27,6 +28,20 @@ function configFields(values: Record<string, unknown>, prefix: string) {
       value: truncate(typeof value === "object" ? JSON.stringify(value) : String(value), 1024) || "—",
       inline: true,
     }));
+}
+
+
+/** On servers that use Discord's native AutoMod, commands edit the real AutoMod rules. */
+async function nativeAutomod(
+  ctx: Parameters<CommandDefinition["execute"]>[0],
+  section: AutomodSection,
+  change: (current: AutomodSectionConfig) => Partial<AutomodSectionConfig>,
+): Promise<AutomodSectionConfig | null> {
+  const guildId = ctx.requireGuild().id;
+  if ((await ctx.services.config.getValue<string>(guildId, "automod.engine")) !== "native") return null;
+  const overview = await ctx.services.automod.overview(guildId);
+  const current = overview.sections[section];
+  return ctx.services.automod.save(guildId, section, { ...current, ...change(current) }, ctx.user.username);
 }
 
 const configuration: CommandDefinition[] = [
@@ -378,7 +393,8 @@ const configuration: CommandDefinition[] = [
       const state = truthy(ctx.args[0]);
       if (state === null) return ctx.error("Use `on` or `off`.");
       await setValue(ctx, "automod.anti_link.enabled", state);
-      return ctx.ok(`Anti-link is now **${state ? "enabled" : "disabled"}**.`);
+      const native = await nativeAutomod(ctx, "links", () => ({ enabled: state }));
+      return ctx.ok(`Anti-link is now **${state ? "enabled" : "disabled"}**${native ? " in Discord AutoMod" : ""}.`);
     },
   },
   {
@@ -392,7 +408,8 @@ const configuration: CommandDefinition[] = [
       const state = truthy(ctx.args[0]);
       if (state === null) return ctx.error("Use `on` or `off`.");
       await setValue(ctx, "automod.anti_invite.enabled", state);
-      return ctx.ok(`Anti-invite is now **${state ? "enabled" : "disabled"}**.`);
+      const native = await nativeAutomod(ctx, "invites", () => ({ enabled: state }));
+      return ctx.ok(`Anti-invite is now **${state ? "enabled" : "disabled"}**${native ? " in Discord AutoMod" : ""}.`);
     },
   },
   {
@@ -410,6 +427,9 @@ const configuration: CommandDefinition[] = [
       if (state === null) return ctx.error("Use `on` or `off`.");
       const patch: Record<string, unknown> = { "automod.anti_caps.enabled": state };
       if (ctx.args[1]) patch["automod.anti_caps.threshold"] = Number(ctx.args[1]);
+      if ((await ctx.services.config.getValue<string>(ctx.requireGuild().id, "automod.engine")) === "native") {
+        return ctx.error("This server uses Discord's native AutoMod, which has no caps filter. Add a regex pattern under AutoMod → Blocked words on the dashboard instead.");
+      }
       await ctx.services.config.update(ctx.requireGuild().id, patch, ctx.user.id);
       return ctx.ok(`Anti-caps is now **${state ? "enabled" : "disabled"}**.`);
     },
@@ -425,7 +445,8 @@ const configuration: CommandDefinition[] = [
       const state = truthy(ctx.args[0]);
       if (state === null) return ctx.error("Use `on` or `off`.");
       await setValue(ctx, "automod.anti_mention.enabled", state);
-      return ctx.ok(`Anti-mention is now **${state ? "enabled" : "disabled"}**.`);
+      const native = await nativeAutomod(ctx, "mentions", () => ({ enabled: state }));
+      return ctx.ok(`Anti-mention is now **${state ? "enabled" : "disabled"}**${native ? " in Discord AutoMod" : ""}.`);
     },
   },
   {
@@ -439,7 +460,11 @@ const configuration: CommandDefinition[] = [
       const state = truthy(ctx.args[0]);
       if (state === null) return ctx.error("Use `on` or `off`.");
       await setValue(ctx, "automod.bad_words.enabled", state);
-      return ctx.ok(`The bad word filter is now **${state ? "enabled" : "disabled"}**.`);
+      const native = await nativeAutomod(ctx, "words", (current) => {
+        if (state && !current.keywords.length && !current.regex.length) throw new Error("Add words first with badwordadd.");
+        return { enabled: state };
+      }).catch((error: Error) => (error.message.startsWith("Add words") ? Promise.reject(error) : null));
+      return ctx.ok(`The bad word filter is now **${state ? "enabled" : "disabled"}**${native ? " in Discord AutoMod" : ""}.`);
     },
   },
   {
@@ -456,7 +481,8 @@ const configuration: CommandDefinition[] = [
       const current = await ctx.services.config.getValue<string[]>(guildId, "automod.bad_words.list");
       const merged = [...new Set([...current, ...words])].slice(0, 500);
       await ctx.services.config.update(guildId, { "automod.bad_words.list": merged }, ctx.user.id);
-      return ctx.ok(`Added **${words.length}** word(s). The filter now contains **${merged.length}**.`);
+      const native = await nativeAutomod(ctx, "words", (rule) => ({ enabled: true, keywords: [...new Set([...rule.keywords, ...words.map((word) => (word.includes("*") ? word : `*${word}*`))])].slice(0, 1000) }));
+      return ctx.ok(native ? `Added **${words.length}** word(s) to Discord AutoMod. It now blocks **${native.keywords.length}** words.` : `Added **${words.length}** word(s). The filter now contains **${merged.length}**.`);
     },
   },
   {
@@ -472,7 +498,12 @@ const configuration: CommandDefinition[] = [
       const current = await ctx.services.config.getValue<string[]>(guildId, "automod.bad_words.list");
       const next = current.filter((word) => !words.includes(word));
       await ctx.services.config.update(guildId, { "automod.bad_words.list": next }, ctx.user.id);
-      return ctx.ok(`Removed **${current.length - next.length}** word(s).`);
+      const strip = (word: string) => word.replace(/^\*|\*$/g, "").toLowerCase();
+      const native = await nativeAutomod(ctx, "words", (rule) => {
+        const keywords = rule.keywords.filter((word) => !words.includes(strip(word)) && !words.includes(word.toLowerCase()));
+        return { keywords, enabled: rule.enabled && (keywords.length > 0 || rule.regex.length > 0) };
+      });
+      return ctx.ok(native ? `Removed from Discord AutoMod. It now blocks **${native.keywords.length}** words.` : `Removed **${current.length - next.length}** word(s).`);
     },
   },
   {
@@ -483,6 +514,10 @@ const configuration: CommandDefinition[] = [
     slash: true,
     async execute(ctx) {
       const guildId = ctx.requireGuild().id;
+      if ((await ctx.services.config.getValue<string>(guildId, "automod.engine")) === "native") {
+        const rule = (await ctx.services.automod.overview(guildId)).sections.words;
+        return ctx.ok(rule.keywords.length ? truncate(rule.keywords.map((word) => `\`${word}\``).join(", "), 4000) : "No blocked words in Discord AutoMod yet.", "Discord AutoMod · blocked words");
+      }
       const words = await ctx.services.config.getValue<string[]>(guildId, "automod.bad_words.list");
       return ctx.ok(words.length ? truncate(words.join(", "), 4000) : "The bad word list is empty.");
     },

@@ -24,6 +24,7 @@ import { BotProfileService } from "./bot-profile-service";
 import { CustomFunctionService } from "./custom-function-service";
 import { VerificationService } from "./verification-service";
 import { PremiumService } from "./premium-service";
+import { AutomodService } from "./automod-service";
 
 export interface ServiceContainer {
   db: PrismaClient;
@@ -52,6 +53,7 @@ export interface ServiceContainer {
   customFunctions: CustomFunctionService;
   verification: VerificationService;
   premium: PremiumService;
+  automod: AutomodService;
 }
 
 export interface ServiceOptions {
@@ -94,6 +96,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const customFunctions = new CustomFunctionService(db, cache, platform);
   const verification = new VerificationService(db, discord, config, cache);
   const premium = new PremiumService(db, cache);
+  const automod = new AutomodService(discord);
   botProfile.requirePremium = (guildId) => premium.requireGuildPremium(guildId, "A custom bot profile");
   stores.maxStores = async (guildId) => (await premium.limits(guildId)).storeConnections;
   posting.limitsFor = (guildId) => premium.limits(guildId);
@@ -126,6 +129,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     customFunctions,
     verification,
     premium,
+    automod,
   };
 }
 
@@ -162,3 +166,4 @@ export { SuggestionService } from "./suggestion-service";
 export { TicketService } from "./ticket-service";
 export { VerificationService, accountCreatedAt, type VerifyOutcome } from "./verification-service";
 export { PremiumService } from "./premium-service";
+export { AutomodService, AUTOMOD_SECTIONS, type AutomodSection, type AutomodSectionConfig, type AutomodOverview } from "./automod-service";
