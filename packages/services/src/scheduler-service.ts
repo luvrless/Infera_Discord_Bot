@@ -79,6 +79,11 @@ export class SchedulerService {
       case "message": {
         const channelId = String(payload.channelId ?? "");
         const content = String(payload.content ?? "");
+        // A ready-made Components V2 layout (used for designed panels such as rules).
+        if (Array.isArray(payload.components) && payload.components.length && /^\d{17,20}$/.test(channelId)) {
+          await this.discord.sendMessage(channelId, { flags: 1 << 15, components: payload.components, allowed_mentions: { parse: [] } });
+          return;
+        }
         if (!/^\d{17,20}$/.test(channelId) || !content.trim()) {
           throw new Error("scheduled message is missing a channel or content");
         }
