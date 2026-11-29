@@ -64,19 +64,59 @@ function fromUnits(units: bigint, decimals: number, display: number): string {
 
 const COINGECKO_IDS: Record<CryptoMethod, string> = { btc: "bitcoin", eth: "ethereum", ltc: "litecoin", sol: "solana", usdc: "usd-coin" };
 
+const UA = { "user-agent": "INFERA-Billing/1.0 (+https://infera.wtf)", accept: "application/json" };
+const SYMBOLS: Record<CryptoMethod, string> = { btc: "BTC", eth: "ETH", ltc: "LTC", sol: "SOL", usdc: "USDC" };
+
+async function fromCoinbase(): Promise<Record<CryptoMethod, number>> {
+  const body = await getJson<{ data: { rates: Record<string, string> } }>("https://api.coinbase.com/v2/exchange-rates?currency=EUR", { headers: UA });
+  const out = {} as Record<CryptoMethod, number>;
+  for (const method of CRYPTO_METHODS) {
+    const perEur = Number(body.data.rates[SYMBOLS[method]]);
+    if (!perEur || perEur <= 0) throw new Error(`coinbase has no ${method} rate`);
+    out[method] = 1 / perEur;
+  }
+  return out;
+}
+
+async function fromKraken(): Promise<Record<CryptoMethod, number>> {
+  const body = await getJson<{ error: string[]; result: Record<string, { c: [string, string] }> }>("https://api.kraken.com/0/public/Ticker?pair=XBTEUR,ETHEUR,LTCEUR,SOLEUR,USDCEUR", { headers: UA });
+  const find = (...names: string[]) => {
+    const key = Object.keys(body.result ?? {}).find((name) => names.includes(name));
+    const price = key ? Number(body.result[key]!.c[0]) : 0;
+    if (!price) throw new Error(`kraken has no ${names[0]} price`);
+    return price;
+  };
+  return { btc: find("XXBTZEUR", "XBTEUR"), eth: find("XETHZEUR", "ETHEUR"), ltc: find("XLTCZEUR", "LTCEUR"), sol: find("SOLEUR"), usdc: find("USDCEUR") };
+}
+
+async function fromCoingecko(): Promise<Record<CryptoMethod, number>> {
+  const body = await getJson<Record<string, { eur?: number }>>(`https://api.coingecko.com/api/v3/simple/price?ids=${Object.values(COINGECKO_IDS).join(",")}&vs_currencies=eur`, { headers: UA });
+  const out = {} as Record<CryptoMethod, number>;
+  for (const method of CRYPTO_METHODS) {
+    const price = body[COINGECKO_IDS[method]]?.eur;
+    if (!price || price <= 0) throw new Error(`coingecko has no ${method} price`);
+    out[method] = price;
+  }
+  return out;
+}
+
+/** EUR prices from the first source that answers; the last good prices are kept as a fallback. */
 async function eurPrices(): Promise<Record<CryptoMethod, number>> {
-  return cache.getOrSet("infera:billing:prices", 90, async () => {
-    const response = await fetch(`https://api.coingecko.com/api/v3/simple/price?ids=${Object.values(COINGECKO_IDS).join(",")}&vs_currencies=eur`, { signal: AbortSignal.timeout(10_000) });
-    if (!response.ok) throw new InferaError("Crypto prices are unavailable right now. Try again in a minute or pick another method.", { code: ErrorCode.INTERNAL_ERROR });
-    const body = (await response.json()) as Record<string, { eur?: number }>;
-    const out = {} as Record<CryptoMethod, number>;
-    for (const method of CRYPTO_METHODS) {
-      const price = body[COINGECKO_IDS[method]]?.eur;
-      if (!price || price <= 0) throw new InferaError("Crypto prices are unavailable right now.", { code: ErrorCode.INTERNAL_ERROR });
-      out[method] = price;
+  const fresh = await cache.get<Record<CryptoMethod, number>>("infera:billing:prices");
+  if (fresh) return fresh;
+  for (const source of [fromCoinbase, fromKraken, fromCoingecko]) {
+    try {
+      const prices = await source();
+      await cache.set("infera:billing:prices", prices, 90);
+      await cache.set("infera:billing:prices:last", prices, 6 * 3600);
+      return prices;
+    } catch (error) {
+      log.warn({ err: error, source: source.name }, "price source failed");
     }
-    return out;
-  });
+  }
+  const last = await cache.get<Record<CryptoMethod, number>>("infera:billing:prices:last");
+  if (last) return last;
+  throw new InferaError("Crypto prices are unavailable right now. Try again in a minute or pick another method.", { code: ErrorCode.INTERNAL_ERROR });
 }
 
 /** Smallest step used to make each order's amount unique, and how many steps may be added. */
@@ -345,7 +385,7 @@ interface Incoming {
 }
 
 async function getJson<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+  const response = await fetch(url, { ...init, headers: { ...UA, ...(init?.headers as Record<string, string> | undefined) }, signal: AbortSignal.timeout(15_000) });
   if (!response.ok) throw new Error(`${new URL(url).host} answered ${response.status}`);
   return (await response.json()) as T;
 }
@@ -374,14 +414,24 @@ async function ethIncoming(address: string): Promise<Incoming[]> {
     .map((tx) => ({ ref: tx.hash, units: BigInt(tx.value), time: Date.parse(tx.timestamp) || 0, confirmations: tx.confirmations ?? 0 }));
 }
 
+const SOLANA_RPCS = [SOLANA_RPC, "https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"].filter((url, index, list) => list.indexOf(url) === index);
+
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
-  const body = await getJson<{ result?: T; error?: { message: string } }>(SOLANA_RPC, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-  });
-  if (body.error) throw new Error(`solana rpc: ${body.error.message}`);
-  return body.result as T;
+  let lastError: unknown = null;
+  for (const url of SOLANA_RPCS) {
+    try {
+      const body = await getJson<{ result?: T; error?: { message: string } }>(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...UA },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+      });
+      if (body.error) throw new Error(`solana rpc: ${body.error.message}`);
+      return body.result as T;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw lastError instanceof Error ? lastError : new Error("solana rpc failed");
 }
 
 interface TokenBalance {
@@ -441,7 +491,7 @@ async function solIncoming(address: string, usdc: boolean): Promise<Incoming[]> 
 
 async function incomingFor(method: CryptoMethod): Promise<Incoming[]> {
   const address = CRYPTO_ADDRESSES[method];
-  if (method === "btc") return utxoIncoming("https://mempool.space/api", address);
+  if (method === "btc") return utxoIncoming("https://mempool.space/api", address).catch(() => utxoIncoming("https://blockstream.info/api", address));
   if (method === "ltc") return utxoIncoming("https://litecoinspace.org/api", address);
   if (method === "eth") return ethIncoming(address);
   return solIncoming(address, method === "usdc");

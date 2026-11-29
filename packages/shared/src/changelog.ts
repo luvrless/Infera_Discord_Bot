@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-17",
+    date: "2026-11-29",
+    title: "Premium fixes",
+    summary: "More reliable crypto checkout and a clearer Premium page for owners.",
+    fixes: [
+      "Crypto checkout no longer fails when a price provider is busy: prices now come from Coinbase, Kraken or CoinGecko, whichever answers.",
+      "Blockchain checks fall back to a second provider for Bitcoin and Solana.",
+      "The Premium page tells you when you already own Premium instead of offering it again.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-16",
     date: "2026-11-29",
     title: "INFERA Premium",
