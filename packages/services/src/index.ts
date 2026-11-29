@@ -22,6 +22,7 @@ import { AppealService } from "./appeal-service";
 import { PostingService } from "./posting-service";
 import { BotProfileService } from "./bot-profile-service";
 import { CustomFunctionService } from "./custom-function-service";
+import { VerificationService } from "./verification-service";
 
 export interface ServiceContainer {
   db: PrismaClient;
@@ -48,6 +49,7 @@ export interface ServiceContainer {
   posting: PostingService;
   botProfile: BotProfileService;
   customFunctions: CustomFunctionService;
+  verification: VerificationService;
 }
 
 export interface ServiceOptions {
@@ -88,6 +90,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const posting = new PostingService(db, cache);
   const botProfile = new BotProfileService(db, discord, cache, botUserId);
   const customFunctions = new CustomFunctionService(db, cache, platform);
+  const verification = new VerificationService(db, discord, config, cache);
   scheduler.isFrozen = (guildId: string) => platform.isBlacklisted("frozen", guildId);
 
   return {
@@ -115,6 +118,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     posting,
     botProfile,
     customFunctions,
+    verification,
   };
 }
 
@@ -149,3 +153,4 @@ export { ReminderService } from "./reminder-service";
 export { SchedulerService } from "./scheduler-service";
 export { SuggestionService } from "./suggestion-service";
 export { TicketService } from "./ticket-service";
+export { VerificationService, accountCreatedAt, type VerifyOutcome } from "./verification-service";

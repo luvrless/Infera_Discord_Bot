@@ -23,9 +23,20 @@ const callbackPath = new URL(env.DISCORD_REDIRECT_URI).pathname;
 const webLoginUrl = `${env.WEB_APP_ORIGIN}/login`;
 const webDashboardUrl = `${env.WEB_APP_ORIGIN}/dashboard`;
 
+const NEXT_COOKIE = "infera_next";
+/** Only relative paths on the website, never another origin. */
+function safeNext(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > 200) return null;
+  return /^\/(verify|appeal)\/\d{17,20}\/?$/.test(value) ? value : null;
+}
+
 export const authRoutes: FastifyPluginAsync = async (app) => {
-  app.get(`${BASE_PATH}/auth/discord`, async (_request, reply) => {
+  app.get(`${BASE_PATH}/auth/discord`, async (request, reply) => {
     const state = randomToken(24);
+    // Optional same-site return path (e.g. /verify/<server>) used after sign-in.
+    const next = safeNext((request.query as { next?: unknown }).next);
+    if (next) reply.setCookie(NEXT_COOKIE, next, { httpOnly: true, sameSite: "lax", secure: env.NODE_ENV === "production", path: "/", maxAge: 600 });
+    else reply.clearCookie(NEXT_COOKIE, { path: "/" });
     reply.setCookie(STATE_COOKIE, state, {
       httpOnly: true,
       sameSite: "lax",
@@ -40,6 +51,8 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     const query = request.query as Record<string, string | undefined>;
     const cookieState = request.cookies[STATE_COOKIE];
     reply.clearCookie(STATE_COOKIE, { path: "/" });
+    const next = safeNext(request.cookies[NEXT_COOKIE]);
+    reply.clearCookie(NEXT_COOKIE, { path: "/" });
 
     if (query.error || !query.code) {
       return reply.redirect(`${webLoginUrl}?error=${encodeURIComponent(query.error ?? "cancelled")}`);
@@ -83,7 +96,7 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
       void joinSupportServer(profile.id, tokens.access_token, tokens.scope ?? "").then((result) => {
         if (result === "failed") request.log.warn({ userId: profile.id }, "could not add user to the support server");
       });
-      return reply.redirect(webDashboardUrl);
+      return reply.redirect(next ? `${env.WEB_APP_ORIGIN}${next}` : webDashboardUrl);
     } catch (error) {
       request.log.error({ err: error }, "discord oauth failed");
       return reply.redirect(`${webLoginUrl}?error=oauth_failed`);
