@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-22",
+    date: "2026-11-29",
+    title: "Flood protection",
+    summary: "A new AutoMod rule against mass message spam.",
+    features: [
+      "Flood protection stops members who send too many messages in a few seconds, even spread over several channels, or repeat the same message.",
+      "INFERA deletes the whole burst, then times out, warns, kicks or bans the member, depending on your setting.",
+      "Set the limits, excluded roles and channels and an alert channel under Dashboard → AutoMod.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-21",
     date: "2026-11-29",
     title: "Appeal right from your DMs",

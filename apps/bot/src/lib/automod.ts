@@ -4,6 +4,7 @@ import type { InferaClient } from "../client";
 import { readConfig } from "./guilds";
 import { sendLog } from "./logging";
 import { Values } from "./values";
+import { checkFlood, sweepFloodHistory } from "./flood";
 
 const log = createLogger("bot:automod");
 
@@ -32,6 +33,7 @@ function prune(timestamps: number[], windowMs: number): number[] {
 
 /** Drop per-member spam history that can no longer contribute to a trigger. */
 export function sweepAutomodHistory(): void {
+  sweepFloodHistory();
   const cutoff = Date.now() - 10 * 60_000;
   for (const [key, timestamps] of history) {
     const recent = timestamps.filter((timestamp) => timestamp >= cutoff);
@@ -231,8 +233,12 @@ export async function runAutomod(
 
   const values = await readConfig(client, guild.id);
   if (!values || !values.bool("automod.enabled")) return null;
-  // Servers on Discord's native AutoMod are enforced by Discord itself.
-  if (values.str("automod.engine", "legacy") === "native") return null;
+  // Servers on Discord's native AutoMod are enforced by Discord itself; only
+  // flood protection (which Discord doesn't offer) runs here.
+  if (values.str("automod.engine", "legacy") === "native") {
+    const flooded = await checkFlood(client, message, values).catch(() => false);
+    return flooded ? { rule: "flood", action: "delete", reason: "Message flood" } : null;
+  }
   if (isExempt(values, member, message.channelId)) return null;
 
   const content = message.content ?? "";
