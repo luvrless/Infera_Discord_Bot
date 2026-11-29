@@ -21,6 +21,9 @@ export interface VerificationSettings {
     description: string;
     button: string;
     buttonEmoji: string;
+    buttonEmojiEnabled: boolean;
+    ageText: string;
+    whyEmoji: string;
     color: string;
     image: string;
     hint: string;
@@ -102,7 +105,9 @@ export const VERIFICATION_KEYS = [
   "security.verification_page_theme",
   "security.verification_page_background",
   "security.verification_panel_hint",
-  "security.verification_panel_footer",
+  "security.verification_panel_age_text",
+  "security.verification_panel_button_emoji_enabled",
+  "security.verification_panel_why_emoji",
   "security.verification_panel_button_emoji",
   "security.verification_panel_why_enabled",
   "security.verification_panel_why_label",
@@ -152,7 +157,11 @@ export function verificationSettings(values: Record<string, unknown>): Verificat
       image: safeImageUrl(values["security.verification_panel_image"]),
       hint: typeof values["security.verification_panel_hint"] === "string" ? (values["security.verification_panel_hint"] as string) : "",
       // The footer can be cleared on purpose, so only a missing value falls back.
-      footer: typeof values["security.verification_panel_footer"] === "string" ? (values["security.verification_panel_footer"] as string) : "🛡️ Protected by INFERA · infera.wtf",
+      // The footer is INFERA's and can't be changed.
+      footer: VERIFICATION_FOOTER,
+      buttonEmojiEnabled: values["security.verification_panel_button_emoji_enabled"] !== false,
+      ageText: typeof values["security.verification_panel_age_text"] === "string" ? (values["security.verification_panel_age_text"] as string) : "🗓️ Accounts must be at least **{days} days** old.",
+      whyEmoji: typeof values["security.verification_panel_why_emoji"] === "string" ? (values["security.verification_panel_why_emoji"] as string).trim().slice(0, 32) : "❔",
       whyEnabled: values["security.verification_panel_why_enabled"] !== false,
       whyLabel: str(values["security.verification_panel_why_label"], "Why verify?").slice(0, 40),
       whyText: str(values["security.verification_panel_why_text"], "Verification keeps out bots, raids and spam accounts. It's a one-time step and takes a few seconds."),
@@ -178,6 +187,7 @@ export function fillVerification(text: string, vars: { server: string; user?: st
 }
 
 export const VERIFY_REACTION = "✅";
+export const VERIFICATION_FOOTER = "🛡️ Protected by INFERA · infera.wtf";
 
 const MODE_HINT: Record<VerificationMode, string> = {
   web: "🔐 Click below, sign in with Discord on the secure INFERA page, done.",
@@ -201,8 +211,11 @@ export function renderVerificationPanel(
   else inner.push({ type: 10, content: head });
   inner.push({ type: 14, divider: true, spacing: 1 });
   const steps = [settings.panel.hint.trim() ? fillVerification(settings.panel.hint, vars).slice(0, 500) : MODE_HINT[settings.mode]];
-  if (settings.minAccountAgeDays > 0) steps.push(`🗓️ Accounts must be at least **${settings.minAccountAgeDays} day${settings.minAccountAgeDays === 1 ? "" : "s"}** old.`);
-  inner.push({ type: 10, content: steps.join("\n") });
+  if (settings.minAccountAgeDays > 0 && settings.panel.ageText.trim()) {
+    steps.push(fillVerification(settings.panel.ageText, vars).replaceAll("{days}", String(settings.minAccountAgeDays)).slice(0, 300));
+  }
+  const stepText = steps.filter((line) => line.trim()).join("\n");
+  if (stepText) inner.push({ type: 10, content: stepText });
   const row: Record<string, unknown>[] = [];
   const emoji = (value: string | undefined, fallback?: string) => {
     const raw = (value ?? "").trim() || fallback;
@@ -213,11 +226,11 @@ export function renderVerificationPanel(
   if (settings.mode !== "reaction") {
     row.push(
       settings.mode === "web"
-        ? { type: 2, style: 5, label: settings.panel.button, emoji: emoji(settings.panel.buttonEmoji, "🔐"), url: `${webOrigin.replace(/\/$/, "")}/verify/${guild.id}` }
-        : { type: 2, style: 3, label: settings.panel.button, emoji: emoji(settings.panel.buttonEmoji, settings.mode === "captcha" ? "🧩" : "✅"), custom_id: `verify:start:${settings.mode}` },
+        ? { type: 2, style: 5, label: settings.panel.button, emoji: settings.panel.buttonEmojiEnabled ? emoji(settings.panel.buttonEmoji, "🔐") : undefined, url: `${webOrigin.replace(/\/$/, "")}/verify/${guild.id}` }
+        : { type: 2, style: 3, label: settings.panel.button, emoji: settings.panel.buttonEmojiEnabled ? emoji(settings.panel.buttonEmoji, settings.mode === "captcha" ? "🧩" : "✅") : undefined, custom_id: `verify:start:${settings.mode}` },
     );
   }
-  if (settings.panel.whyEnabled) row.push({ type: 2, style: 2, label: settings.panel.whyLabel, emoji: { name: "❔" }, custom_id: "verify:why" });
+  if (settings.panel.whyEnabled) row.push({ type: 2, style: 2, label: settings.panel.whyLabel, ...(settings.panel.whyEmoji ? { emoji: emoji(settings.panel.whyEmoji) } : {}), custom_id: "verify:why" });
   for (const link of settings.panel.buttons) {
     if (row.length >= 5) break;
     row.push({ type: 2, style: 5, label: link.label, url: link.url, ...(link.emoji ? { emoji: emoji(link.emoji) } : {}) });

@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-19",
+    date: "2026-11-29",
+    title: "More verification panel options",
+    summary: "Edit the instructions and account-age lines and use buttons without emojis.",
+    features: [
+      "The instructions line and the account-age line on the verification panel are editable ({days} shows the number of days).",
+      "The verify button can be text-only, and the 'Why verify?' emoji can be changed or removed.",
+    ],
+    fixes: ["The panel footer is always the INFERA footer."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-18",
     date: "2026-11-29",
     title: "Verification: custom panels and a human check",
