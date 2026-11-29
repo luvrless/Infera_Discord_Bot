@@ -82,10 +82,12 @@ export class SchedulerService {
         if (!/^\d{17,20}$/.test(channelId) || !content.trim()) {
           throw new Error("scheduled message is missing a channel or content");
         }
-        if (payload.style === "embed") {
+        if (payload.style === "embed" || payload.style === "panel") {
           const color = typeof payload.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(payload.embedColor) ? Number.parseInt(payload.embedColor.slice(1), 16) : 0x8b5cf6;
           const title = typeof payload.embedTitle === "string" ? payload.embedTitle.slice(0, 256) : "";
           await this.discord.sendMessage(channelId, {
+            // "panel" = Components V2 panel; "embed" keeps the classic embed.
+            v2: payload.style === "panel",
             embeds: [{ ...(title ? { title } : {}), description: content.slice(0, 4096), color, timestamp: new Date().toISOString() }],
             allowed_mentions: { parse: [] },
           });
@@ -93,6 +95,7 @@ export class SchedulerService {
         }
         // Plain text (also every message scheduled before styles existed).
         await this.discord.sendMessage(channelId, {
+          v2: false,
           content: content.slice(0, 2000),
           allowed_mentions: { parse: [] },
         });

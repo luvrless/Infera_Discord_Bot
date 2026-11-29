@@ -1,3 +1,4 @@
+import { toComponentsV2 } from "@infera/shared";
 import { REST, Routes } from "discord.js";
 import { ErrorCode, InferaError } from "@infera/shared";
 
@@ -278,11 +279,29 @@ export class DiscordApi {
   }
 
   // -------------------------------------------------------------- messages
+  /**
+   * INFERA's own messages are sent as Components V2 panels. Pass `v2: false`
+   * for server-designed messages (their own embed/text style is kept). If
+   * Discord rejects the panel, the classic version is sent instead.
+   */
+  private async withPanels<T>(body: Record<string, unknown>, editing: boolean, send: (body: Record<string, unknown>) => Promise<T>): Promise<T> {
+    const { v2, ...rest } = body as Record<string, unknown> & { v2?: boolean };
+    if (v2 === false) return send(rest);
+    const converted = toComponentsV2({ content: rest.content as string | undefined, embeds: rest.embeds as unknown[] | undefined, components: rest.components as unknown[] | undefined });
+    if (!converted) return send(rest);
+    const { content: _content, embeds: _embeds, components: _components, flags, ...others } = rest;
+    try {
+      return await send({ ...others, ...(editing ? { content: "", embeds: [] } : {}), components: converted.components, flags: converted.flags | (typeof flags === "number" ? flags : 0) });
+    } catch {
+      return send(rest);
+    }
+  }
+
   async sendMessage(
     channelId: string,
     body: Record<string, unknown>,
   ): Promise<DiscordMessage> {
-    return this.request("post", Routes.channelMessages(channelId), { body });
+    return this.withPanels(body, false, (payload) => this.request("post", Routes.channelMessages(channelId), { body: payload }));
   }
 
   async sendDirectMessage(userId: string, body: Record<string, unknown>): Promise<DiscordMessage> {
@@ -297,7 +316,7 @@ export class DiscordApi {
     messageId: string,
     body: Record<string, unknown>,
   ): Promise<DiscordMessage> {
-    return this.request("patch", Routes.channelMessage(channelId, messageId), { body });
+    return this.withPanels(body, true, (payload) => this.request("patch", Routes.channelMessage(channelId, messageId), { body: payload }));
   }
 
   async deleteMessage(channelId: string, messageId: string, reason?: string): Promise<void> {

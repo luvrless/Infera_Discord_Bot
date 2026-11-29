@@ -69,6 +69,6 @@ export async function grantMessageXp(client: InferaClient, message: Message): Pr
   if (/^https:\/\//.test(background)) embed.setImage(background);
 
   await channel
-    .send({ content: `<@${message.author.id}>`, embeds: [embed], allowedMentions: { users: [message.author.id] } })
+    .send({ content: `<@${message.author.id}>`, embeds: [embed], allowedMentions: { users: [message.author.id] } } as never)
     .catch((error: unknown) => log.warn({ err: error }, "level up announcement failed"));
 }

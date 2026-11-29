@@ -16,6 +16,7 @@ import {
   PermissionLevel,
   createTranslator,
   parseDuration,
+  toComponentsV2,
   type Translator,
 } from "@infera/shared";
 import type { CommandContextLike, ReplyPayload } from "./types";
@@ -126,6 +127,28 @@ export class CommandContext implements CommandContextLike {
   }
 
   async reply(payload: ReplyPayload): Promise<unknown> {
+    // INFERA's own replies are Components V2 panels. If Discord rejects one,
+    // the classic embed version is sent instead so nothing is lost.
+    const v2 = toComponentsV2({ content: payload.content, embeds: payload.embeds, components: payload.components, files: payload.files, flags: payload.ephemeral ? 1 << 6 : 0 });
+    const classic = async () => this.sendClassic(payload);
+    if (!v2) return classic();
+    try {
+      if (this.interaction) {
+        const body = { components: v2.components as never, flags: v2.flags as never, files: payload.files as never, allowedMentions: payload.allowedMentions };
+        if (this.replied || this.deferred) return await this.interaction.editReply({ ...body, content: null, embeds: [] } as never);
+        const sent = await this.interaction.reply(body as never);
+        this.replied = true;
+        return sent;
+      }
+      if (!this.message) throw new InferaError("Command context has no channel", { code: ErrorCode.INTERNAL_ERROR });
+      return await this.message.reply({ components: v2.components as never, flags: v2.flags as never, files: payload.files as never, allowedMentions: payload.allowedMentions ?? { repliedUser: false } } as never);
+    } catch (error) {
+      if (error instanceof InferaError) throw error;
+      return classic();
+    }
+  }
+
+  private async sendClassic(payload: ReplyPayload): Promise<unknown> {
     if (this.interaction) {
       const body = {
         content: payload.content,
