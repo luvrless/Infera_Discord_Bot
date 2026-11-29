@@ -29,6 +29,7 @@ import { storeRoutes } from "./routes/stores";
 import { applicationRoutes } from "./routes/applications";
 import { appealRoutes } from "./routes/appeals";
 import { customFunctionRoutes, postingRoutes } from "./routes/posting";
+import { internalRoutes } from "./routes/internal";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -75,7 +76,7 @@ export function createApp(): FastifyInstance {
   // and store webhooks, which must keep working. The operator still gets in.
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] ?? "";
-    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || request.method === "OPTIONS") return;
+    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || path.startsWith(`${BASE_PATH}/internal/`) || request.method === "OPTIONS") return;
     const site = await services.platform.site().catch(() => null);
     if (!site?.disabled) return;
     const session = await readSession(request).catch(() => null);
@@ -127,6 +128,7 @@ export function createApp(): FastifyInstance {
   void app.register(appealRoutes);
   void app.register(postingRoutes);
   void app.register(customFunctionRoutes);
+  void app.register(internalRoutes);
 
   const stopBridge = startRealtimeBridge(app.log);
 

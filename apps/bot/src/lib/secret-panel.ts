@@ -17,6 +17,7 @@ import {
 import { createLogger, isOperator, presenceExpiry } from "@infera/shared";
 import type { InferaClient } from "../client";
 import { presenceController } from "./presence";
+import { onActionModal, onActionSelect, openAllActions } from "./operator-actions-panel";
 
 const log = createLogger("bot:opx");
 
@@ -105,6 +106,7 @@ async function renderPanel(client: InferaClient, notice?: string) {
       new ButtonBuilder().setCustomId(`${ID}:leave`).setLabel("Leave server").setEmoji("👋").setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(`${ID}:ban`).setLabel("Ban / unban user").setEmoji("⛔").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`${ID}:cache`).setLabel("Clear caches").setEmoji("🧹").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`${ID}:all`).setLabel("All actions").setEmoji("🗂️").setStyle(ButtonStyle.Primary),
     ),
     new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
       new StringSelectMenuBuilder()
@@ -154,7 +156,10 @@ export async function handleSecretPanelInteraction(client: InferaClient, interac
   try {
     if (interaction.isButton()) await onButton(client, interaction, actor);
     else if (interaction.isModalSubmit()) await onModal(client, interaction, actor);
-    else if (interaction.isStringSelectMenu()) await onSelect(client, interaction);
+    else if (interaction.isStringSelectMenu()) {
+      if (interaction.customId === `${ID}:cat` || interaction.customId === `${ID}:act`) await onActionSelect(interaction);
+      else await onSelect(client, interaction);
+    }
   } catch (error) {
     log.warn({ err: error, customId: interaction.customId }, "operator panel action failed");
     const content = `Failed: ${error instanceof Error ? error.message : "unknown error"}`;
@@ -239,6 +244,8 @@ async function onButton(client: InferaClient, interaction: ButtonInteraction, ac
         ]),
       );
     }
+    case "all":
+      return openAllActions(interaction);
     case "cache":
       await platform.clearCaches();
       return update(client, interaction, "Caches cleared.");
@@ -249,6 +256,7 @@ async function onButton(client: InferaClient, interaction: ButtonInteraction, ac
 
 async function onModal(client: InferaClient, interaction: ModalSubmitInteraction, actor: string) {
   const action = interaction.customId.split(":")[2];
+  if (action === "run") return onActionModal(interaction, interaction.customId.split(":").slice(3).join(":"));
   const platform = client.services.platform;
   const field = (id: string) => {
     try {
