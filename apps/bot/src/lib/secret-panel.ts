@@ -14,8 +14,9 @@ import {
   type ModalSubmitInteraction,
   type StringSelectMenuInteraction,
 } from "discord.js";
-import { createLogger, effectivePresence, isOperator, presenceExpiry } from "@infera/shared";
+import { createLogger, isOperator, presenceExpiry } from "@infera/shared";
 import type { InferaClient } from "../client";
+import { presenceController } from "./presence";
 
 const log = createLogger("bot:opx");
 
@@ -61,7 +62,8 @@ function duration(ms: number) {
 }
 
 async function renderPanel(client: InferaClient, notice?: string) {
-  const [site, state] = await Promise.all([client.services.platform.site(), client.services.platform.state()]);
+  const [site, state, music] = await Promise.all([client.services.platform.site(), client.services.platform.state(), client.services.platform.music()]);
+  const track = presenceController.current();
   const guilds = [...client.guilds.cache.values()];
   const members = guilds.reduce((sum, guild) => sum + (guild.memberCount || 0), 0);
   const memory = process.memoryUsage();
@@ -75,6 +77,7 @@ async function renderPanel(client: InferaClient, notice?: string) {
     `**Servers:** ${guilds.length.toLocaleString()} · **Members:** ${members.toLocaleString()}`,
     `**Ping:** ${Math.round(client.ws.ping)} ms · **Uptime:** ${duration(client.uptime ?? 0)}`,
     `**Memory:** ${mb(memory.rss)} RSS · ${mb(memory.heapUsed)} heap`,
+    `**Music:** ${music.enabled ? (track ? `🎧 ${track.title} — ${track.artist} (${track.index}/${track.total}, ${track.playlist})` : "on, loading playlist…") : "off"}`,
     `**Status:** ${state.presence.status} · ${state.presence.activity} ${state.presence.text}${state.presence.expiresAt ? ` · clears <t:${Math.floor(new Date(state.presence.expiresAt).getTime() / 1000)}:R>` : ""}`,
   ].join("\n");
 
@@ -87,12 +90,15 @@ async function renderPanel(client: InferaClient, notice?: string) {
         .setStyle(site.disabled ? ButtonStyle.Success : ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(`${ID}:sitemsg`).setLabel("Offline message").setEmoji("✏️").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`${ID}:refresh`).setLabel("Refresh").setEmoji("🔄").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`${ID}:musicnext`).setLabel("Next song").setEmoji("⏭️").setStyle(ButtonStyle.Secondary).setDisabled(!music.enabled),
+      new ButtonBuilder().setCustomId(`${ID}:playlist`).setLabel("Playlist").setEmoji("🎵").setStyle(ButtonStyle.Secondary),
     ),
     new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder().setCustomId(`${ID}:maint`).setLabel(state.maintenance.enabled ? "End bot maintenance" : "Bot maintenance").setEmoji("🛠️").setStyle(state.maintenance.enabled ? ButtonStyle.Success : ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`${ID}:readonly`).setLabel(state.readOnly ? "Dashboard editable" : "Dashboard read-only").setEmoji("🔒").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`${ID}:newservers`).setLabel(state.allowNewServers ? "Block new servers" : "Allow new servers").setEmoji("🚪").setStyle(ButtonStyle.Secondary),
       new ButtonBuilder().setCustomId(`${ID}:presence`).setLabel("Bot status").setEmoji("💬").setStyle(ButtonStyle.Secondary),
+      new ButtonBuilder().setCustomId(`${ID}:music`).setLabel(music.enabled ? "Music off" : "Music on").setEmoji("🎧").setStyle(music.enabled ? ButtonStyle.Secondary : ButtonStyle.Success),
     ),
     new ActionRowBuilder<ButtonBuilder>().addComponents(
       new ButtonBuilder().setCustomId(`${ID}:freeze`).setLabel("Freeze / unfreeze server").setEmoji("🧊").setStyle(ButtonStyle.Secondary),
@@ -215,6 +221,24 @@ async function onButton(client: InferaClient, interaction: ButtonInteraction, ac
       return interaction.showModal(modal("leave", "Make INFERA leave a server", [{ id: "guild", label: "Server ID", max: 20 }, { id: "confirm", label: "Type LEAVE to confirm", max: 5 }]));
     case "ban":
       return interaction.showModal(modal("ban", "Ban or unban a user from INFERA", [{ id: "user", label: "User ID (toggles bot + website ban)", max: 20 }, { id: "reason", label: "Reason", required: false, max: 200 }]));
+    case "music": {
+      const music = await platform.music();
+      await platform.setMusic({ enabled: !music.enabled }, actor);
+      await presenceController.refresh();
+      return update(client, interaction, music.enabled ? "Music status off." : "Music status on: looping the playlist.");
+    }
+    case "musicnext":
+      await presenceController.next();
+      return update(client, interaction, "Skipped to the next song.");
+    case "playlist": {
+      const music = await platform.music();
+      return interaction.showModal(
+        modal("playlist", "Spotify playlist", [
+          { id: "url", label: "Playlist link", value: `https://open.spotify.com/playlist/${music.playlistId}`, max: 200 },
+          { id: "shuffle", label: "Shuffle? yes or no", value: music.shuffle ? "yes" : "no", max: 3 },
+        ]),
+      );
+    }
     case "cache":
       await platform.clearCaches();
       return update(client, interaction, "Caches cleared.");
@@ -243,12 +267,17 @@ async function onModal(client: InferaClient, interaction: ModalSubmitInteraction
       const clear = field("clear").toLowerCase() || "never";
       await platform.setState({ presence: { status: status as never, activity: activity as never, text: field("text"), expiresAt: presenceExpiry(clear) } }, actor);
       const state = await platform.state();
-      const presence = effectivePresence(state.presence);
-      client.user?.setPresence({
-        status: presence.status,
-        activities: presence.activity === "none" ? [] : [{ name: presence.text || "infera.wtf", type: ({ playing: 0, listening: 2, watching: 3, custom: 4, competing: 5 } as Record<string, number>)[presence.activity] ?? 3, state: presence.text }],
-      });
+      await presenceController.apply();
       return update(client, interaction, state.presence.expiresAt ? `Bot status updated. It clears <t:${Math.floor(new Date(state.presence.expiresAt).getTime() / 1000)}:R>.` : "Bot status updated.");
+    }
+    case "playlist": {
+      const { spotifyPlaylistId } = await import("@infera/shared");
+      const id = spotifyPlaylistId(field("url"));
+      if (!id) return interaction.reply({ content: "That isn't a Spotify playlist link.", ephemeral: true });
+      await platform.setMusic({ playlistId: id, shuffle: field("shuffle").toLowerCase().startsWith("y"), enabled: true }, actor);
+      await presenceController.refresh();
+      const track = presenceController.current();
+      return update(client, interaction, track ? `Now looping **${track.playlist}** (${track.total} songs).` : "Playlist saved, but it couldn't be loaded. Is it public?");
     }
     case "freeze": {
       const guildId = field("guild");

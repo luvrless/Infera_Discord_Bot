@@ -1,0 +1,4 @@
+Inter font files (Inter_400Regular.ttf, Inter_700Bold.ttf)
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org
+Redistributed from the @expo-google-fonts/inter package.
