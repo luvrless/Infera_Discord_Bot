@@ -193,6 +193,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
 
   // ---------------------------------------------------------------- automod
   bool("automod.enabled", "automod", true, "Master switch for the automod engine."),
+  enumOf("automod.engine", "automod", ["legacy", "native"], "legacy", "Which engine enforces AutoMod. INFERA moves every server to Discord's native AutoMod.", { editableBy: PermissionLevel.PlatformOwner }),
   bool("automod.anti_spam.enabled", "automod", true, "Detect message flooding."),
   num("automod.anti_spam.threshold", "automod", 5, "Messages allowed inside the window.", { min: 2, max: 50 }),
   num("automod.anti_spam.window_seconds", "automod", 5, "Detection window in seconds.", { min: 1, max: 300 }),

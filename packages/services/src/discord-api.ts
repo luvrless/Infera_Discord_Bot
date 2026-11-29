@@ -13,6 +13,27 @@ export interface DiscordUser {
   created_at?: string;
 }
 
+export interface DiscordAutoModRule {
+  id: string;
+  guild_id: string;
+  name: string;
+  creator_id: string;
+  event_type: number;
+  trigger_type: number;
+  trigger_metadata: {
+    keyword_filter?: string[];
+    regex_patterns?: string[];
+    presets?: number[];
+    allow_list?: string[];
+    mention_total_limit?: number;
+    mention_raid_protection_enabled?: boolean;
+  };
+  actions: Array<{ type: number; metadata?: { channel_id?: string; duration_seconds?: number; custom_message?: string } }>;
+  enabled: boolean;
+  exempt_roles: string[];
+  exempt_channels: string[];
+}
+
 export interface DiscordMember {
   user?: DiscordUser;
   nick?: string | null;
@@ -144,6 +165,11 @@ export class DiscordApi {
         messageKey: "errors.target_not_found",
         cause: error,
       });
+    }
+    if (status === 400 && route.includes("/auto-moderation/")) {
+      // Show Discord's own reason (e.g. a keyword that's too long or the 6 keyword rule limit).
+      const detail = String((error as { message?: string }).message ?? "").split("\n").slice(0, 3).join(" ").slice(0, 300);
+      return new InferaError(`Discord rejected the AutoMod rule: ${detail}`, { code: ErrorCode.VALIDATION_ERROR, cause: error });
     }
     if (status === 429) {
       return new InferaError("Discord rate limit reached", {
@@ -321,6 +347,24 @@ export class DiscordApi {
 
   async addReaction(channelId: string, messageId: string, emoji: string): Promise<void> {
     await this.request("put", Routes.channelMessageOwnReaction(channelId, messageId, encodeURIComponent(emoji)));
+  }
+
+  /* ------------------------------------------------ native AutoMod rules */
+
+  listAutoModRules(guildId: string): Promise<DiscordAutoModRule[]> {
+    return this.request("get", Routes.guildAutoModerationRules(guildId));
+  }
+
+  createAutoModRule(guildId: string, body: Record<string, unknown>, reason?: string): Promise<DiscordAutoModRule> {
+    return this.request("post", Routes.guildAutoModerationRules(guildId), { body, reason });
+  }
+
+  editAutoModRule(guildId: string, ruleId: string, body: Record<string, unknown>, reason?: string): Promise<DiscordAutoModRule> {
+    return this.request("patch", Routes.guildAutoModerationRule(guildId, ruleId), { body, reason });
+  }
+
+  async deleteAutoModRule(guildId: string, ruleId: string, reason?: string): Promise<void> {
+    await this.request("delete", Routes.guildAutoModerationRule(guildId, ruleId), { reason });
   }
 
   async deleteMessage(channelId: string, messageId: string, reason?: string): Promise<void> {

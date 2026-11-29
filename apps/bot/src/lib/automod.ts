@@ -231,6 +231,8 @@ export async function runAutomod(
 
   const values = await readConfig(client, guild.id);
   if (!values || !values.bool("automod.enabled")) return null;
+  // Servers on Discord's native AutoMod are enforced by Discord itself.
+  if (values.str("automod.engine", "legacy") === "native") return null;
   if (isExempt(values, member, message.channelId)) return null;
 
   const content = message.content ?? "";

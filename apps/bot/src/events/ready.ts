@@ -1,3 +1,4 @@
+import { startNativeAutomodMigration } from "../lib/native-automod";
 import { createHash } from "node:crypto";
 import { buildSlashData, registry } from "@infera/commands";
 import { createLogger } from "@infera/shared";
@@ -76,6 +77,8 @@ export async function onReady(client: InferaClient): Promise<void> {
   startHeartbeat(client);
   startStoreLoop(client);
   startTimerLoop(client);
+  // Give the gateway a moment, then move servers onto Discord's native AutoMod.
+  setTimeout(() => startNativeAutomodMigration(client), 30_000).unref?.();
   void presenceController.start(client).catch((error: unknown) => log.warn({ err: error }, "presence start failed"));
   void primeInvites(client).catch((error: unknown) => log.warn({ err: error }, "invite snapshot failed"));
 
