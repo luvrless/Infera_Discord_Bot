@@ -51,6 +51,23 @@ export function startScheduler(client: InferaClient): NodeJS.Timeout {
     }
   };
 
+  // Giveaways end on time: checked every 10 seconds.
+  let ending = false;
+  const giveaways = setInterval(() => {
+    if (ending) return;
+    ending = true;
+    void client.services.cache
+      .withLock("infera:giveaways:end", 9_000, () => client.services.giveaways.endExpired(20))
+      .then((ended) => {
+        if (ended.length) log.info({ ended: ended.length }, "giveaways ended");
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        ending = false;
+      });
+  }, 10_000);
+  giveaways.unref?.();
+
   const timer = setInterval(() => {
     void tick();
   }, TICK_MS);

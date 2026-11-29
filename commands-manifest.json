@@ -3181,6 +3181,60 @@
     "description": "Number of winners",
     "type": "integer",
     "required": false
+   },
+   {
+    "name": "description",
+    "description": "Extra text on the giveaway panel",
+    "type": "string",
+    "required": false
+   },
+   {
+    "name": "required_role",
+    "description": "Only members with this role can enter",
+    "type": "role",
+    "required": false
+   },
+   {
+    "name": "bonus_role",
+    "description": "Members with this role get extra entries",
+    "type": "role",
+    "required": false
+   },
+   {
+    "name": "bonus_entries",
+    "description": "Extra entries for the bonus role (default 1)",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "winner_role",
+    "description": "Role given to the winners",
+    "type": "role",
+    "required": false
+   },
+   {
+    "name": "ping_role",
+    "description": "Role to ping when the giveaway starts",
+    "type": "role",
+    "required": false
+   },
+   {
+    "name": "min_account_days",
+    "description": "Minimum Discord account age in days",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "min_server_days",
+    "description": "Minimum days in this server",
+    "type": "integer",
+    "required": false
+   },
+   {
+    "name": "image",
+    "description": "Image URL shown on the panel (https)",
+    "type": "string",
+    "required": false
    }
   ]
  },

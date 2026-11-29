@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-24",
+    date: "2026-11-29",
+    title: "Live giveaways",
+    summary: "Giveaways end on time and their panels update live.",
+    features: [
+      "Giveaway panels show a live countdown and an entry counter that updates as people join.",
+      "When a giveaway ends, the panel turns into a results panel, winners are pinged and get a DM.",
+      "New options: description, image, bonus entries for a role, minimum account age, minimum days in the server, a winner role and a ping role.",
+      "Members can leave a giveaway and everyone can see the participant list.",
+    ],
+    fixes: ["Giveaways now end automatically when their time is up instead of showing an old countdown."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-23",
     date: "2026-11-29",
     title: "Short commands and a cleaner snipe",

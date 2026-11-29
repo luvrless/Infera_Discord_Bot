@@ -165,9 +165,19 @@ const community: CommandDefinition[] = [
       { name: "prize", description: "What are you giving away?", type: "string", required: true },
       { name: "duration", description: "e.g. 10m, 1h, 2d", type: "string", required: true },
       { name: "winners", description: "Number of winners", type: "integer", required: false, min: 1, max: 100 },
+      { name: "description", description: "Extra text on the giveaway panel", type: "string", required: false },
+      { name: "required_role", description: "Only members with this role can enter", type: "role", required: false },
+      { name: "bonus_role", description: "Members with this role get extra entries", type: "role", required: false },
+      { name: "bonus_entries", description: "Extra entries for the bonus role (default 1)", type: "integer", required: false, min: 1, max: 10 },
+      { name: "winner_role", description: "Role given to the winners", type: "role", required: false },
+      { name: "ping_role", description: "Role to ping when the giveaway starts", type: "role", required: false },
+      { name: "min_account_days", description: "Minimum Discord account age in days", type: "integer", required: false, min: 0, max: 3650 },
+      { name: "min_server_days", description: "Minimum days in this server", type: "integer", required: false, min: 0, max: 3650 },
+      { name: "image", description: "Image URL shown on the panel (https)", type: "string", required: false },
     ],
     async execute(ctx) {
       const guild = ctx.requireGuild();
+      const role = (value?: string) => value?.replace(/[<@&>]/g, "") || undefined;
       const channelId = ctx.channelId;
       if (!channelId) return ctx.error("This channel cannot host a giveaway.");
       const prize = (ctx.args[0] ?? "").trim();
@@ -181,6 +191,14 @@ const community: CommandDefinition[] = [
         prize,
         winners,
         durationSeconds,
+        description: ctx.args[3] || null,
+        requiredRoles: role(ctx.args[4]) ? [role(ctx.args[4])!] : [],
+        bonusRoles: role(ctx.args[5]) ? { [role(ctx.args[5])!]: Math.max(1, Number(ctx.args[6]) || 1) } : {},
+        winnerRoleId: role(ctx.args[7]) ?? null,
+        pingRoleId: role(ctx.args[8]) ?? null,
+        minAccountDays: Number(ctx.args[9]) || 0,
+        minMemberDays: Number(ctx.args[10]) || 0,
+        imageUrl: ctx.args[11] || null,
       });
       return ctx.ok(
         `Giveaway started for **${prize}** — ${winners} winner(s), ends ${discordTimestamp(giveaway.endsAt, "R")}.\nID: \`${giveaway.id}\``,
