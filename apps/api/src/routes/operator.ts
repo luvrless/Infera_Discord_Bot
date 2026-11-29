@@ -242,7 +242,7 @@ export const operatorRoutes: FastifyPluginAsync = async (app) => {
 
   app.post(`${P}/blacklist`, async (request) => {
     const body = (request.body ?? {}) as { type?: string; targetId?: string; reason?: string };
-    const type = (["user", "dashboard", "guild", "frozen"] as const).find((value) => value === body.type);
+    const type = (["user", "dashboard", "guild", "frozen", "customcode"] as const).find((value) => value === body.type);
     if (!type) throw new InferaError("type must be user, dashboard, guild or frozen", { code: ErrorCode.VALIDATION_ERROR });
     const targetId = snowflake(body.targetId, type === "user" || type === "dashboard" ? "user" : "server");
     if ((type === "user" || type === "dashboard") && isOperator(targetId)) throw new InferaError("The operator can't be banned", { code: ErrorCode.VALIDATION_ERROR });

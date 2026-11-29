@@ -4,14 +4,17 @@
   "private": true,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "test": "tsx --test src/__tests__/infera.test.ts"
   },
   "dependencies": {
     "@infera/database": "*",
     "@infera/shared": "*",
-    "discord.js": "^14.16.3"
+    "discord.js": "^14.16.3",
+    "quickjs-emscripten": "^0.31.0"
   },
   "devDependencies": {
     "@types/node": "^22.9.0"

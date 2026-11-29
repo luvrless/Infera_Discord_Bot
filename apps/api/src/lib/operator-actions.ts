@@ -158,6 +158,16 @@ export const OPERATOR_ACTIONS: OperatorAction[] = [
     const count = await services.platform.removeByTarget("frozen", id(ctx, "guildId"));
     return { message: count ? "Server unfrozen." : "That server wasn't frozen." };
   } }),
+  A({ id: "server.customcode.enable", group: "exclusive", scope: "server", label: "Enable custom code", description: "Lets this server's admins write custom functions that run in INFERA's sandbox (no network, database, files or secrets).", danger: 1, params: [GUILD, REASON], run: async (ctx) => {
+    await services.platform.addBlacklist("customcode", id(ctx, "guildId"), reasonOf(ctx), ctx.actorId);
+    await services.cache.del(`infera:customfn:${id(ctx, "guildId")}`);
+    return { message: "Custom code enabled. Admins find it under Automation → Custom Functions." };
+  } }),
+  A({ id: "server.customcode.disable", group: "exclusive", scope: "server", label: "Disable custom code", description: "Stops this server's custom functions from running. Their code is kept.", danger: 1, params: [GUILD], run: async (ctx) => {
+    const count = await services.platform.removeByTarget("customcode", id(ctx, "guildId"));
+    await services.cache.del(`infera:customfn:${id(ctx, "guildId")}`);
+    return { message: count ? "Custom code disabled." : "Custom code wasn't enabled for that server." };
+  } }),
   A({ id: "server.leave", group: "moderation", scope: "server", label: "Leave server", description: "INFERA leaves the server. Its configuration is kept.", danger: 2, params: [GUILD, REASON], run: async (ctx) => {
     const guildId = id(ctx, "guildId");
     await services.discord.leaveGuild(guildId);

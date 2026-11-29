@@ -1364,3 +1364,24 @@ model BotProfile {
   updatedBy  String
   updatedAt  DateTime @updatedAt
 }
+
+/// Custom code for operator-approved servers. Runs in a QuickJS (WASM) sandbox
+/// with no network, database, file system or secrets.
+model CustomFunction {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  /// command (prefix name) | message (content contains the keyword)
+  trigger   String   @default("command")
+  match     String
+  code      String
+  enabled   Boolean  @default(true)
+  runs      Int      @default(0)
+  lastError String?
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, name])
+  @@index([guildId])
+}

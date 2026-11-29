@@ -28,7 +28,7 @@ export interface PlatformState {
 }
 
 /** Blacklist entry kinds: bot ban, website/dashboard ban, blocked server, frozen server. */
-export type PlatformListType = "user" | "dashboard" | "guild" | "frozen";
+export type PlatformListType = "user" | "dashboard" | "guild" | "frozen" | "customcode";
 
 export const DEFAULT_PLATFORM_STATE: PlatformState = {
   maintenance: { enabled: false, message: "INFERA is under maintenance. Please try again in a few minutes.", until: null },

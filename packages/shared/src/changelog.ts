@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-9",
+    date: "2026-11-29",
+    title: "Server restore option and custom functions",
+    summary: "New opt-in server restore setting, and sandboxed custom functions for selected servers.",
+    features: [
+      "Account settings: allow INFERA to add you back to a server if it has to be rebuilt (off by default).",
+      "Custom Functions (Automation): small JavaScript functions that reply to commands or keywords, run in a locked sandbox. Enabled per server by the INFERA team.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-8",
     date: "2026-11-29",
     title: "400+ commands, bot profile per server",
