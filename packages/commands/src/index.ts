@@ -93,6 +93,60 @@ for (const command of COMMANDS) {
   if (grouping && command.slash !== false) [command.slashGroup, command.slashName] = grouping;
 }
 
+/**
+ * Short prefix versions (e.g. `.s` for `.snipe`) with the server's own prefix.
+ * Added only where the short name isn't already a command or an alias.
+ */
+const SHORT_ALIASES: Record<string, string[]> = {
+  snipe: ["s"],
+  editsnipe: ["es"],
+  ban: ["b"],
+  kick: ["k"],
+  timeout: ["to"],
+  untimeout: ["uto"],
+  warn: ["w"],
+  unban: ["ub"],
+  purge: ["p"],
+  warnings: ["warns"],
+  cases: ["cs"],
+  slowmode: ["sm"],
+  lock: ["lk"],
+  unlock: ["ul"],
+  nickname: ["nick"],
+  roleinfo: ["ri"],
+  channelinfo: ["ci"],
+  banner: ["bnr"],
+  rank: ["r"],
+  daily: ["d"],
+  remind: ["rm"],
+  afk: ["away"],
+  ping: ["pg"],
+  poll: ["pl"],
+  say: ["sy"],
+  ticket: ["t"],
+  stealemoji: ["se"],
+  firstmessage: ["fm"],
+  membercount: ["mc"],
+  botinfo: ["bi"],
+  reverse: ["rev"],
+  "8ball": ["8b"],
+  robloxuser: ["ru"],
+};
+{
+  const taken = new Set<string>();
+  for (const command of COMMANDS) {
+    taken.add(command.name);
+    for (const alias of command.aliases ?? []) taken.add(alias);
+  }
+  for (const command of COMMANDS) {
+    for (const alias of SHORT_ALIASES[command.name] ?? []) {
+      if (taken.has(alias)) continue;
+      command.aliases = [...(command.aliases ?? []), alias];
+      taken.add(alias);
+    }
+  }
+}
+
 registry.registerAll(COMMANDS);
 
 export { CommandContext, embed, tokenize } from "./core/context";

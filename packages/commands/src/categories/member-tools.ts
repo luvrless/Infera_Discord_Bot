@@ -1,5 +1,5 @@
-import { PermissionFlagsBits, type Guild } from "discord.js";
-import { PermissionLevel, discordTimestamp } from "@infera/shared";
+import { EmbedBuilder, PermissionFlagsBits, type Guild } from "discord.js";
+import { BRAND_COLOR, PermissionLevel, discordTimestamp } from "@infera/shared";
 import { embed } from "../core/context";
 import type { CommandContextLike, CommandDefinition, SlashOption } from "../core/types";
 
@@ -88,12 +88,25 @@ const memberTools: CommandDefinition[] = [
   tool({ name: "snipe", description: "Show the last deleted message in this channel (kept 15 minutes).", run: async (ctx) => {
     const entry = await ctx.services.cache.get<SnipeEntry>(snipeKey(ctx.channelId ?? ""));
     if (!entry) return ctx.ok("Nothing to snipe here.");
-    return ctx.reply({ embeds: [embed({ description: `${entry.content || "*no text*"}${entry.attachments.length ? `\n\n📎 ${entry.attachments.length} attachment(s)` : ""}`.slice(0, 4000), footer: `${entry.authorTag} · deleted`, timestamp: true, thumbnail: entry.avatarUrl ?? undefined })], allowedMentions: { parse: [] } });
+    // Just the message, with who wrote it on top (no profile card).
+    const sniped = new EmbedBuilder()
+      .setColor(BRAND_COLOR)
+      .setAuthor({ name: entry.authorTag, ...(entry.avatarUrl ? { iconURL: entry.avatarUrl } : {}) })
+      .setDescription(`${entry.content || "*no text*"}${entry.attachments.length ? `\n\n📎 ${entry.attachments.length} attachment${entry.attachments.length === 1 ? "" : "s"}` : ""}`.slice(0, 4000))
+      .setFooter({ text: "Deleted" })
+      .setTimestamp(new Date(entry.at));
+    return ctx.reply({ embeds: [sniped], allowedMentions: { parse: [] } });
   } }),
   tool({ name: "editsnipe", description: "Show the last edited message in this channel, before and after.", aliases: ["esnipe"], run: async (ctx) => {
     const entry = await ctx.services.cache.get<SnipeEntry>(editSnipeKey(ctx.channelId ?? ""));
     if (!entry) return ctx.ok("No recent edits here.");
-    return ctx.reply({ embeds: [embed({ fields: [{ name: "Before", value: (entry.before || "*empty*").slice(0, 1024) }, { name: "After", value: (entry.content || "*empty*").slice(0, 1024) }], footer: `${entry.authorTag} · edited`, timestamp: true })], allowedMentions: { parse: [] } });
+    const edited = new EmbedBuilder()
+      .setColor(BRAND_COLOR)
+      .setAuthor({ name: entry.authorTag, ...(entry.avatarUrl ? { iconURL: entry.avatarUrl } : {}) })
+      .addFields({ name: "Before", value: (entry.before || "*empty*").slice(0, 1024) }, { name: "After", value: (entry.content || "*empty*").slice(0, 1024) })
+      .setFooter({ text: "Edited" })
+      .setTimestamp(new Date(entry.at));
+    return ctx.reply({ embeds: [edited], allowedMentions: { parse: [] } });
   } }),
   tool({ name: "stealemoji", description: "Add a custom emoji from another server to this one.", aliases: ["steal", "addemoji"], usage: "stealemoji <emoji or image URL> [name]", options: [{ name: "emoji", description: "A custom emoji or image URL", type: "string", required: true }, { name: "name", description: "Name for the new emoji", type: "string" }], level: PermissionLevel.Admin, userPermissions: [PermissionFlagsBits.ManageGuildExpressions], botPermissions: [PermissionFlagsBits.ManageGuildExpressions], run: async (ctx) => {
     const guild = ctx.requireGuild();

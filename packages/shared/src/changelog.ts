@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-23",
+    date: "2026-11-29",
+    title: "Short commands and a cleaner snipe",
+    summary: "Popular prefix commands got short versions, and snipe shows just the message.",
+    features: [
+      "Short prefix versions with your server's prefix: s (snipe), es (editsnipe), b (ban), k (kick), to (timeout), w (warn), p (purge), r (rank), d (daily), t (ticket) and more.",
+      "Snipe and editsnipe show only the message, with the author on top.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-22",
     date: "2026-11-29",
     title: "Flood protection",
