@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@infera/database";
-import { ErrorCode, FREE_LIMITS, InferaError, PREMIUM_LIMITS, PREMIUM_MAX_SERVERS, type Cache } from "@infera/shared";
+import { ErrorCode, FREE_LIMITS, InferaError, PREMIUM_LIMITS, PREMIUM_MAX_SERVERS, isOperator, type Cache } from "@infera/shared";
 
 export class PremiumService {
   constructor(
@@ -8,6 +8,8 @@ export class PremiumService {
   ) {}
 
   async isUserPremium(userId: string): Promise<boolean> {
+    // The INFERA operator always has Premium, free.
+    if (isOperator(userId)) return true;
     const row = await this.db.premiumEntitlement.findUnique({ where: { userId } });
     return Boolean(row && !row.revokedAt);
   }
@@ -35,12 +37,14 @@ export class PremiumService {
       this.db.premiumEntitlement.findUnique({ where: { userId } }),
       this.db.premiumGuild.findMany({ where: { userId }, orderBy: { createdAt: "asc" } }),
     ]);
-    const active = Boolean(entitlement && !entitlement.revokedAt);
+    const operator = isOperator(userId);
+    const active = operator || Boolean(entitlement && !entitlement.revokedAt);
     return {
       active,
-      since: active ? entitlement!.createdAt.toISOString() : null,
-      source: active ? entitlement!.source : null,
-      maxServers: PREMIUM_MAX_SERVERS,
+      since: entitlement && !entitlement.revokedAt ? entitlement.createdAt.toISOString() : null,
+      source: operator ? "operator" : active ? entitlement!.source : null,
+      // The operator isn't limited to 3 servers.
+      maxServers: operator ? 1000 : PREMIUM_MAX_SERVERS,
       guildIds: guilds.map((row) => row.guildId),
     };
   }
@@ -67,7 +71,7 @@ export class PremiumService {
     }
     if (!existing || existing.userId !== userId) {
       const count = await this.db.premiumGuild.count({ where: { userId } });
-      if (count >= PREMIUM_MAX_SERVERS) throw new InferaError(`Premium is active on ${PREMIUM_MAX_SERVERS} servers already. Remove one first.`, { code: ErrorCode.VALIDATION_ERROR });
+      if (!isOperator(userId) && count >= PREMIUM_MAX_SERVERS) throw new InferaError(`Premium is active on ${PREMIUM_MAX_SERVERS} servers already. Remove one first.`, { code: ErrorCode.VALIDATION_ERROR });
     }
     await this.db.premiumGuild.upsert({ where: { guildId }, create: { guildId, userId }, update: { userId, createdAt: new Date() } });
     await this.cache.del(`infera:premium:guild:${guildId}`);
