@@ -1102,6 +1102,8 @@ model UserPreference {
   userId          String   @id
   /// Receive platform update notifications as Discord DMs (off unless the user turns it on). They always appear on the dashboard.
   dmNotifications Boolean  @default(false)
+  /// Opt-in: lets INFERA add this user back to a server during an operator restore.
+  restoreConsent  Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
