@@ -1,8 +1,14 @@
-import { ErrorCode, InferaError, fillVerification } from "@infera/shared";
+import { randomInt } from "node:crypto";
+import { ErrorCode, InferaError, captchaCode, fillVerification } from "@infera/shared";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
-import { BASE_PATH, env, services } from "../lib/config";
+import { BASE_PATH, cache, env, services } from "../lib/config";
 import { assertGuildAccess, requireConfigAccess } from "../lib/auth";
 import { readSession, requireSession, toPublicUser } from "../lib/session";
+import { captchaImage } from "../lib/captcha";
+
+const CHECK_TTL = 300;
+const CHECK_TRIES = 4;
+const checkKey = (guildId: string, userId: string) => `infera:verify:web:${guildId}:${userId}`;
 
 const SNOWFLAKE = /^\d{17,20}$/;
 
@@ -46,6 +52,8 @@ export const verificationRoutes: FastifyPluginAsync = async (app) => {
         title: fillVerification(settings.page.title, vars),
         description: fillVerification(settings.page.description, vars),
         success: fillVerification(settings.page.success, vars),
+        checkTitle: fillVerification(settings.page.checkTitle, vars),
+        checkText: fillVerification(settings.page.checkText, vars),
       },
       user: session ? toPublicUser(session.user) : null,
       member,
@@ -53,10 +61,34 @@ export const verificationRoutes: FastifyPluginAsync = async (app) => {
     };
   });
 
-  app.post(`${BASE_PATH}/verify/:guildId`, { config: { rateLimit: { max: 8, timeWindow: "5 minutes" } } }, async (request) => {
+  /** Human check: a fresh image code for this signed-in member. */
+  app.get(`${BASE_PATH}/verify/:guildId/challenge`, { config: { rateLimit: { max: 20, timeWindow: "5 minutes" } } }, async (request) => {
+    const session = await requireSession(request);
+    const { guildId } = request.params as { guildId: string };
+    await publicGuild(guildId);
+    const settings = await services.verification.settings(guildId);
+    const code = captchaCode(6, () => randomInt(0, 1_000_000) / 1_000_000);
+    await cache.set(checkKey(guildId, session.user.id), { code, issuedAt: Date.now(), tries: 0 }, CHECK_TTL);
+    return { image: `data:image/png;base64,${captchaImage(code, settings.page.accent).toString("base64")}`, expiresIn: CHECK_TTL };
+  });
+
+  app.post(`${BASE_PATH}/verify/:guildId`, { config: { rateLimit: { max: 12, timeWindow: "5 minutes" } } }, async (request) => {
     const session = await requireSession(request);
     const { guildId } = request.params as { guildId: string };
     const guild = await publicGuild(guildId);
+    // Human check first: the code must match the image this member was shown.
+    const answer = String(((request.body ?? {}) as { answer?: unknown }).answer ?? "").toUpperCase().replace(/\s+/g, "");
+    const key = checkKey(guildId, session.user.id);
+    const check = await cache.get<{ code: string; issuedAt: number; tries: number }>(key);
+    if (!check) throw new InferaError("The human check expired. Get a new code and try again.", { code: ErrorCode.VALIDATION_ERROR, details: ["check_expired"] });
+    if (Date.now() - check.issuedAt < 1500) throw new InferaError("That was a little too fast. Try again.", { code: ErrorCode.VALIDATION_ERROR, details: ["check_wrong"] });
+    if (answer !== check.code) {
+      const tries = check.tries + 1;
+      if (tries >= CHECK_TRIES) await cache.del(key);
+      else await cache.set(key, { ...check, tries }, CHECK_TTL);
+      throw new InferaError(tries >= CHECK_TRIES ? "Too many wrong tries. Here's a new code." : "That code doesn't match. Try again.", { code: ErrorCode.VALIDATION_ERROR, details: [tries >= CHECK_TRIES ? "check_expired" : "check_wrong"] });
+    }
+    await cache.del(key);
     const outcome = await services.verification.complete(guildId, session.user.id, "web", guild.name);
     if (outcome.status === "blocked") throw new InferaError(outcome.reason, { code: ErrorCode.FORBIDDEN });
     if (!outcome.already) await services.audit.record({ guildId, actorId: session.user.id, action: "verification.web", targetId: session.user.id });

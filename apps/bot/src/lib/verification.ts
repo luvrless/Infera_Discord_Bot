@@ -17,7 +17,7 @@ import {
   type PartialUser,
   type User,
 } from "discord.js";
-import { IS_COMPONENTS_V2, VERIFY_REACTION, createLogger, getEnv } from "@infera/shared";
+import { IS_COMPONENTS_V2, VERIFY_REACTION, createLogger, fillVerification, getEnv } from "@infera/shared";
 import type { InferaClient } from "../client";
 
 const log = createLogger("verification");
@@ -143,9 +143,12 @@ export async function handleVerificationInteraction(client: InferaClient, intera
   try {
     if (interaction.isButton()) {
       if (action === "why") {
+        const settings = await client.services.verification.settings(interaction.guildId);
+        const body = fillVerification(settings.panel.whyText, { server: interaction.guild.name, user: `<@${interaction.user.id}>` });
         await interaction.reply({
           flags: IS_COMPONENTS_V2 | EPHEMERAL,
-          components: [panel(0x3b82f6, [text("### ❔ Why verify?\nVerification keeps out bots, raids and spam accounts. It's a one-time step and takes a few seconds.\n\n-# INFERA never sees your password. The web option only uses Discord's own sign-in.")])],
+          components: [panel(Number.parseInt(settings.panel.color.slice(1), 16), [text(`### ❔ ${settings.panel.whyLabel}\n${body}`.slice(0, 3900))])],
+          allowedMentions: { parse: [] },
         } as never);
       } else if (action === "start" && mode === "captcha") {
         await sendCaptcha(client, interaction, false);
