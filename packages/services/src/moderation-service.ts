@@ -107,21 +107,64 @@ export class ModerationService {
     }
   }
 
-  private async notifyUser(guildId: string, userId: string, content: string, appealable = false): Promise<void> {
+  /**
+   * DM the member a panel about their punishment, with an appeal button when the
+   * server accepts appeals. Never blocks the moderation action.
+   */
+  private async notifyUser(
+    guildId: string,
+    userId: string,
+    info: { type: "ban" | "tempban" | "kick" | "softban" | "timeout" | "warn"; reason?: string | null; expiresAt?: Date | null; count?: number },
+    appealable = false,
+  ): Promise<void> {
     const dmUsers = await this.config.getValue<boolean>(guildId, "moderation.dm_users");
     if (!dmUsers) return;
     try {
+      const guild = await this.discord.getGuild(guildId).catch(() => null);
+      const name = guild?.name ?? "the server";
+      const icon = guild?.icon ? `https://cdn.discordapp.com/icons/${guildId}/${guild.icon}.${guild.icon.startsWith("a_") ? "gif" : "png"}?size=128` : null;
+      const meta: Record<typeof info.type, { emoji: string; title: string; color: number }> = {
+        ban: { emoji: "🔨", title: `You were banned from ${name}`, color: 0xef4444 },
+        tempban: { emoji: "⏳", title: `You were temporarily banned from ${name}`, color: 0xef4444 },
+        softban: { emoji: "🧹", title: `You were removed from ${name}`, color: 0xf97316 },
+        kick: { emoji: "👢", title: `You were kicked from ${name}`, color: 0xf97316 },
+        timeout: { emoji: "🔇", title: `You were timed out in ${name}`, color: 0xf59e0b },
+        warn: { emoji: "⚠️", title: `You received a warning in ${name}`, color: 0xeab308 },
+      };
+      const { emoji, title, color } = meta[info.type];
+      const details = [`**Reason** ${info.reason?.trim() ? info.reason.trim().slice(0, 900) : "No reason given"}`];
+      if (info.expiresAt) details.push(`**Ends** <t:${Math.floor(info.expiresAt.getTime() / 1000)}:R>`);
+      if (info.type === "warn" && info.count) details.push(`**Active warnings** ${info.count}`);
+      const head = `### ${emoji} ${title}\n${details.join("\n")}`;
+      const parts: Array<Record<string, unknown>> = [
+        icon ? { type: 9, components: [{ type: 10, content: head }], accessory: { type: 11, media: { url: icon } } } : { type: 10, content: head },
+      ];
+      let canAppeal = false;
       if (appealable) {
         const [enabled, linkInDm] = await Promise.all([
           this.config.getValue<boolean>(guildId, "moderation.appeals_enabled"),
           this.config.getValue<boolean>(guildId, "moderation.appeals_link_in_dm"),
         ]);
-        if (enabled && linkInDm !== false) {
-          const base = (process.env.WEB_APP_URL ?? "https://infera.wtf").replace(/\/$/, "");
-          content += `\nThink this was a mistake? Appeal here: ${base}/appeal/${guildId}`;
-        }
+        canAppeal = Boolean(enabled) && linkInDm !== false;
       }
-      await this.discord.sendDirectMessage(userId, { content });
+      if (canAppeal) {
+        const base = (process.env.WEB_APP_URL ?? "https://infera.wtf").replace(/\/$/, "");
+        parts.push({ type: 14, divider: true, spacing: 1 });
+        parts.push({ type: 10, content: "**Think this was a mistake?** You can appeal. Answer a few short questions and the staff will review it. You'll get a DM with the decision." });
+        parts.push({
+          type: 1,
+          components: [
+            { type: 2, style: 1, label: "Appeal here", emoji: { name: "⚖️" }, custom_id: `apd:${guildId}` },
+            { type: 2, style: 5, label: "Appeal on the website", url: `${base}/appeal/${guildId}` },
+          ],
+        });
+      }
+      parts.push({ type: 10, content: `-# ${name} · Moderation by INFERA` });
+      await this.discord.sendDirectMessage(userId, {
+        flags: 1 << 15,
+        components: [{ type: 17, accent_color: color, components: parts }],
+        allowed_mentions: { parse: [] },
+      });
     } catch {
       // DMs closed or user unreachable; moderation must still succeed.
     }
@@ -130,11 +173,13 @@ export class ModerationService {
   async ban(guildId: string, actorId: string, targetId: string, options: ModerationActionOptions = {}) {
     if (actorId === targetId) throw new InferaError("You cannot ban yourself", { code: ErrorCode.VALIDATION_ERROR });
     await this.requireReason(guildId, options.reason);
+    const expiresAt = options.durationMs ? new Date(Date.now() + options.durationMs) : null;
+    // DM first: once banned, the member no longer shares a server with INFERA.
+    await this.notifyUser(guildId, targetId, { type: expiresAt ? "tempban" : "ban", reason: options.reason, expiresAt }, true);
     await this.discord.ban(guildId, targetId, {
       reason: options.reason,
       deleteMessageSeconds: options.deleteMessageSeconds,
     });
-    const expiresAt = options.durationMs ? new Date(Date.now() + options.durationMs) : null;
     const record = await this.createCase({
       guildId,
       type: expiresAt ? "tempban" : "ban",
@@ -167,12 +212,6 @@ export class ModerationService {
       targetId,
       metadata: { caseId: record.id, reason: options.reason },
     });
-    await this.notifyUser(
-      guildId,
-      targetId,
-      `You were banned from the server${options.reason ? `: ${options.reason}` : "."}`,
-      true,
-    );
     return record;
   }
 
@@ -187,6 +226,7 @@ export class ModerationService {
   async kick(guildId: string, actorId: string, targetId: string, options: ModerationActionOptions = {}) {
     if (actorId === targetId) throw new InferaError("You cannot kick yourself", { code: ErrorCode.VALIDATION_ERROR });
     await this.requireReason(guildId, options.reason);
+    await this.notifyUser(guildId, targetId, { type: "kick", reason: options.reason });
     await this.discord.kick(guildId, targetId, options.reason);
     const record = await this.createCase({
       guildId,
@@ -196,12 +236,12 @@ export class ModerationService {
       reason: options.reason ?? null,
     });
     await this.audit.record({ guildId, actorId, action: "moderation.kick", targetId, metadata: { caseId: record.id } });
-    await this.notifyUser(guildId, targetId, `You were kicked from the server${options.reason ? `: ${options.reason}` : "."}`);
     return record;
   }
 
   async softban(guildId: string, actorId: string, targetId: string, options: ModerationActionOptions = {}) {
     await this.requireReason(guildId, options.reason);
+    await this.notifyUser(guildId, targetId, { type: "softban", reason: options.reason }, true);
     await this.discord.ban(guildId, targetId, {
       reason: options.reason,
       deleteMessageSeconds: options.deleteMessageSeconds ?? 86_400,
@@ -240,6 +280,7 @@ export class ModerationService {
       expiresAt: until.toISOString(),
     });
     await this.audit.record({ guildId, actorId, action: "moderation.timeout", targetId, metadata: { caseId: record.id, duration } });
+    await this.notifyUser(guildId, targetId, { type: "timeout", reason: options.reason, expiresAt: until }, true);
     return record;
   }
 
@@ -271,12 +312,7 @@ export class ModerationService {
       caseId: record.id,
       count,
     });
-    await this.notifyUser(
-      guildId,
-      targetId,
-      `You received a warning${reason ? `: ${reason}` : "."} You now have ${count} active warning(s).`,
-      true,
-    );
+    await this.notifyUser(guildId, targetId, { type: "warn", reason, count }, true);
     const escalation = await this.applyEscalation(guildId, actorId, targetId, count);
     return { case: record, warning, count, escalation };
   }

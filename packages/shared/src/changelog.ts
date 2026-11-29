@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-21",
+    date: "2026-11-29",
+    title: "Appeal right from your DMs",
+    summary: "Punished members get a clear DM panel and can appeal without leaving Discord.",
+    features: [
+      "Bans, temporary bans, kicks, softbans, timeouts and warnings now send a DM panel with the server, reason and end time.",
+      "When the server accepts appeals, the DM has an 'Appeal here' button that opens the appeal questions as a form right in Discord, plus a link to the website.",
+      "Ban, kick and softban DMs are sent before the action, so they arrive even though the member leaves the server.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-20",
     date: "2026-11-29",
     title: "AutoMod now runs on Discord's native AutoMod",
