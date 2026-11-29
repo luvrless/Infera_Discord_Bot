@@ -9,7 +9,7 @@ import { deliverUpdateNotices } from "../lib/update-notices";
 import { primeInvites } from "../lib/invites";
 import { startStoreLoop } from "../lib/stores";
 import { startTimerLoop } from "../lib/posting";
-import { installNowPlayingHook, presenceController } from "../lib/presence";
+import { presenceController } from "../lib/presence";
 
 const log = createLogger("bot:ready");
 
@@ -76,7 +76,6 @@ export async function onReady(client: InferaClient): Promise<void> {
   startHeartbeat(client);
   startStoreLoop(client);
   startTimerLoop(client);
-  void installNowPlayingHook();
   void presenceController.start(client).catch((error: unknown) => log.warn({ err: error }, "presence start failed"));
   void primeInvites(client).catch((error: unknown) => log.warn({ err: error }, "invite snapshot failed"));
 

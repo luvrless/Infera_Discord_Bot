@@ -1,5 +1,5 @@
 import type { PrismaClient } from "@infera/database";
-import { DEFAULT_MUSIC_STATE, DEFAULT_PLATFORM_STATE, DEFAULT_SITE_STATE, normalizeMusicState, type MusicState, normalizePlatformState, normalizeSiteState, type Cache, type PlatformListType, type PlatformState, type SiteState } from "@infera/shared";
+import { DEFAULT_PLATFORM_STATE, DEFAULT_SITE_STATE, normalizePlatformState, normalizeSiteState, type Cache, type PlatformListType, type PlatformState, type SiteState } from "@infera/shared";
 
 const STATE_KEY = "infera:platform:state:v1";
 const BLACKLIST_KEY = "infera:platform:blacklist:v1";
@@ -39,30 +39,6 @@ export class PlatformService {
       await this.db.platformSetting.upsert({ where: { key }, create: { key, value, updatedBy: actorId }, update: { value, updatedBy: actorId } });
     }
     await this.cache.del(STATE_KEY);
-    return next;
-  }
-
-  // -------------------------------------------------------------- music
-  async music(): Promise<MusicState> {
-    return this.cache
-      .getOrSet("infera:platform:music:v1", 30, async () => {
-        const row = await this.db.platformSetting.findUnique({ where: { key: "music" } }).catch(() => null);
-        if (!row) return DEFAULT_MUSIC_STATE;
-        try {
-          return normalizeMusicState(JSON.parse(row.value));
-        } catch {
-          return DEFAULT_MUSIC_STATE;
-        }
-      })
-      .catch(() => DEFAULT_MUSIC_STATE);
-  }
-
-  async setMusic(patch: Partial<MusicState>, actorId: string): Promise<MusicState> {
-    const next = normalizeMusicState({ ...(await this.music()), ...patch });
-    const value = JSON.stringify(next);
-    await this.db.platformSetting.upsert({ where: { key: "music" }, create: { key: "music", value, updatedBy: actorId }, update: { value, updatedBy: actorId } });
-    await this.cache.del("infera:platform:music:v1");
-    await this.audit(actorId, "music.update", null, { ...next });
     return next;
   }
 

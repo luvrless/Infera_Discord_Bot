@@ -310,14 +310,3 @@ export async function handleTicTacToe(interaction: Interaction): Promise<boolean
   await interaction.update(tttBoard(p1, p2, turn === 0 ? 1 : 0, next, status) as never);
   return true;
 }
-
-/** Refresh button on the now-playing card. */
-export async function handleNowPlayingRefresh(interaction: Interaction): Promise<boolean> {
-  if (!interaction.isButton() || interaction.customId !== "np:refresh") return false;
-  const { nowPlayingMessage } = await import("@infera/commands");
-  await interaction.deferUpdate();
-  const message = await nowPlayingMessage();
-  if (!message) await interaction.editReply({ content: "INFERA isn't listening to anything right now.", embeds: [], files: [], components: [], attachments: [] });
-  else await interaction.editReply({ ...(message as object), attachments: [] } as never);
-  return true;
-}
