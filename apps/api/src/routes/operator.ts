@@ -4,6 +4,7 @@ import { BASE_PATH, db, services } from "../lib/config";
 import { botStatus } from "../lib/auth";
 import { readSession } from "../lib/session";
 import { ACTION_BY_ID, OPERATOR_ACTIONS } from "../lib/operator-actions";
+import { authorizedUsers, restoreJob, startRestore } from "../lib/restore";
 
 const P = `${BASE_PATH}/operator`;
 const SNOWFLAKE = /^\d{17,20}$/;
@@ -34,6 +35,34 @@ export const operatorRoutes: FastifyPluginAsync = async (app) => {
 
   const audit = (request: FastifyRequest, action: string, targetId: string | null, metadata: Record<string, unknown> = {}) =>
     services.platform.audit(operatorId(request), action, targetId, metadata, request.ip);
+
+  // ----------------------------------------------------- member restore
+  app.get(`${P}/authorized-users`, async () => {
+    const users = await authorizedUsers();
+    return { users, total: users.length, consenting: users.filter((user) => user.consent).length };
+  });
+
+  app.post(`${P}/restore`, async (request) => {
+    const body = (request.body ?? {}) as { guildId?: unknown; userIds?: unknown; all?: unknown; inviteOthers?: unknown };
+    const guildId = snowflake(body.guildId, "server");
+    let userIds: string[];
+    if (body.all === true) userIds = (await authorizedUsers()).map((user) => user.id);
+    else if (Array.isArray(body.userIds)) userIds = body.userIds.filter((id): id is string => typeof id === "string" && SNOWFLAKE.test(id));
+    else throw new InferaError("Choose users or all", { code: ErrorCode.VALIDATION_ERROR });
+    if (!userIds.length) throw new InferaError("No users selected", { code: ErrorCode.VALIDATION_ERROR });
+    try {
+      return { job: await startRestore(operatorId(request), guildId, userIds, body.inviteOthers === true) };
+    } catch (error) {
+      throw new InferaError(error instanceof Error ? error.message : "Couldn't start the restore", { code: ErrorCode.VALIDATION_ERROR });
+    }
+  });
+
+  app.get(`${P}/restore/:jobId`, async (request) => {
+    const { jobId } = request.params as { jobId: string };
+    const job = await restoreJob(jobId);
+    if (!job) throw new InferaError("Restore job not found", { code: ErrorCode.NOT_FOUND });
+    return { job };
+  });
 
   // ------------------------------------------------------------- overview
   app.get(`${P}/me`, async (request) => ({ operator: true, userId: operatorId(request) }));
@@ -213,7 +242,7 @@ export const operatorRoutes: FastifyPluginAsync = async (app) => {
 
   app.post(`${P}/blacklist`, async (request) => {
     const body = (request.body ?? {}) as { type?: string; targetId?: string; reason?: string };
-    const type = (["user", "dashboard", "guild", "frozen"] as const).find((value) => value === body.type);
+    const type = (["user", "dashboard", "guild", "frozen", "customcode"] as const).find((value) => value === body.type);
     if (!type) throw new InferaError("type must be user, dashboard, guild or frozen", { code: ErrorCode.VALIDATION_ERROR });
     const targetId = snowflake(body.targetId, type === "user" || type === "dashboard" ? "user" : "server");
     if ((type === "user" || type === "dashboard") && isOperator(targetId)) throw new InferaError("The operator can't be banned", { code: ErrorCode.VALIDATION_ERROR });

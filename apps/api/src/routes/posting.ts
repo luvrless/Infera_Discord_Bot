@@ -92,3 +92,63 @@ export const postingRoutes: FastifyPluginAsync = async (app) => {
     return { removed: true };
   });
 };
+
+/** Custom functions (operator-approved servers only). */
+export const customFunctionRoutes: FastifyPluginAsync = async (app) => {
+  const access = async (request: FastifyRequest) => {
+    const session = await requireSession(request);
+    const { guildId } = request.params as { guildId: string };
+    const guildAccess = await assertGuildAccess(session, guildId, { requireBot: true });
+    requireConfigAccess(guildAccess);
+    return { guildId, userId: session.user.id, guildName: guildAccess.userGuild.name };
+  };
+
+  app.get(`${BASE_PATH}/guilds/:guildId/functions`, async (request) => {
+    const { guildId } = await access(request);
+    const approved = await services.customFunctions.approved(guildId);
+    return { approved, functions: approved ? await services.customFunctions.list(guildId) : [] };
+  });
+
+  app.post(`${BASE_PATH}/guilds/:guildId/functions`, async (request) => {
+    const { guildId, userId } = await access(request);
+    const fn = await services.customFunctions.create(guildId, userId, (request.body ?? {}) as Record<string, unknown>);
+    await services.audit.record({ guildId, actorId: userId, action: "customfn.create", targetId: fn.id });
+    return { function: fn };
+  });
+
+  app.patch(`${BASE_PATH}/guilds/:guildId/functions/:id`, async (request) => {
+    const { guildId, userId } = await access(request);
+    const { id } = request.params as { id: string };
+    const fn = await services.customFunctions.update(guildId, id, (request.body ?? {}) as Record<string, unknown>);
+    await services.audit.record({ guildId, actorId: userId, action: "customfn.update", targetId: id });
+    return { function: fn };
+  });
+
+  app.delete(`${BASE_PATH}/guilds/:guildId/functions/:id`, async (request) => {
+    const { guildId, userId } = await access(request);
+    const { id } = request.params as { id: string };
+    if (!(await services.customFunctions.remove(guildId, id))) throw new InferaError("Function not found", { code: ErrorCode.NOT_FOUND });
+    await services.audit.record({ guildId, actorId: userId, action: "customfn.delete", targetId: id });
+    return { removed: true };
+  });
+
+  /** Run code in the sandbox with sample input. Nothing is posted to Discord. */
+  app.post(`${BASE_PATH}/guilds/:guildId/functions/test`, { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } }, async (request) => {
+    const { guildId, guildName } = await access(request);
+    if (!(await services.customFunctions.approved(guildId))) throw new InferaError("Custom code isn't enabled for this server.", { code: ErrorCode.FORBIDDEN });
+    const session = await requireSession(request);
+    const body = (request.body ?? {}) as { code?: unknown; content?: unknown };
+    const code = typeof body.code === "string" ? body.code.slice(0, 10_000) : "";
+    const content = typeof body.content === "string" ? body.content.slice(0, 2000) : "";
+    return {
+      result: await services.customFunctions.run(code, {
+        user: { id: session.user.id, name: session.user.username, bot: false },
+        server: { id: guildId, name: guildName, memberCount: 0 },
+        channel: { id: "0", name: "test" },
+        content,
+        args: content.split(/\s+/).slice(1).filter(Boolean),
+        now: Date.now(),
+      }),
+    };
+  });
+};

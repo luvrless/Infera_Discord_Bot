@@ -1102,6 +1102,8 @@ model UserPreference {
   userId          String   @id
   /// Receive platform update notifications as Discord DMs (off unless the user turns it on). They always appear on the dashboard.
   dmNotifications Boolean  @default(false)
+  /// Opt-in: lets INFERA add this user back to a server during an operator restore.
+  restoreConsent  Boolean  @default(false)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
@@ -1361,4 +1363,25 @@ model BotProfile {
   bannerHash String?
   updatedBy  String
   updatedAt  DateTime @updatedAt
+}
+
+/// Custom code for operator-approved servers. Runs in a QuickJS (WASM) sandbox
+/// with no network, database, file system or secrets.
+model CustomFunction {
+  id        String   @id @default(cuid())
+  guildId   String
+  name      String
+  /// command (prefix name) | message (content contains the keyword)
+  trigger   String   @default("command")
+  match     String
+  code      String
+  enabled   Boolean  @default(true)
+  runs      Int      @default(0)
+  lastError String?
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([guildId, name])
+  @@index([guildId])
 }

@@ -9,6 +9,7 @@ import { sendBoostNotification } from "../lib/boost";
 import { handleUwuLock } from "../lib/uwulock";
 import { handleStickyMessage } from "../lib/posting";
 import { handleAfk } from "../lib/afk-snipe";
+import { runCustomFunctions } from "../lib/custom-functions";
 import { handleSecretPanel } from "../lib/secret-panel";
 import { grantMessageXp } from "../lib/leveling";
 import { toPermissionInput } from "../lib/permissions";
@@ -116,6 +117,7 @@ export async function onMessageCreate(client: InferaClient, message: Message): P
 
   if (await handleUwuLock(client, message).catch(() => false)) return;
   void handleAfk(client, message).catch(() => undefined);
+  void runCustomFunctions(client, message).catch(() => false);
 
   // Record ticket conversations so /ticketclose can produce a real transcript.
   if (
@@ -212,7 +214,8 @@ async function handlePrefixCommand(
 
   const command = registry.get(name);
   if (!command) {
-    await runCustomCommand(client, message, guild, name.toLowerCase(), level);
+    const handled = await runCustomCommand(client, message, guild, name.toLowerCase(), level);
+    if (!handled && message.inGuild()) await runCustomFunctions(client, message, name.toLowerCase(), tokens).catch(() => false);
     return true;
   }
 

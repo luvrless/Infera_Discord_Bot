@@ -187,11 +187,14 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
 
   app.patch(`${BASE_PATH}/me/preferences`, async (request) => {
     const session = await requireSession(request);
-    const body = (request.body ?? {}) as { dmNotifications?: unknown };
-    if (typeof body.dmNotifications !== "boolean") {
-      throw new InferaError("dmNotifications must be true or false", { code: ErrorCode.VALIDATION_ERROR });
+    const body = (request.body ?? {}) as { dmNotifications?: unknown; restoreConsent?: unknown };
+    if (typeof body.dmNotifications !== "boolean" && typeof body.restoreConsent !== "boolean") {
+      throw new InferaError("Nothing to change", { code: ErrorCode.VALIDATION_ERROR });
     }
-    return services.platformNotifications.setPreferences(session.user.id, { dmNotifications: body.dmNotifications });
+    return services.platformNotifications.setPreferences(session.user.id, {
+      dmNotifications: typeof body.dmNotifications === "boolean" ? body.dmNotifications : undefined,
+      restoreConsent: typeof body.restoreConsent === "boolean" ? body.restoreConsent : undefined,
+    });
   });
 
   app.post(`${BASE_PATH}/auth/logout`, async (request, reply) => {

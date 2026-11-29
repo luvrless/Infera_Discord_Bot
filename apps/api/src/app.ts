@@ -28,7 +28,7 @@ import { operatorRoutes } from "./routes/operator";
 import { storeRoutes } from "./routes/stores";
 import { applicationRoutes } from "./routes/applications";
 import { appealRoutes } from "./routes/appeals";
-import { postingRoutes } from "./routes/posting";
+import { customFunctionRoutes, postingRoutes } from "./routes/posting";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -126,6 +126,7 @@ export function createApp(): FastifyInstance {
   void app.register(applicationRoutes);
   void app.register(appealRoutes);
   void app.register(postingRoutes);
+  void app.register(customFunctionRoutes);
 
   const stopBridge = startRealtimeBridge(app.log);
 

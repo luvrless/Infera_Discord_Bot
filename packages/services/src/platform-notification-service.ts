@@ -154,19 +154,19 @@ export class PlatformNotificationService {
     });
   }
 
-  async preferences(userId: string): Promise<{ dmNotifications: boolean }> {
+  async preferences(userId: string): Promise<{ dmNotifications: boolean; restoreConsent: boolean }> {
     const row = await this.db.userPreference.findUnique({ where: { userId } });
-    // DMs are opt-in: off until the user turns them on.
-    return { dmNotifications: row?.dmNotifications ?? false };
+    // Both are opt-in: off until the user turns them on.
+    return { dmNotifications: row?.dmNotifications ?? false, restoreConsent: row?.restoreConsent ?? false };
   }
 
-  async setPreferences(userId: string, input: { dmNotifications: boolean }): Promise<{ dmNotifications: boolean }> {
-    const row = await this.db.userPreference.upsert({
-      where: { userId },
-      create: { userId, dmNotifications: input.dmNotifications },
-      update: { dmNotifications: input.dmNotifications },
-    });
-    return { dmNotifications: row.dmNotifications };
+  async setPreferences(userId: string, input: { dmNotifications?: boolean; restoreConsent?: boolean }): Promise<{ dmNotifications: boolean; restoreConsent: boolean }> {
+    const data = {
+      ...(typeof input.dmNotifications === "boolean" ? { dmNotifications: input.dmNotifications } : {}),
+      ...(typeof input.restoreConsent === "boolean" ? { restoreConsent: input.restoreConsent } : {}),
+    };
+    const row = await this.db.userPreference.upsert({ where: { userId }, create: { userId, ...data }, update: data });
+    return { dmNotifications: row.dmNotifications, restoreConsent: row.restoreConsent };
   }
 
   /** Owners of servers INFERA is in who haven't received this notification yet. */
