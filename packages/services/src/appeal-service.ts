@@ -1,5 +1,5 @@
 import { parseJson, toJson, type ModerationAppeal, type PrismaClient } from "@infera/database";
-import { ErrorCode, InferaError } from "@infera/shared";
+import { ErrorCode, IS_COMPONENTS_V2, InferaError } from "@infera/shared";
 import type { GuildConfigService } from "./config-service";
 import type { DiscordApi } from "./discord-api";
 
@@ -111,50 +111,86 @@ export class AppealService {
     const channelId = await this.config.getValue<string | null>(guildId, "moderation.appeals_channel").catch(() => null);
     if (channelId) {
       const pings = ((await this.config.getValue<string[]>(guildId, "moderation.appeals_ping_roles").catch(() => [])) ?? []).slice(0, 5);
-      await this.discord
-        .sendMessage(channelId, {
-          content: pings.length ? pings.map((id) => `<@&${id}>`).join(" ") : undefined,
-          allowed_mentions: { roles: pings },
-          ...this.reviewMessage(row, { caseNumber: kase.caseNumber, type: kase.type, reason: kase.reason }, user.username),
-        })
-        .catch(() => undefined);
+      const sent = await this.discord
+        .sendMessage(channelId, this.reviewMessage(row, { caseNumber: kase.caseNumber, type: kase.type, reason: kase.reason }, user.username, pings))
+        .catch(() => null);
+      if (sent) await this.db.moderationAppeal.update({ where: { id: row.id }, data: { reviewChannelId: channelId, reviewMessageId: sent.id } }).catch(() => undefined);
     }
     return this.view(row, { caseNumber: kase.caseNumber, type: kase.type });
   }
 
-  reviewMessage(row: ModerationAppeal, kase: { caseNumber: number; type: string; reason: string | null }, username: string) {
+  /**
+   * The staff review panel. Once decided, the buttons are greyed out and the
+   * panel says the case is solved. The member is listed in allowed_mentions so
+   * Discord resolves the mention to their name (they can't see the channel).
+   */
+  reviewMessage(row: ModerationAppeal, kase: { caseNumber: number; type: string; reason: string | null }, username: string, pings: string[] = []) {
     const answers = appealAnswers(row.answers);
     const decided = row.status !== "pending";
-    return {
-      embeds: [
-        {
-          title: `Appeal · case #${kase.caseNumber} (${kase.type})`,
-          description: [
-            `**Member:** <@${row.userId}> (${username}, \`${row.userId}\`)`,
-            `**Punishment reason:** ${kase.reason?.slice(0, 300) || "None given"}`,
-            decided ? `**Decision:** ${row.status === "approved" ? "✅ Accepted" : "❌ Denied"}${row.reviewerId ? ` by <@${row.reviewerId}>` : ""}` : null,
-            decided && row.reviewNotes ? `**Note:** ${row.reviewNotes.slice(0, 500)}` : null,
-          ]
-            .filter(Boolean)
-            .join("\n"),
-          fields: answers.slice(0, 5).map((entry) => ({ name: entry.question.slice(0, 256), value: entry.answer.slice(0, 1024) || "—" })),
-          color: decided ? (row.status === "approved" ? 0x22c55e : 0xef4444) : 0xf59e0b,
-          footer: { text: `Appeal ${row.id}` },
-          timestamp: row.createdAt.toISOString(),
-        },
+    const approved = row.status === "approved";
+    const color = decided ? (approved ? 0x22c55e : 0xef4444) : 0xf59e0b;
+    const parts: Array<Record<string, unknown>> = [];
+    if (!decided && pings.length) parts.push({ type: 10, content: pings.map((id) => `<@&${id}>`).join(" ") });
+    parts.push({
+      type: 10,
+      content: [
+        `-# ${decided ? "✔️ CASE SOLVED" : "⚖️ NEW APPEAL"}`,
+        `### Appeal · case #${kase.caseNumber} (${kase.type})`,
+        `**Member** <@${row.userId}> · ${username} · \`${row.userId}\``,
+        `**Punishment reason** ${kase.reason?.slice(0, 300) || "None given"}`,
+        `**Submitted** <t:${Math.floor(row.createdAt.getTime() / 1000)}:R>`,
+      ].join("\n"),
+    });
+    if (answers.length) {
+      parts.push({ type: 14, divider: true, spacing: 1 });
+      parts.push({ type: 10, content: answers.slice(0, 5).map((entry) => `**${entry.question.slice(0, 200)}**\n${(entry.answer || "—").slice(0, 700)}`).join("\n\n") });
+    }
+    if (decided) {
+      parts.push({ type: 14, divider: true, spacing: 1 });
+      parts.push({
+        type: 10,
+        content: [
+          `${approved ? "✅ **Accepted**" : "❌ **Denied**"}${row.reviewerId ? ` by <@${row.reviewerId}>` : ""} · <t:${Math.floor(row.updatedAt.getTime() / 1000)}:R>`,
+          row.reviewNotes ? `**Note** ${row.reviewNotes.slice(0, 500)}` : null,
+          "This case has been solved. No further action is needed.",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      });
+    }
+    parts.push({
+      type: 1,
+      components: [
+        { type: 2, style: 3, label: decided && approved ? "Accepted" : "Accept", emoji: { name: "✅" }, custom_id: `apl:approved:${row.id}`, disabled: decided },
+        { type: 2, style: 4, label: decided && !approved ? "Denied" : "Deny", emoji: { name: "✖️" }, custom_id: `apl:rejected:${row.id}`, disabled: decided },
       ],
-      components: decided
-        ? []
-        : [
-            {
-              type: 1,
-              components: [
-                { type: 2, style: 3, label: "Accept", emoji: { name: "✅" }, custom_id: `apl:approved:${row.id}` },
-                { type: 2, style: 4, label: "Deny", emoji: { name: "✖️" }, custom_id: `apl:rejected:${row.id}` },
-              ],
-            },
-          ],
+    });
+    parts.push({ type: 10, content: `-# Appeal ${row.id}` });
+    return {
+      flags: IS_COMPONENTS_V2,
+      components: [{ type: 17, accent_color: color, components: parts }],
+      allowed_mentions: { users: [row.userId], roles: decided ? [] : pings },
     };
+  }
+
+  /** Re-render the appeal's Discord message (after a dashboard decision, or to refresh old panels). */
+  async refreshReviewMessage(appealId: string, location?: { channelId: string; messageId: string }) {
+    const row = await this.db.moderationAppeal.findUnique({ where: { id: appealId } });
+    if (!row) return false;
+    const channelId = location?.channelId ?? row.reviewChannelId;
+    const messageId = location?.messageId ?? row.reviewMessageId;
+    if (!channelId || !messageId) return false;
+    const kase = await this.db.moderationCase.findFirst({ where: { id: row.caseId, guildId: row.guildId } });
+    if (!kase) return false;
+    const user = await this.discord.getUser(row.userId).catch(() => ({ username: "unknown" }));
+    const ok = await this.discord
+      .editMessage(channelId, messageId, { ...this.reviewMessage(row, kase, user.username), content: "", embeds: [] })
+      .then(() => true)
+      .catch(() => false);
+    if (ok && (row.reviewChannelId !== channelId || row.reviewMessageId !== messageId)) {
+      await this.db.moderationAppeal.update({ where: { id: row.id }, data: { reviewChannelId: channelId, reviewMessageId: messageId } }).catch(() => undefined);
+    }
+    return ok;
   }
 
   /** Accept or deny. On accept the punishment is lifted when auto-lift is on. */
@@ -199,10 +235,8 @@ export class AppealService {
       })
       .catch(() => warnings.push("The member has DMs closed"));
 
-    if (context.message && kase) {
-      const user = await this.discord.getUser(existing.userId).catch(() => ({ username: "unknown" }));
-      await this.discord.editMessage(context.message.channelId, context.message.messageId, this.reviewMessage(updated, kase, user.username)).catch(() => undefined);
-    }
+    // Update the staff panel in Discord, whether the decision came from Discord or the dashboard.
+    await this.refreshReviewMessage(updated.id, context.message).catch(() => false);
     return { appeal: this.view(updated, kase), warnings };
   }
 }

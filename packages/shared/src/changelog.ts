@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-25",
+    date: "2026-11-29",
+    title: "Appeal panels stay in sync",
+    summary: "Appeal messages in your appeals channel now always show the current decision.",
+    features: ["Appeal review messages are now panels with the member, reason, answers and decision."],
+    fixes: [
+      "Deciding an appeal on the dashboard now updates its Discord message: the buttons are disabled and it says the case has been solved.",
+      "The member in appeal messages now shows their name instead of @unknown-user.",
+      "Existing appeal messages were updated to the new panel.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-24",
     date: "2026-11-29",
     title: "Live giveaways",
