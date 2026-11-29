@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-10",
+    date: "2026-11-29",
+    title: "INFERA is listening",
+    summary: "INFERA's status now shows the song it's listening to, with a now-playing card.",
+    features: [
+      "INFERA's status loops a Spotify playlist: “Listening to <song> — <artist>”, switching songs on their real length.",
+      "New /nowplaying command: a card with the album cover, title, artist and an exact progress bar.",
+      "Live now-playing widget on the dashboard.",
+      "New docs: custom functions, applications, appeals, stores, sticky messages and timers, bot profile and slash commands.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-9",
     date: "2026-11-29",
     title: "Server restore option and custom functions",

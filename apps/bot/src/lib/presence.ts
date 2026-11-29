@@ -57,12 +57,17 @@ async function fetchPlaylist(id: string): Promise<Playlist> {
   const html = await response.text();
   const json = html.match(/<script id="__NEXT_DATA__" type="application\/json">([\s\S]*?)<\/script>/)?.[1];
   if (!json) throw new Error("Playlist data not found");
-  const entity = JSON.parse(json)?.props?.pageProps?.state?.data?.entity as { name?: string; trackList?: Array<{ uri?: string; title?: string; subtitle?: string; duration?: number; isPlayable?: boolean }> } | undefined;
+  const entity = JSON.parse(json)?.props?.pageProps?.state?.data?.entity as { name?: string; subtitle?: string; trackList?: Array<{ uri?: string; title?: string; subtitle?: string; duration?: number; isPlayable?: boolean }> } | undefined;
   const tracks = (entity?.trackList ?? [])
     .filter((track) => track.title && track.isPlayable !== false)
     .map((track) => ({ id: track.uri?.match(/spotify:track:([A-Za-z0-9]{22})/)?.[1] ?? null, title: String(track.title).slice(0, 100), artist: String(track.subtitle ?? "").replace(/ /g, " ").slice(0, 100), durationMs: Math.min(15 * 60_000, Math.max(30_000, Number(track.duration) || 180_000)) }));
   if (!tracks.length) throw new Error("Playlist has no playable tracks");
-  return { id, name: entity?.name ?? "Playlist", tracks };
+  // Some playlists are named with only an emoji; add the owner so it reads well everywhere.
+  const rawName = (entity?.name ?? "").trim();
+  const owner = (entity?.subtitle ?? "").replace(/\u00a0/g, " ").trim();
+  const hasText = /[\p{L}\p{N}]/u.test(rawName);
+  const name = hasText ? rawName : [rawName, owner].filter(Boolean).join(" ") || "Playlist";
+  return { id, name, tracks };
 }
 
 class PresenceController {
