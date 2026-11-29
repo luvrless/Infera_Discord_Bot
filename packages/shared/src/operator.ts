@@ -134,7 +134,7 @@ export interface MusicState {
   anchorAt: number | null;
 }
 
-export const DEFAULT_MUSIC_STATE: MusicState = { enabled: true, playlistId: "1H8gKngWSkTYU9IiXrD64V", shuffle: false, anchorAt: null };
+export const DEFAULT_MUSIC_STATE: MusicState = { enabled: false, playlistId: "1H8gKngWSkTYU9IiXrD64V", shuffle: false, anchorAt: null };
 
 /** Accepts a playlist link, URI or bare id. */
 export function spotifyPlaylistId(input: string): string | null {
