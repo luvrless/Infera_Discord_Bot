@@ -27,6 +27,16 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-11",
+    date: "2026-11-29",
+    title: "Help shows slash versions",
+    summary: "Small improvements.",
+    features: ["help <command> now shows the slash version of the command."],
+    system: ["Internal platform tooling improvements."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-10",
     date: "2026-11-29",
     title: "INFERA is listening",
