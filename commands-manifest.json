@@ -4755,27 +4755,6 @@
   ]
  },
  {
-  "name": "nowplaying",
-  "description": "What INFERA is listening to right now, with a live progress bar.",
-  "category": "fun",
-  "aliases": [
-   "np",
-   "song",
-   "listening"
-  ],
-  "usage": "nowplaying",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 5000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/nowplaying",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "nsfw",
   "description": "Toggle age-restriction (NSFW) on this channel.",
   "category": "configuration",

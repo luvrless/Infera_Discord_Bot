@@ -443,20 +443,6 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
     return { alerts, bot: status, guilds: guilds.length };
   });
 
-  /** What INFERA is "listening to" (public). Timing is exact: startedAt + durationMs. */
-  app.get(`${BASE_PATH}/now-playing`, async () => {
-    const row = await db.platformSetting.findUnique({ where: { key: "nowplaying" } }).catch(() => null);
-    let nowPlaying: Record<string, unknown> | null = null;
-    try {
-      nowPlaying = row ? (JSON.parse(row.value) as Record<string, unknown> | null) : null;
-    } catch {
-      nowPlaying = null;
-    }
-    // A song that should have ended over a minute ago means the bot is offline.
-    if (nowPlaying && Number(nowPlaying.startedAt) + Number(nowPlaying.durationMs) < Date.now() - 60_000) nowPlaying = null;
-    return { nowPlaying, serverTime: Date.now() };
-  });
-
   /** Public release log for the dashboard's Updates page. */
   app.get(`${BASE_PATH}/changelog`, async (_request, reply) => {
     void reply.header("cache-control", "public, max-age=300");

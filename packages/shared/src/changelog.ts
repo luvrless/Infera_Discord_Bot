@@ -27,6 +27,15 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-13",
+    date: "2026-11-29",
+    title: "Status removed",
+    summary: "INFERA no longer shows an activity status.",
+    system: ["Removed the listening status, /nowplaying and the now-playing widget."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-12",
     date: "2026-11-29",
     title: "Listening status keeps its place",

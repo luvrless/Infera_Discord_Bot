@@ -32,7 +32,7 @@ export type PlatformListType = "user" | "dashboard" | "guild" | "frozen" | "cust
 
 export const DEFAULT_PLATFORM_STATE: PlatformState = {
   maintenance: { enabled: false, message: "INFERA is under maintenance. Please try again in a few minutes.", until: null },
-  presence: { status: "online", activity: "watching", text: "infera.wtf", expiresAt: null },
+  presence: { status: "online", activity: "none", text: "", expiresAt: null },
   disabledCommands: [],
   dashboardBanner: { text: "", tone: "info" },
   allowNewServers: true,
@@ -122,33 +122,3 @@ export function presenceExpiry(choice: string, now = new Date()): string | null 
   return new Date(now.getTime() + entry.minutes * 60_000).toISOString();
 }
 
-/** "Listening to" status that loops a Spotify playlist. Operator-controlled, global. */
-export interface MusicState {
-  enabled: boolean;
-  playlistId: string;
-  shuffle: boolean;
-  /**
-   * When the loop started (ms). The current song and position are computed
-   * from this, so restarts continue exactly where the playlist is.
-   */
-  anchorAt: number | null;
-}
-
-export const DEFAULT_MUSIC_STATE: MusicState = { enabled: false, playlistId: "1H8gKngWSkTYU9IiXrD64V", shuffle: false, anchorAt: null };
-
-/** Accepts a playlist link, URI or bare id. */
-export function spotifyPlaylistId(input: string): string | null {
-  const match = input.trim().match(/(?:playlist[/:])?([A-Za-z0-9]{22})(?:\?|$|\b)/);
-  return match ? match[1]! : null;
-}
-
-export function normalizeMusicState(raw: unknown): MusicState {
-  const value = (raw ?? {}) as Record<string, unknown>;
-  const id = typeof value.playlistId === "string" ? spotifyPlaylistId(value.playlistId) : null;
-  return {
-    enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_MUSIC_STATE.enabled,
-    playlistId: id ?? DEFAULT_MUSIC_STATE.playlistId,
-    shuffle: value.shuffle === true,
-    anchorAt: typeof value.anchorAt === "number" && Number.isFinite(value.anchorAt) ? value.anchorAt : null,
-  };
-}

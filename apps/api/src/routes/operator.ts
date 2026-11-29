@@ -1,4 +1,4 @@
-import { ErrorCode, InferaError, isOperator, spotifyPlaylistId, type PlatformState } from "@infera/shared";
+import { ErrorCode, InferaError, isOperator, type PlatformState } from "@infera/shared";
 import type { FastifyPluginAsync, FastifyRequest } from "fastify";
 import { BASE_PATH, db, services } from "../lib/config";
 import { botStatus } from "../lib/auth";
@@ -35,24 +35,6 @@ export const operatorRoutes: FastifyPluginAsync = async (app) => {
 
   const audit = (request: FastifyRequest, action: string, targetId: string | null, metadata: Record<string, unknown> = {}) =>
     services.platform.audit(operatorId(request), action, targetId, metadata, request.ip);
-
-  // -------------------------------------------------------------- music
-  app.get(`${P}/music`, async () => ({ music: await services.platform.music() }));
-
-  app.patch(`${P}/music`, async (request) => {
-    const body = (request.body ?? {}) as { enabled?: unknown; playlist?: unknown; shuffle?: unknown };
-    const patch: { enabled?: boolean; playlistId?: string; shuffle?: boolean; anchorAt?: number } = {};
-    if (typeof body.enabled === "boolean") patch.enabled = body.enabled;
-    if (typeof body.shuffle === "boolean") patch.shuffle = body.shuffle;
-    if (typeof body.playlist === "string") {
-      const id = spotifyPlaylistId(body.playlist);
-      if (!id) throw new InferaError("That isn't a Spotify playlist link", { code: ErrorCode.VALIDATION_ERROR });
-      patch.playlistId = id;
-      patch.anchorAt = Date.now(); // a new playlist starts at its first song
-    }
-    const music = await services.platform.setMusic(patch, operatorId(request));
-    return { music, note: "The bot picks this up within a minute." };
-  });
 
   // ----------------------------------------------------- member restore
   app.get(`${P}/authorized-users`, async () => {
