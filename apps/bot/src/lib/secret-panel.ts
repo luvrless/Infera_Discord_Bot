@@ -14,7 +14,7 @@ import {
   type ModalSubmitInteraction,
   type StringSelectMenuInteraction,
 } from "discord.js";
-import { createLogger, isOperator } from "@infera/shared";
+import { createLogger, effectivePresence, isOperator, presenceExpiry } from "@infera/shared";
 import type { InferaClient } from "../client";
 
 const log = createLogger("bot:opx");
@@ -75,7 +75,7 @@ async function renderPanel(client: InferaClient, notice?: string) {
     `**Servers:** ${guilds.length.toLocaleString()} · **Members:** ${members.toLocaleString()}`,
     `**Ping:** ${Math.round(client.ws.ping)} ms · **Uptime:** ${duration(client.uptime ?? 0)}`,
     `**Memory:** ${mb(memory.rss)} RSS · ${mb(memory.heapUsed)} heap`,
-    `**Status:** ${state.presence.status} · ${state.presence.activity} ${state.presence.text}`,
+    `**Status:** ${state.presence.status} · ${state.presence.activity} ${state.presence.text}${state.presence.expiresAt ? ` · clears <t:${Math.floor(new Date(state.presence.expiresAt).getTime() / 1000)}:R>` : ""}`,
   ].join("\n");
 
   const rows = [
@@ -205,6 +205,7 @@ async function onButton(client: InferaClient, interaction: ButtonInteraction, ac
           { id: "status", label: "Status: online, idle, dnd or invisible", value: state.presence.status, max: 10 },
           { id: "activity", label: "Type: playing, watching, listening, competing, custom", value: state.presence.activity, max: 12 },
           { id: "text", label: "Text", value: state.presence.text, max: 120 },
+          { id: "clear", label: "Clear after: never, 30m, 1h, 4h, today, 1w", value: "never", max: 6 },
         ]),
       );
     }
@@ -239,13 +240,15 @@ async function onModal(client: InferaClient, interaction: ModalSubmitInteraction
     case "presence": {
       const status = field("status").toLowerCase();
       const activity = field("activity").toLowerCase();
-      await platform.setState({ presence: { status: status as never, activity: activity as never, text: field("text") } }, actor);
+      const clear = field("clear").toLowerCase() || "never";
+      await platform.setState({ presence: { status: status as never, activity: activity as never, text: field("text"), expiresAt: presenceExpiry(clear) } }, actor);
       const state = await platform.state();
+      const presence = effectivePresence(state.presence);
       client.user?.setPresence({
-        status: state.presence.status,
-        activities: state.presence.activity === "none" ? [] : [{ name: state.presence.text || "infera.wtf", type: ({ playing: 0, listening: 2, watching: 3, custom: 4, competing: 5 } as Record<string, number>)[state.presence.activity] ?? 3, state: state.presence.text }],
+        status: presence.status,
+        activities: presence.activity === "none" ? [] : [{ name: presence.text || "infera.wtf", type: ({ playing: 0, listening: 2, watching: 3, custom: 4, competing: 5 } as Record<string, number>)[presence.activity] ?? 3, state: presence.text }],
       });
-      return update(client, interaction, "Bot status updated.");
+      return update(client, interaction, state.presence.expiresAt ? `Bot status updated. It clears <t:${Math.floor(new Date(state.presence.expiresAt).getTime() / 1000)}:R>.` : "Bot status updated.");
     }
     case "freeze": {
       const guildId = field("guild");

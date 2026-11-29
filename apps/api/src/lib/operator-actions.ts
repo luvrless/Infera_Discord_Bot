@@ -490,7 +490,7 @@ export const OPERATOR_ACTIONS: OperatorAction[] = [
     { key: "text", label: "Text", type: "text" },
   ], run: async (ctx) => {
     const current = await services.platform.state();
-    await setState({ presence: { status: (str(ctx, "status") || current.presence.status) as PlatformState["presence"]["status"], activity: (str(ctx, "activity") || current.presence.activity) as PlatformState["presence"]["activity"], text: str(ctx, "text", 128) } }, ctx.actorId);
+    await setState({ presence: { status: (str(ctx, "status") || current.presence.status) as PlatformState["presence"]["status"], activity: (str(ctx, "activity") || current.presence.activity) as PlatformState["presence"]["activity"], text: str(ctx, "text", 128), expiresAt: null } }, ctx.actorId);
     return { message: "Presence updated (applied within a minute)." };
   } }),
   A({ id: "platform.banner_set", group: "normal", scope: "platform", label: "Show dashboard banner", description: "A notice at the top of every dashboard page.", danger: 0, params: [{ key: "text", label: "Text", type: "textarea", required: true }, { key: "tone", label: "Tone", type: "select", options: [{ value: "info", label: "Info" }, { value: "warning", label: "Warning" }, { value: "danger", label: "Critical" }] }], run: async (ctx) => {

@@ -20,6 +20,7 @@ export const systemRoutes: FastifyPluginAsync = async (app) => {
         cooldownMs: row.cooldownMs,
         guildOnly: row.guildOnly,
         enabled: row.enabled,
+        slashPath: row.slashPath,
       })),
       total: rows.length,
     };
@@ -71,6 +72,7 @@ export const systemRoutes: FastifyPluginAsync = async (app) => {
           level: override?.level ?? row.defaultLevel,
           effectiveCooldownMs: override?.cooldownMs ?? row.cooldownMs,
           overridden: Boolean(override),
+          slashPath: row.slashPath,
           usage: usageMap.get(row.id) ?? { uses: 0, failures: 0 },
         };
       }),

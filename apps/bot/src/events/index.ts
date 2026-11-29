@@ -1,3 +1,4 @@
+import { recordDeleted, recordEdited } from "../lib/afk-snipe";
 import { createLogger } from "@infera/shared";
 import { Events, type GuildChannel } from "discord.js";
 import type { InferaClient } from "../client";
@@ -123,10 +124,12 @@ export function registerEvents(client: InferaClient): void {
 
   client.on(Events.MessageDelete, (message) => {
     guard("messageDelete", onMessageDelete(client, message));
+    guard("snipe", recordDeleted(client, message));
   });
 
   client.on(Events.MessageUpdate, (oldMessage, newMessage) => {
     guard("messageUpdate", onMessageUpdate(client, oldMessage, newMessage));
+    guard("editsnipe", recordEdited(client, oldMessage, newMessage));
   });
 
   client.on(Events.MessageReactionAdd, (reaction, user) => {

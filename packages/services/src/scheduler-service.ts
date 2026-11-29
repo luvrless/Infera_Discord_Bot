@@ -98,6 +98,13 @@ export class SchedulerService {
         });
         return;
       }
+      case "role_remove": {
+        const userId = String(payload.userId ?? "");
+        const roleId = String(payload.roleId ?? "");
+        if (!userId || !roleId) throw new Error("role_remove task is missing userId or roleId");
+        await this.discord.removeRole(guildId, userId, roleId, "Temporary role expired");
+        return;
+      }
       case "noop":
         return;
       default:

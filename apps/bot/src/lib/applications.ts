@@ -3,6 +3,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   LabelBuilder,
+  MessageFlags,
   ModalBuilder,
   PermissionFlagsBits,
   StringSelectMenuBuilder,
@@ -95,6 +96,14 @@ async function continueApplication(client: InferaClient, interaction: ButtonInte
   return interaction.showModal(pageModal(form, page));
 }
 
+/**
+ * True only when the form was opened from our private "Continue" message.
+ * A form opened from the public Apply panel must never edit that panel.
+ */
+function fromContinueMessage(interaction: ModalSubmitInteraction<"cached">): boolean {
+  return interaction.isFromMessage() && interaction.message.flags.has(MessageFlags.Ephemeral);
+}
+
 async function submitPage(client: InferaClient, interaction: ModalSubmitInteraction<"cached">, formId: string, page: number) {
   const form = await loadForm(client, interaction.guildId, formId);
   if (!form) return interaction.reply({ content: "This application doesn't exist anymore.", ephemeral: true });
@@ -124,7 +133,7 @@ async function submitPage(client: InferaClient, interaction: ModalSubmitInteract
       components: [new ActionRowBuilder<ButtonBuilder>().addComponents(new ButtonBuilder().setCustomId(APP_IDS.next(form.id, page + 1)).setLabel(`Continue (${page + 2}/${pages.length})`).setStyle(ButtonStyle.Primary))],
     };
     // Update the previous "continue" message instead of stacking new ones.
-    if (interaction.isFromMessage()) return interaction.update(payload);
+    if (fromContinueMessage(interaction) && interaction.isFromMessage()) return interaction.update(payload);
     return interaction.reply({ ...payload, ephemeral: true });
   }
 
@@ -132,7 +141,7 @@ async function submitPage(client: InferaClient, interaction: ModalSubmitInteract
   const missing = form.settings.questions.filter((question) => question.required && !(draft[question.id] ?? "").trim());
   if (missing.length) return interaction.reply({ content: "Some answers were lost. Press **Apply** to start again.", ephemeral: true });
   const answers: ApplicationAnswer[] = form.settings.questions.map((question) => ({ questionId: question.id, question: question.label, answer: draft[question.id] ?? "" }));
-  if (interaction.isFromMessage()) await interaction.deferUpdate();
+  if (fromContinueMessage(interaction)) await interaction.deferUpdate();
   else await interaction.deferReply({ ephemeral: true });
   try {
     const submission = await client.services.applications.submit(
@@ -269,5 +278,35 @@ export async function handleAppealInteraction(client: InferaClient, interaction:
   } catch (error) {
     await interaction.editReply(error instanceof Error ? error.message : "That didn't work.");
   }
+  return true;
+}
+
+/* ------------------------------------------------------------ tic-tac-toe */
+
+/** Stateless tic-tac-toe: the whole board lives in the button custom ids. */
+export async function handleTicTacToe(interaction: Interaction): Promise<boolean> {
+  if (!interaction.isButton() || !interaction.customId.startsWith("ttt:")) return false;
+  const { tttBoard, tttWinner } = await import("@infera/commands");
+  const [, p1, p2, turnText, board, cellText] = interaction.customId.split(":");
+  const turn = Number(turnText) as 0 | 1;
+  const cell = Number(cellText);
+  if (!p1 || !p2 || !board || board.length !== 9 || !Number.isInteger(cell)) return true;
+  const current = turn === 0 ? p1 : p2;
+  if (interaction.user.id !== p1 && interaction.user.id !== p2) {
+    await interaction.reply({ content: "This game isn't yours. Start one with `tictactoe @someone`.", ephemeral: true });
+    return true;
+  }
+  if (interaction.user.id !== current) {
+    await interaction.reply({ content: "It's not your turn.", ephemeral: true });
+    return true;
+  }
+  if (board[cell] !== "-") {
+    await interaction.reply({ content: "That square is taken.", ephemeral: true });
+    return true;
+  }
+  const next = `${board.slice(0, cell)}${turn === 0 ? "x" : "o"}${board.slice(cell + 1)}`;
+  const result = tttWinner(next);
+  const status = result === "draw" ? `🤝 It's a draw between <@${p1}> and <@${p2}>!` : result ? `🏆 <@${result === "x" ? p1 : p2}> wins!` : undefined;
+  await interaction.update(tttBoard(p1, p2, turn === 0 ? 1 : 0, next, status) as never);
   return true;
 }
