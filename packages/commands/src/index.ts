@@ -11,6 +11,7 @@ import serverTools from "./categories/server-tools";
 import funGames from "./categories/fun-games";
 import memberTools from "./categories/member-tools";
 import botProfile from "./categories/bot-profile";
+import music from "./categories/music";
 import fun from "./categories/fun";
 import general from "./categories/general";
 import leveling from "./categories/leveling";
@@ -46,6 +47,7 @@ export const COMMANDS: CommandDefinition[] = [
   ...funGames,
   ...memberTools,
   ...botProfile,
+  ...music,
 ];
 
 // Side-effect registration: importing this package populates the registry used
@@ -112,3 +114,5 @@ export type {
 export { runStoreClaim, pickStore } from "./store-claim";
 export { tttBoard, tttWinner } from "./categories/fun-games";
 export { afkKey, afkSetKey, snipeKey, editSnipeKey, type AfkEntry, type SnipeEntry } from "./categories/member-tools";
+export { botHooks, type NowPlayingInfo } from "./hooks";
+export { nowPlayingMessage } from "./categories/music";

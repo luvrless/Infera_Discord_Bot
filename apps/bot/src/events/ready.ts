@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { buildSlashData, registry } from "@infera/commands";
-import { createLogger, effectivePresence } from "@infera/shared";
-import { ActivityType } from "discord.js";
+import { createLogger } from "@infera/shared";
 import type { InferaClient } from "../client";
 import { syncCommandDefinitions } from "../lib/command-sync";
 import { ensureGuild } from "../lib/guilds";
@@ -10,6 +9,7 @@ import { deliverUpdateNotices } from "../lib/update-notices";
 import { primeInvites } from "../lib/invites";
 import { startStoreLoop } from "../lib/stores";
 import { startTimerLoop } from "../lib/posting";
+import { installNowPlayingHook, presenceController } from "../lib/presence";
 
 const log = createLogger("bot:ready");
 
@@ -76,17 +76,13 @@ export async function onReady(client: InferaClient): Promise<void> {
   startHeartbeat(client);
   startStoreLoop(client);
   startTimerLoop(client);
+  void installNowPlayingHook();
+  void presenceController.start(client).catch((error: unknown) => log.warn({ err: error }, "presence start failed"));
   void primeInvites(client).catch((error: unknown) => log.warn({ err: error }, "invite snapshot failed"));
 
   // Operator panel: presence and blacklisted servers, refreshed every minute.
   const applyPlatform = async () => {
-    const state = await client.services.platform.state();
-    const presence = effectivePresence(state.presence);
-    const types = { playing: ActivityType.Playing, watching: ActivityType.Watching, listening: ActivityType.Listening, competing: ActivityType.Competing, custom: ActivityType.Custom } as const;
-    client.user?.setPresence({
-      status: presence.status,
-      activities: presence.activity === "none" || !presence.text ? [] : [{ name: presence.text, type: types[presence.activity], ...(presence.activity === "custom" ? { state: presence.text } : {}) }],
-    });
+    await presenceController.refresh();
     for (const guild of client.guilds.cache.values()) {
       if (await client.services.platform.isBlacklisted("guild", guild.id)) {
         log.warn({ guildId: guild.id }, "leaving blacklisted server");
