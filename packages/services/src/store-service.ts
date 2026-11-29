@@ -370,12 +370,19 @@ export class StoreService {
     }
   }
 
+  /** Set by the container: how many stores this server may connect. */
+  maxStores?: (guildId: string) => Promise<number>;
+
   async create(
     guildId: string,
     userId: string,
     input: { provider: StoreProvider; name?: string; apiKey: string; shopId?: string | null; storeUrl?: string | null; webhookSecret?: string | null },
   ): Promise<PublicStore> {
     const count = await this.db.storeConnection.count({ where: { guildId } });
+    if (this.maxStores) {
+      const max = await this.maxStores(guildId);
+      if (count >= max) throw new InferaError(max === 0 ? "Store integrations are a Premium feature. Activate INFERA Premium on this server to connect a store." : `Your plan allows up to ${max} stores.`, { code: ErrorCode.FORBIDDEN, details: ["premium_required"] });
+    }
     if (count >= MAX_STORES_PER_GUILD) throw new InferaError(`A server can connect up to ${MAX_STORES_PER_GUILD} stores.`, { code: ErrorCode.VALIDATION_ERROR });
     const apiKey = input.apiKey.trim();
     if (apiKey.length < 8 || apiKey.length > 500) throw new InferaError("That API key doesn't look right.", { code: ErrorCode.VALIDATION_ERROR });

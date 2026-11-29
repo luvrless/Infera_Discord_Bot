@@ -1,4 +1,4 @@
-import { ErrorCode, InferaError, RELEASES, configSchemaDocument, defaultConfig } from "@infera/shared";
+import { ErrorCode, InferaError, RELEASES, configSchemaDocument, defaultConfig, PREMIUM_CONFIG_KEYS } from "@infera/shared";
 import { guildMemberCount } from "@infera/services";
 import type { FastifyPluginAsync } from "fastify";
 import { BASE_PATH, db, services } from "../lib/config";
@@ -208,7 +208,11 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
     const { guildId } = request.params as { guildId: string };
     const access = await assertGuildAccess(session, guildId, { requireBot: true });
     const body = (request.body ?? {}) as { patch?: Record<string, unknown>; expectedVersion?: number };
-    const result = await applyConfigPatch(access, body.patch ?? {}, body.expectedVersion);
+    const patch = body.patch ?? {};
+    if (PREMIUM_CONFIG_KEYS.some((key) => typeof patch[key] === "string" && (patch[key] as string).trim() !== "")) {
+      await services.premium.requireGuildPremium(guildId, "Custom verification images");
+    }
+    const result = await applyConfigPatch(access, patch, body.expectedVersion);
     return { changed: result.changed, snapshot: result.snapshot };
   });
 

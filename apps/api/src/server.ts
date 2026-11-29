@@ -1,3 +1,4 @@
+import { startBillingLoop } from "./lib/billing";
 import { apiHost, apiPort, services } from "./lib/config";
 import { createApp } from "./app";
 
@@ -22,6 +23,7 @@ async function main(): Promise<void> {
   const app = createApp();
   try {
     await app.listen({ host: apiHost, port: apiPort });
+    startBillingLoop();
     app.log.info({ host: apiHost, port: apiPort }, "INFERA dashboard API ready");
     startKeepAlive(app.log);
   } catch (error) {

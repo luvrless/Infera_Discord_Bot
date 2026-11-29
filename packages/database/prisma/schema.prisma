@@ -1407,3 +1407,44 @@ model VerificationLog {
   @@index([guildId, createdAt])
   @@index([guildId, userId])
 }
+
+/// Lifetime INFERA Premium per Discord user.
+model PremiumEntitlement {
+  userId    String    @id
+  source    String
+  orderId   String?
+  note      String?
+  grantedBy String?
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+}
+
+/// Servers a premium user activated premium on.
+model PremiumGuild {
+  guildId   String   @id
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+/// One checkout attempt. Only verified payments mark it paid.
+model PaymentOrder {
+  id           String    @id @default(cuid())
+  userId       String
+  method       String
+  status       String    @default("pending")
+  amountCents  Int
+  currency     String    @default("EUR")
+  cryptoAmount String?
+  cryptoAddress String?
+  rate         String?
+  txRef        String?   @unique
+  meta         String    @default("{}")
+  createdAt    DateTime  @default(now())
+  expiresAt    DateTime
+  paidAt       DateTime?
+
+  @@index([userId, createdAt])
+  @@index([status, method])
+}

@@ -63,7 +63,13 @@ export class BotProfileService {
     };
   }
 
+  /** Set by the container: throws when the server can't use premium features. */
+  requirePremium?: (guildId: string) => Promise<void>;
+
   async update(guildId: string, actorId: string, input: { nick?: unknown; bio?: unknown; avatar?: unknown; banner?: unknown }): Promise<BotProfileView> {
+    // Clearing a field stays free; setting one is Premium.
+    const setsSomething = [input.nick, input.bio, input.avatar, input.banner].some((value) => typeof value === "string" && value.trim() !== "");
+    if (setsSomething) await this.requirePremium?.(guildId);
     const body: { nick?: string | null; bio?: string | null; avatar?: string | null; banner?: string | null } = {};
     if (input.nick !== undefined) {
       const nick = typeof input.nick === "string" ? input.nick.trim() : "";

@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-16",
+    date: "2026-11-29",
+    title: "INFERA Premium",
+    summary: "A one-time Premium upgrade with card, PayPal and crypto checkout. Everything that was free stays free.",
+    features: [
+      "Premium is a one-time €4.99 purchase that unlocks premium features on up to 3 servers you manage.",
+      "Premium features: custom bot profile, store integrations, branded verification images and higher sticky/timer limits.",
+      "New checkout at infera.wtf/premium: card, Apple Pay and Google Pay through Stripe, and Bitcoin, Ethereum, Litecoin, Solana or USDC on Solana.",
+      "Every payment is verified with the provider or on the blockchain before Premium unlocks. You get a DM when it does.",
+      "Manage your Premium servers and see your payments under Dashboard → Premium.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-15",
     date: "2026-11-29",
     title: "Verification, rebuilt",

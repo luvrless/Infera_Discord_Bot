@@ -27,7 +27,7 @@ const NEXT_COOKIE = "infera_next";
 /** Only relative paths on the website, never another origin. */
 function safeNext(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 200) return null;
-  return /^\/(verify|appeal)\/\d{17,20}\/?$/.test(value) ? value : null;
+  return /^\/(verify|appeal)\/\d{17,20}\/?$/.test(value) || value === "/premium/checkout" ? value : null;
 }
 
 export const authRoutes: FastifyPluginAsync = async (app) => {

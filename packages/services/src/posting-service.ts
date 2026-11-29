@@ -47,6 +47,9 @@ function cleanPost(input: PostInput, partial = false) {
 }
 
 export class PostingService {
+  /** Set by the container: plan limits for a server. */
+  limitsFor?: (guildId: string) => Promise<{ stickies: number; timers: number }>;
+
   constructor(
     private readonly db: PrismaClient,
     private readonly cache: Cache,
@@ -69,8 +72,9 @@ export class PostingService {
     if (!SNOWFLAKE.test(channelId)) throw new InferaError("Pick a channel", { code: ErrorCode.VALIDATION_ERROR });
     const existing = await this.db.stickyMessage.findUnique({ where: { channelId } });
     if (existing && existing.guildId !== guildId) throw new InferaError("That channel isn't in this server", { code: ErrorCode.VALIDATION_ERROR });
-    if (!existing && (await this.db.stickyMessage.count({ where: { guildId } })) >= MAX_STICKIES)
-      throw new InferaError(`A server can have up to ${MAX_STICKIES} sticky messages.`, { code: ErrorCode.VALIDATION_ERROR });
+    const maxStickies = Math.min(MAX_STICKIES, (await this.limitsFor?.(guildId))?.stickies ?? MAX_STICKIES);
+    if (!existing && (await this.db.stickyMessage.count({ where: { guildId } })) >= maxStickies)
+      throw new InferaError(maxStickies < MAX_STICKIES ? `Free servers can have up to ${maxStickies} sticky messages. Premium raises it to ${MAX_STICKIES}.` : `A server can have up to ${MAX_STICKIES} sticky messages.`, { code: ErrorCode.VALIDATION_ERROR });
     const post = cleanPost(input, Boolean(existing));
     const delay = input.delaySeconds === undefined ? undefined : Math.min(600, Math.max(3, Math.round(Number(input.delaySeconds) || 10)));
     const row = existing
@@ -113,7 +117,9 @@ export class PostingService {
     input: PostInput & { channelId?: unknown; name?: unknown; intervalMinutes?: unknown; requireActivity?: unknown; deletePrevious?: unknown; startAt?: unknown },
   ): Promise<ChannelTimer> {
     if (typeof input.channelId !== "string" || !SNOWFLAKE.test(input.channelId)) throw new InferaError("Pick a channel", { code: ErrorCode.VALIDATION_ERROR });
-    if ((await this.db.channelTimer.count({ where: { guildId } })) >= MAX_TIMERS) throw new InferaError(`A server can have up to ${MAX_TIMERS} timers.`, { code: ErrorCode.VALIDATION_ERROR });
+    const maxTimers = Math.min(MAX_TIMERS, (await this.limitsFor?.(guildId))?.timers ?? MAX_TIMERS);
+    if ((await this.db.channelTimer.count({ where: { guildId } })) >= maxTimers)
+      throw new InferaError(maxTimers < MAX_TIMERS ? `Free servers can have up to ${maxTimers} timers. Premium raises it to ${MAX_TIMERS}.` : `A server can have up to ${MAX_TIMERS} timers.`, { code: ErrorCode.VALIDATION_ERROR });
     const interval = Math.min(43_200, Math.max(MIN_TIMER_MINUTES, Math.round(Number(input.intervalMinutes) || 60)));
     const start = typeof input.startAt === "string" && !Number.isNaN(new Date(input.startAt).getTime()) ? new Date(input.startAt) : new Date(Date.now() + interval * 60_000);
     const post = cleanPost(input) as { content: string; style: string; embedTitle?: string | null; embedColor?: string | null };

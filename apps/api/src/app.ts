@@ -31,6 +31,7 @@ import { appealRoutes } from "./routes/appeals";
 import { customFunctionRoutes, postingRoutes } from "./routes/posting";
 import { internalRoutes } from "./routes/internal";
 import { verificationRoutes } from "./routes/verification";
+import { billingRoutes } from "./routes/billing";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -77,7 +78,7 @@ export function createApp(): FastifyInstance {
   // and store webhooks, which must keep working. The operator still gets in.
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] ?? "";
-    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || path.startsWith(`${BASE_PATH}/internal/`) || request.method === "OPTIONS") return;
+    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || path === `${BASE_PATH}/billing/stripe/webhook` || path === `${BASE_PATH}/billing/paypal/ipn` || path.startsWith(`${BASE_PATH}/internal/`) || request.method === "OPTIONS") return;
     const site = await services.platform.site().catch(() => null);
     if (!site?.disabled) return;
     const session = await readSession(request).catch(() => null);
@@ -128,6 +129,7 @@ export function createApp(): FastifyInstance {
   void app.register(applicationRoutes);
   void app.register(appealRoutes);
   void app.register(verificationRoutes);
+  void app.register(billingRoutes);
   void app.register(postingRoutes);
   void app.register(customFunctionRoutes);
   void app.register(internalRoutes);
