@@ -41,13 +41,14 @@ export const operatorRoutes: FastifyPluginAsync = async (app) => {
 
   app.patch(`${P}/music`, async (request) => {
     const body = (request.body ?? {}) as { enabled?: unknown; playlist?: unknown; shuffle?: unknown };
-    const patch: { enabled?: boolean; playlistId?: string; shuffle?: boolean } = {};
+    const patch: { enabled?: boolean; playlistId?: string; shuffle?: boolean; anchorAt?: number } = {};
     if (typeof body.enabled === "boolean") patch.enabled = body.enabled;
     if (typeof body.shuffle === "boolean") patch.shuffle = body.shuffle;
     if (typeof body.playlist === "string") {
       const id = spotifyPlaylistId(body.playlist);
       if (!id) throw new InferaError("That isn't a Spotify playlist link", { code: ErrorCode.VALIDATION_ERROR });
       patch.playlistId = id;
+      patch.anchorAt = Date.now(); // a new playlist starts at its first song
     }
     const music = await services.platform.setMusic(patch, operatorId(request));
     return { music, note: "The bot picks this up within a minute." };
