@@ -41,7 +41,8 @@ const general: CommandDefinition[] = [
               fields: [
                 { name: "Category", value: command.category, inline: true },
                 { name: "Aliases", value: command.aliases?.length ? command.aliases.map((a) => `\`${a}\``).join(", ") : "None", inline: true },
-                { name: "Usage", value: `\`${ctx.prefix}${command.usage ?? command.name}\`` },
+                { name: "Usage", value: `\`${ctx.prefix === "/" ? "." : ctx.prefix}${command.usage ?? command.name}\`` },
+                { name: "Slash", value: registry.slashPath(command) ? `\`${registry.slashPath(command)}\`` : "Prefix only", inline: true },
                 ...(command.examples?.length
                   ? [{ name: "Examples", value: command.examples.map((example) => `\`${ctx.prefix}${example}\``).join("\n") }]
                   : []),
