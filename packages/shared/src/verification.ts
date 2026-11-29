@@ -16,8 +16,68 @@ export interface VerificationSettings {
   minAccountAgeDays: number;
   dm: boolean;
   dmMessage: string;
-  panel: { title: string; description: string; button: string; color: string; image: string };
-  page: { title: string; description: string; button: string; success: string; accent: string; theme: VerificationTheme; background: string };
+  panel: {
+    title: string;
+    description: string;
+    button: string;
+    buttonEmoji: string;
+    color: string;
+    image: string;
+    hint: string;
+    footer: string;
+    whyEnabled: boolean;
+    whyLabel: string;
+    whyText: string;
+    buttons: VerificationLinkButton[];
+  };
+  page: {
+    title: string;
+    description: string;
+    button: string;
+    next: string;
+    checkTitle: string;
+    checkText: string;
+    success: string;
+    accent: string;
+    theme: VerificationTheme;
+    background: string;
+  };
+}
+
+export interface VerificationLinkButton {
+  label: string;
+  url: string;
+  emoji?: string;
+}
+
+export const MAX_VERIFICATION_BUTTONS = 3;
+
+/** Parse the custom link buttons; only https/discord links with a label are kept. */
+export function parseVerificationButtons(raw: unknown): VerificationLinkButton[] {
+  let list: unknown = raw;
+  if (typeof raw === "string") {
+    try {
+      list = JSON.parse(raw);
+    } catch {
+      return [];
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  const out: VerificationLinkButton[] = [];
+  for (const entry of list) {
+    if (!entry || typeof entry !== "object") continue;
+    const { label, url, emoji } = entry as Record<string, unknown>;
+    if (typeof label !== "string" || !label.trim() || typeof url !== "string") continue;
+    try {
+      const parsed = new URL(url.trim());
+      if (parsed.protocol !== "https:" && parsed.protocol !== "discord:") continue;
+    } catch {
+      continue;
+    }
+    out.push({ label: label.trim().slice(0, 80), url: url.trim().slice(0, 512), ...(typeof emoji === "string" && emoji.trim() ? { emoji: emoji.trim().slice(0, 32) } : {}) });
+    if (out.length >= MAX_VERIFICATION_BUTTONS) break;
+  }
+  return out;
 }
 
 export const VERIFICATION_KEYS = [
@@ -41,6 +101,16 @@ export const VERIFICATION_KEYS = [
   "security.verification_page_accent",
   "security.verification_page_theme",
   "security.verification_page_background",
+  "security.verification_panel_hint",
+  "security.verification_panel_footer",
+  "security.verification_panel_button_emoji",
+  "security.verification_panel_why_enabled",
+  "security.verification_panel_why_label",
+  "security.verification_panel_why_text",
+  "security.verification_panel_buttons",
+  "security.verification_page_next",
+  "security.verification_page_check_title",
+  "security.verification_page_check_text",
 ] as const;
 
 const MODES: VerificationMode[] = ["web", "button", "captcha", "reaction"];
@@ -77,13 +147,24 @@ export function verificationSettings(values: Record<string, unknown>): Verificat
       title: str(values["security.verification_panel_title"], "Verify to unlock {server}"),
       description: str(values["security.verification_panel_description"], "To keep **{server}** safe, every member verifies once. It only takes a few seconds."),
       button: str(values["security.verification_panel_button"], "Verify").slice(0, 40),
+      buttonEmoji: typeof values["security.verification_panel_button_emoji"] === "string" ? (values["security.verification_panel_button_emoji"] as string).trim().slice(0, 32) : "",
       color: hex(values["security.verification_panel_color"], "#3B82F6"),
       image: safeImageUrl(values["security.verification_panel_image"]),
+      hint: typeof values["security.verification_panel_hint"] === "string" ? (values["security.verification_panel_hint"] as string) : "",
+      // The footer can be cleared on purpose, so only a missing value falls back.
+      footer: typeof values["security.verification_panel_footer"] === "string" ? (values["security.verification_panel_footer"] as string) : "🛡️ Protected by INFERA · infera.wtf",
+      whyEnabled: values["security.verification_panel_why_enabled"] !== false,
+      whyLabel: str(values["security.verification_panel_why_label"], "Why verify?").slice(0, 40),
+      whyText: str(values["security.verification_panel_why_text"], "Verification keeps out bots, raids and spam accounts. It's a one-time step and takes a few seconds."),
+      buttons: parseVerificationButtons(values["security.verification_panel_buttons"]),
     },
     page: {
       title: str(values["security.verification_page_title"], "Welcome to {server}"),
       description: str(values["security.verification_page_description"], "Verify your Discord account to get access. It only takes a few seconds."),
       button: str(values["security.verification_page_button"], "Verify now").slice(0, 40),
+      next: str(values["security.verification_page_next"], "Next").slice(0, 40),
+      checkTitle: str(values["security.verification_page_check_title"], "Quick human check"),
+      checkText: str(values["security.verification_page_check_text"], "Type the characters you see in the image."),
       success: str(values["security.verification_page_success"], "You're verified. You can close this page and head back to {server}."),
       accent: hex(values["security.verification_page_accent"], "#3B82F6"),
       theme: THEMES.includes(theme as VerificationTheme) ? (theme as VerificationTheme) : "aurora",
@@ -119,18 +200,33 @@ export function renderVerificationPanel(
   if (guild.iconUrl) inner.push({ type: 9, components: [{ type: 10, content: head }], accessory: { type: 11, media: { url: guild.iconUrl } } });
   else inner.push({ type: 10, content: head });
   inner.push({ type: 14, divider: true, spacing: 1 });
-  const steps = [MODE_HINT[settings.mode]];
+  const steps = [settings.panel.hint.trim() ? fillVerification(settings.panel.hint, vars).slice(0, 500) : MODE_HINT[settings.mode]];
   if (settings.minAccountAgeDays > 0) steps.push(`🗓️ Accounts must be at least **${settings.minAccountAgeDays} day${settings.minAccountAgeDays === 1 ? "" : "s"}** old.`);
   inner.push({ type: 10, content: steps.join("\n") });
+  const row: Record<string, unknown>[] = [];
+  const emoji = (value: string | undefined, fallback?: string) => {
+    const raw = (value ?? "").trim() || fallback;
+    if (!raw) return undefined;
+    const custom = /^<(a?):(\w{2,32}):(\d{17,20})>$/.exec(raw);
+    return custom ? { id: custom[3], name: custom[2], animated: custom[1] === "a" } : { name: raw };
+  };
   if (settings.mode !== "reaction") {
-    const button =
+    row.push(
       settings.mode === "web"
-        ? { type: 2, style: 5, label: settings.panel.button, emoji: { name: "🔐" }, url: `${webOrigin.replace(/\/$/, "")}/verify/${guild.id}` }
-        : { type: 2, style: 3, label: settings.panel.button, emoji: { name: settings.mode === "captcha" ? "🧩" : "✅" }, custom_id: `verify:start:${settings.mode}` };
-    inner.push({ type: 1, components: [button, { type: 2, style: 2, label: "Why verify?", emoji: { name: "❔" }, custom_id: "verify:why" }] });
+        ? { type: 2, style: 5, label: settings.panel.button, emoji: emoji(settings.panel.buttonEmoji, "🔐"), url: `${webOrigin.replace(/\/$/, "")}/verify/${guild.id}` }
+        : { type: 2, style: 3, label: settings.panel.button, emoji: emoji(settings.panel.buttonEmoji, settings.mode === "captcha" ? "🧩" : "✅"), custom_id: `verify:start:${settings.mode}` },
+    );
   }
-  inner.push({ type: 14, divider: false, spacing: 1 });
-  inner.push({ type: 10, content: "-# 🛡️ Protected by INFERA · infera.wtf" });
+  if (settings.panel.whyEnabled) row.push({ type: 2, style: 2, label: settings.panel.whyLabel, emoji: { name: "❔" }, custom_id: "verify:why" });
+  for (const link of settings.panel.buttons) {
+    if (row.length >= 5) break;
+    row.push({ type: 2, style: 5, label: link.label, url: link.url, ...(link.emoji ? { emoji: emoji(link.emoji) } : {}) });
+  }
+  if (row.length) inner.push({ type: 1, components: row });
+  if (settings.panel.footer.trim()) {
+    inner.push({ type: 14, divider: false, spacing: 1 });
+    inner.push({ type: 10, content: `-# ${fillVerification(settings.panel.footer, vars).slice(0, 200)}` });
+  }
   return { flags: IS_COMPONENTS_V2, components: [{ type: 17, accent_color: color, components: inner }] };
 }
 

@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-18",
+    date: "2026-11-29",
+    title: "Verification: custom panels and a human check",
+    summary: "Every text on the verification panel is editable, you can add your own buttons, and the web flow now includes a human check.",
+    features: [
+      "Edit every text on the verification panel: title, text, instructions line, verify button label and emoji, footer, and the 'Why verify?' button and its reply.",
+      "Hide the 'Why verify?' button or add up to 3 of your own link buttons (rules, website, support…).",
+      "Web verification is now three steps: sign in with Discord, press Next, solve a quick image check, done.",
+      "The verify page shows your server's icon, also in the browser tab.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-17",
     date: "2026-11-29",
     title: "Premium fixes",
