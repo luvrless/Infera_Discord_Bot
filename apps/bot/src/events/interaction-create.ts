@@ -67,15 +67,36 @@ async function handleButton(client: InferaClient, interaction: Interaction): Pro
   if (!scope || !action || !id) return;
 
   try {
-    if (scope === "giveaway" && action === "enter") {
-      const result = await client.services.giveaways.enter(id, interaction.user.id);
-      await interaction.reply({
-        content: result.entered
-          ? `You are entered. Current entries: **${result.entries}**`
-          : "You are already entered in that giveaway.",
-        ephemeral: true,
+    if (scope === "giveaway") {
+      const note = (color: number, content: string, components: unknown[] = []) => ({
+        flags: (1 << 15) | (1 << 6),
+        components: [{ type: 17, accent_color: color, components: [{ type: 10, content }, ...components] }],
+        allowedMentions: { parse: [] },
       });
-      return;
+      if (action === "enter") {
+        const result = await client.services.giveaways.enter(id, interaction.user.id);
+        await interaction.reply(
+          (result.entered
+            ? note(0x22c55e, `### 🎉 You're in!\nGood luck. **${result.entries}** ${result.entries === 1 ? "entry" : "entries"} so far.${result.weight > 1 ? `\nYour roles give you **${result.weight}x** the chance.` : ""}`)
+            : note(0x8b5cf6, "### You're already entered\nWant to leave the giveaway?", [
+                { type: 1, components: [{ type: 2, style: 4, label: "Leave giveaway", custom_id: `giveaway:leave:${id}` }] },
+              ])) as never,
+        );
+        return;
+      }
+      if (action === "leave") {
+        const result = await client.services.giveaways.leave(id, interaction.user.id);
+        await interaction.update(note(0x71717a, `### You left the giveaway\n**${result.entries}** ${result.entries === 1 ? "entry" : "entries"} left. Press Enter again any time before it ends.`) as never);
+        return;
+      }
+      if (action === "list") {
+        const list = await client.services.giveaways.participants(id, 60);
+        const lines = list.users.map((entry, index) => `${index + 1}. <@${entry.userId}>${entry.weight > 1 ? ` · ${entry.weight}x` : ""}${entry.won ? " 🏆" : ""}`);
+        await interaction.reply(
+          note(0x8b5cf6, `### 👥 Participants · ${list.total}\n${lines.length ? lines.join("\n") : "Nobody has entered yet."}${list.total > list.users.length ? `\n-# and ${list.total - list.users.length} more` : ""}`.slice(0, 3900)) as never,
+        );
+        return;
+      }
     }
 
     if (scope === "suggestion" && (action === "up" || action === "down")) {

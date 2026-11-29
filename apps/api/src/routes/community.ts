@@ -456,6 +456,13 @@ export const communityRoutes: FastifyPluginAsync = async (app) => {
       durationSeconds?: number;
       requiredRoles?: string[];
       excludedRoles?: string[];
+      description?: string;
+      imageUrl?: string;
+      bonusRoles?: Record<string, number>;
+      minAccountDays?: number;
+      minMemberDays?: number;
+      winnerRoleId?: string;
+      pingRoleId?: string;
     };
     if (!body.channelId || !body.prize?.trim()) {
       throw new InferaError("A channel and prize are required", { code: ErrorCode.VALIDATION_ERROR });
@@ -469,6 +476,13 @@ export const communityRoutes: FastifyPluginAsync = async (app) => {
       durationSeconds: body.durationSeconds ? intParam(body.durationSeconds, 86_400, 10, 2_592_000) : undefined,
       requiredRoles: body.requiredRoles,
       excludedRoles: body.excludedRoles,
+      description: typeof body.description === "string" ? body.description : null,
+      imageUrl: typeof body.imageUrl === "string" ? body.imageUrl : null,
+      bonusRoles: body.bonusRoles && typeof body.bonusRoles === "object" ? body.bonusRoles : {},
+      minAccountDays: Number(body.minAccountDays) || 0,
+      minMemberDays: Number(body.minMemberDays) || 0,
+      winnerRoleId: typeof body.winnerRoleId === "string" ? body.winnerRoleId : null,
+      pingRoleId: typeof body.pingRoleId === "string" ? body.pingRoleId : null,
     });
     return { giveaway };
   });

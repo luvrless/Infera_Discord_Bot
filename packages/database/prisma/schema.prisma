@@ -707,6 +707,13 @@ model Giveaway {
   createdAt     DateTime  @default(now())
   endsAt        DateTime
   endedAt       DateTime?
+  description    String?
+  imageUrl       String?
+  bonusRoles     String    @default("{}")
+  minAccountDays Int       @default(0)
+  minMemberDays  Int       @default(0)
+  winnerRoleId   String?
+  pingRoleId     String?
 
   guild   Guild           @relation(fields: [guildId], references: [id], onDelete: Cascade)
   entries GiveawayEntry[]
@@ -720,6 +727,7 @@ model GiveawayEntry {
   giveawayId String
   userId     String
   won        Boolean  @default(false)
+  weight     Int      @default(1)
   createdAt  DateTime @default(now())
 
   giveaway Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
