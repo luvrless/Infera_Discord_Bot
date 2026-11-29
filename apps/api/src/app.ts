@@ -30,6 +30,7 @@ import { applicationRoutes } from "./routes/applications";
 import { appealRoutes } from "./routes/appeals";
 import { customFunctionRoutes, postingRoutes } from "./routes/posting";
 import { internalRoutes } from "./routes/internal";
+import { verificationRoutes } from "./routes/verification";
 
 export function createApp(): FastifyInstance {
   const app = Fastify({
@@ -126,6 +127,7 @@ export function createApp(): FastifyInstance {
   void app.register(storeRoutes);
   void app.register(applicationRoutes);
   void app.register(appealRoutes);
+  void app.register(verificationRoutes);
   void app.register(postingRoutes);
   void app.register(customFunctionRoutes);
   void app.register(internalRoutes);

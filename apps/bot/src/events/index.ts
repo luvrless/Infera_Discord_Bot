@@ -18,6 +18,7 @@ import { onMessageCreate } from "./message-create";
 import { onReady } from "./ready";
 import { onInviteCreate, onInviteDelete } from "../lib/invites";
 import { onReactionChange } from "./starboard";
+import { handleVerificationReaction } from "../lib/verification";
 import { onTempVoice } from "./temp-voice";
 import {
   onBanAddForSecurity,
@@ -134,6 +135,7 @@ export function registerEvents(client: InferaClient): void {
 
   client.on(Events.MessageReactionAdd, (reaction, user) => {
     guard("messageReactionAdd", onReactionChange(client, reaction, user, "add"));
+    guard("verifyReaction", handleVerificationReaction(client, reaction, user));
   });
 
   client.on(Events.MessageReactionRemove, (reaction, user) => {

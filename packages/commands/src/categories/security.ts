@@ -3,6 +3,7 @@ import {
   PermissionLevel,
   formatNumber,
   truncate,
+  getEnv,
 } from "@infera/shared";
 import { embed } from "../core/context";
 import type { CommandDefinition } from "../core/types";
@@ -338,14 +339,29 @@ const security: CommandDefinition[] = [
     category: "security",
     slash: true,
     async execute(ctx) {
-      const guildId = ctx.requireGuild().id;
-      const enabled = await ctx.services.config.getValue<boolean>(guildId, "security.verification_enabled");
-      if (!enabled) return ctx.error("Verification is not enabled in this server.");
-      const roleId = await ctx.services.config.getValue<string | null>(guildId, "security.verification_role");
-      if (!roleId) return ctx.error("No verification role is configured.");
-      const member = ctx.requireMember();
-      await member.roles.add(roleId, "Verified");
-      return ctx.ok("You are now verified. Welcome!");
+      const guild = ctx.requireGuild();
+      const outcome = await ctx.services.verification.complete(guild.id, ctx.user.id, "command", guild.name);
+      if (outcome.status === "blocked") return ctx.error(outcome.reason);
+      return ctx.ok(outcome.already ? "You're already verified." : `You're verified. Welcome to **${guild.name}**!`, "✅ Verified");
+    },
+  },
+  {
+    name: "verifypanel",
+    description: "Post or update the verification panel in a channel.",
+    category: "security",
+    level: Admin,
+    slash: true,
+    slashOptions: [{ name: "channel", description: "Channel for the panel (default: this one)", type: "channel", required: false }],
+    async execute(ctx) {
+      const guild = ctx.requireGuild();
+      const raw = ctx.args[0]?.replace(/[<#>]/g, "");
+      const channelId = raw && /^\d{17,20}$/.test(raw) ? raw : ctx.channelId;
+      if (!channelId) return ctx.error("Pick a channel.");
+      const configured = getEnv().WEB_APP_ORIGIN;
+      const origin = configured.includes("localhost") ? "https://infera.wtf" : configured;
+      await ctx.services.verification.publishPanel(guild.id, channelId, ctx.user.id, origin);
+      const settings = await ctx.services.verification.settings(guild.id);
+      return ctx.ok(`Verification panel is live in <#${channelId}> (mode: **${settings.mode}**). Customize it on the dashboard under Verification.`, "🛡️ Panel published");
     },
   },
   {

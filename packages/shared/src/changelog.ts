@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-15",
+    date: "2026-11-29",
+    title: "Verification, rebuilt",
+    summary: "A full verification system with four methods, a designable panel and your own verify page.",
+    features: [
+      "Choose how members verify: web page (sign in with Discord), in-server image captcha, one-click button or reaction.",
+      "Every server gets its own verify page at infera.wtf/verify/<server>, with your heading, text, colours, background style or image, and a success screen.",
+      "Design the Discord verification panel with a live preview and publish or update it from the dashboard, or with the verifypanel command.",
+      "Optional unverified role, minimum account age, a log channel for every verification and a welcome DM.",
+      "Dashboard shows verified member counts and the latest verifications.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-14",
     date: "2026-11-29",
     title: "New panel look",

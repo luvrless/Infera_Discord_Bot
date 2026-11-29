@@ -9542,6 +9542,30 @@
   "options": []
  },
  {
+  "name": "verifypanel",
+  "description": "Post or update the verification panel in a channel.",
+  "category": "security",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 3,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/verifypanel",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": [
+   {
+    "name": "channel",
+    "description": "Channel for the panel (default: this one)",
+    "type": "channel",
+    "required": false
+   }
+  ]
+ },
+ {
   "name": "volume",
   "description": "Convert volumes (ml, l, tsp, tbsp, cup, pt, qt, gal…).",
   "category": "utility",

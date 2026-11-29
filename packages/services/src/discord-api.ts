@@ -319,6 +319,10 @@ export class DiscordApi {
     return this.withPanels(body, true, (payload) => this.request("patch", Routes.channelMessage(channelId, messageId), { body: payload }));
   }
 
+  async addReaction(channelId: string, messageId: string, emoji: string): Promise<void> {
+    await this.request("put", Routes.channelMessageOwnReaction(channelId, messageId, encodeURIComponent(emoji)));
+  }
+
   async deleteMessage(channelId: string, messageId: string, reason?: string): Promise<void> {
     await this.request("delete", Routes.channelMessage(channelId, messageId), { reason });
   }
