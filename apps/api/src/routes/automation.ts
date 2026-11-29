@@ -123,9 +123,9 @@ export const automationRoutes: FastifyPluginAsync = async (app) => {
     if (runAt.getTime() > Date.now() + 365 * 24 * 60 * 60 * 1000) {
       throw new InferaError("Schedules cannot be more than a year away", { code: ErrorCode.VALIDATION_ERROR });
     }
-    const style = body.style === "embed" ? "embed" : "text";
+    const style = body.style === "embed" ? "embed" : body.style === "panel" ? "panel" : "text";
     // Embeds allow a longer body (4096) than plain messages (2000).
-    const content = typeof body.content === "string" ? body.content.trim().slice(0, style === "embed" ? 4096 : 2000) : "";
+    const content = typeof body.content === "string" ? body.content.trim().slice(0, style === "text" ? 2000 : 4000) : "";
     if (!content) throw new InferaError("Write the message to schedule", { code: ErrorCode.VALIDATION_ERROR });
     const embedTitle = typeof body.embedTitle === "string" ? body.embedTitle.trim().slice(0, 256) : "";
     const embedColor = typeof body.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.embedColor) ? body.embedColor : "#8B5CF6";
@@ -137,7 +137,7 @@ export const automationRoutes: FastifyPluginAsync = async (app) => {
         content,
         userId: access.session.user.id,
         style,
-        ...(style === "embed" ? { embedTitle, embedColor } : {}),
+        ...(style !== "text" ? { embedTitle, embedColor } : {}),
       },
       runAt,
     });

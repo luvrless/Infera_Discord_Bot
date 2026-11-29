@@ -355,9 +355,9 @@ export const dashboardRoutes: FastifyPluginAsync = async (app) => {
     // Update the already published message in place when possible.
     let message: { id: string } | null = null;
     if (panel.messageId && panel.channelId === channelId) {
-      message = await services.discord.editMessage(channelId, panel.messageId, payload).catch(() => null);
+      message = await services.discord.editMessage(channelId, panel.messageId, { ...payload, v2: false }).catch(() => null);
     }
-    if (!message) message = await services.discord.sendMessage(channelId, payload);
+    if (!message) message = await services.discord.sendMessage(channelId, { ...payload, v2: false });
     await db.ticketPanel.update({ where: { id: panel.id }, data: { channelId, messageId: message.id } });
     await services.audit.record({
       guildId,

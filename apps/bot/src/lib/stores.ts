@@ -1,3 +1,4 @@
+import { asPanel } from "./panel";
 import {
   ActionRowBuilder,
   ModalBuilder,
@@ -81,7 +82,7 @@ async function refreshFromButton(client: InferaClient, interaction: ButtonIntera
   if (!store) return interaction.reply({ content: "This store isn't connected anymore.", ephemeral: true });
   await interaction.deferUpdate();
   const body = await renderPanelBody(client, store, panel.id, parseJson<string[]>(panel.productIds, []), true);
-  await interaction.editReply(body as never);
+  await asPanel((payload) => interaction.editReply(payload), body, true);
 }
 
 async function renderPanelBody(client: InferaClient, store: StoreConnection, panelId: string, productIds: string[], fresh = false) {
@@ -151,7 +152,7 @@ async function tick(client: InferaClient) {
         if (!channel?.isTextBased()) continue;
         const body = renderStorePanel(panelStore(store), products ?? [], { panelId: panel.id, productIds: parseJson<string[]>(panel.productIds, []), error });
         try {
-          await channel.messages.edit(panel.messageId, body as never);
+          await asPanel((payload) => channel.messages.edit(panel.messageId, payload), body, true);
         } catch (err) {
           const code = (err as { code?: number }).code;
           // Message or channel deleted: drop the panel so we stop retrying.

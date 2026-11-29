@@ -1,5 +1,5 @@
 import type { ChannelTimer, PrismaClient, StickyMessage } from "@infera/database";
-import { ErrorCode, InferaError, type Cache } from "@infera/shared";
+import { ErrorCode, InferaError, toComponentsV2, type Cache } from "@infera/shared";
 
 export const MAX_STICKIES = 25;
 export const MAX_TIMERS = 25;
@@ -17,7 +17,12 @@ export interface PostInput {
 
 /** Raw Discord body for a sticky or timer post. */
 export function postBody(row: { content: string; style: string; embedTitle: string | null; embedColor: string | null }): Record<string, unknown> {
-  if (row.style === "embed") {
+  if (row.style === "panel") {
+    const color = Number.parseInt((row.embedColor && HEX.test(row.embedColor) ? row.embedColor : "#3B82F6").slice(1), 16);
+    const converted = toComponentsV2({ embeds: [{ ...(row.embedTitle ? { title: row.embedTitle } : {}), description: row.content, color }] });
+    if (converted) return { components: converted.components, flags: converted.flags, allowed_mentions: { parse: [] } };
+  }
+  if (row.style === "embed" || row.style === "panel") {
     return {
       embeds: [{ ...(row.embedTitle ? { title: row.embedTitle } : {}), description: row.content, color: Number.parseInt((row.embedColor && HEX.test(row.embedColor) ? row.embedColor : "#3B82F6").slice(1), 16) }],
       allowed_mentions: { parse: [] },
@@ -27,8 +32,8 @@ export function postBody(row: { content: string; style: string; embedTitle: stri
 }
 
 function cleanPost(input: PostInput, partial = false) {
-  const style = input.style === "embed" ? "embed" : input.style === "text" ? "text" : undefined;
-  const max = style === "embed" ? 4000 : 2000;
+  const style = input.style === "embed" || input.style === "panel" ? input.style : input.style === "text" ? "text" : undefined;
+  const max = style === "text" || style === undefined ? 2000 : 4000;
   const out: Record<string, unknown> = {};
   if (input.content !== undefined || !partial) {
     const content = typeof input.content === "string" ? input.content.trim().slice(0, max) : "";

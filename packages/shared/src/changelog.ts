@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-14",
+    date: "2026-11-29",
+    title: "New panel look",
+    summary: "INFERA's messages now use Discord's new panel layout instead of classic embeds.",
+    features: [
+      "Command replies, logs, store panels, applications, appeals, starboard and other INFERA messages are shown as panels: an accent-colored frame, sections, images and buttons inside.",
+      "Your own messages keep the style you chose. Scheduled messages, sticky messages and timers can now also use the Panel style.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-13",
     date: "2026-11-29",
     title: "Status removed",

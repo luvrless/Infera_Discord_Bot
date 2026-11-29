@@ -1,3 +1,4 @@
+import { asPanel } from "./panel";
 import { createLogger } from "@infera/shared";
 import { EmbedBuilder, type Guild } from "discord.js";
 import type { InferaClient } from "../client";
@@ -46,8 +47,7 @@ export async function sendLog(
   if (payload.description) embed.setDescription(payload.description.slice(0, 4096));
   if (payload.fields?.length) embed.addFields(payload.fields.slice(0, 25));
 
-  await channel
-    .send({ embeds: [embed] })
+  await asPanel((body) => channel.send(body), { embeds: [embed] })
     .catch((error: unknown) => log.warn({ err: error, guildId: guild.id }, "log delivery failed"));
 }
 
@@ -71,8 +71,7 @@ export async function sendSecurityAlert(
     .setTimestamp(new Date());
   if (fields.length) embed.addFields(fields.slice(0, 25));
 
-  await channel
-    .send({ embeds: [embed] })
+  await asPanel((body) => channel.send(body), { embeds: [embed] })
     .catch((error: unknown) => log.warn({ err: error, guildId: guild.id }, "security alert failed"));
 
   await sendLog(client, guild, "security_events", {

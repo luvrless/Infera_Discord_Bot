@@ -1,3 +1,4 @@
+import { asPanel } from "./panel";
 import { EmbedBuilder } from "discord.js";
 import { BRAND_COLOR, createLogger, getEnv, truncate } from "@infera/shared";
 import type { PlatformNotificationView } from "@infera/services";
@@ -66,7 +67,7 @@ export async function deliverUpdateNotices(client: InferaClient): Promise<void> 
     if (!prefs.dmNotifications) continue;
     try {
       const user = await client.users.fetch(userId);
-      const message = await user.send({ embeds: [embed] });
+      const message = await asPanel((body) => user.send(body), { embeds: [embed] });
       await service.recordDelivery(row.id, userId, "sent", { channelId: message.channelId, messageId: message.id });
     } catch (error) {
       log.debug({ err: error, userId }, "could not DM update notice");

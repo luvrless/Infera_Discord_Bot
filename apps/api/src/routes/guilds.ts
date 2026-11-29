@@ -311,6 +311,7 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
     let messageId: string | null = null;
     try {
       const message = await services.discord.sendMessage(body.channelId, {
+        v2: false,
         ...(content ? { content } : {}),
         ...(embedEnabled
           ? {

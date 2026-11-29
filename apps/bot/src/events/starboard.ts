@@ -1,3 +1,4 @@
+import { asPanel } from "../lib/panel";
 import { EmbedBuilder, type MessageReaction, type PartialMessageReaction, type PartialUser, type User } from "discord.js";
 import { createLogger } from "@infera/shared";
 import type { InferaClient } from "../client";
@@ -78,13 +79,13 @@ export async function onReactionChange(
 
   try {
     if (existing?.starboardMessageId) {
-      await channel.messages.edit(existing.starboardMessageId, { embeds: [embed] });
+      await asPanel((body) => channel.messages.edit(existing.starboardMessageId!, body), { embeds: [embed] }, true);
       await client.services.db.starboardEntry.update({
         where: { id: existing.id },
         data: { starCount: count },
       });
     } else {
-      const posted = await channel.send({ embeds: [embed] });
+      const posted = await asPanel((body) => channel.send(body), { embeds: [embed] });
       await client.services.db.starboardEntry.create({
         data: {
           guildId: guild.id,
