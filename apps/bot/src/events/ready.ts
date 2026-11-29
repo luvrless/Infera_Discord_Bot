@@ -1,4 +1,5 @@
 import { startNativeAutomodMigration } from "../lib/native-automod";
+import { refreshOldAppealPanels } from "../lib/appeal-panels";
 import { createHash } from "node:crypto";
 import { buildSlashData, registry } from "@infera/commands";
 import { createLogger } from "@infera/shared";
@@ -79,6 +80,8 @@ export async function onReady(client: InferaClient): Promise<void> {
   startTimerLoop(client);
   // Give the gateway a moment, then move servers onto Discord's native AutoMod.
   setTimeout(() => startNativeAutomodMigration(client), 30_000).unref?.();
+  // Old appeal review messages get the new panel (and "case solved" when decided).
+  setTimeout(() => void refreshOldAppealPanels(client).catch(() => undefined), 45_000).unref?.();
   void presenceController.start(client).catch((error: unknown) => log.warn({ err: error }, "presence start failed"));
   void primeInvites(client).catch((error: unknown) => log.warn({ err: error }, "invite snapshot failed"));
 
