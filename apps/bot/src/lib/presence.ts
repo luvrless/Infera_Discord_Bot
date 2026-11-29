@@ -70,18 +70,47 @@ async function fetchPlaylist(id: string): Promise<Playlist> {
   return { id, name, tracks };
 }
 
+/** Deterministic shuffle so every process and restart agrees on the order. */
+function seededOrder(count: number, seed: number): number[] {
+  const order = Array.from({ length: count }, (_, i) => i);
+  let state = Math.floor(seed) % 2147483647 || 1;
+  const rand = () => (state = (state * 48271) % 2147483647) / 2147483647;
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [order[i], order[j]] = [order[j]!, order[i]!];
+  }
+  return order;
+}
+
+/**
+ * Plays the playlist on a fixed timeline: song and position are computed from
+ * the saved anchor time, so a restart continues mid-song instead of starting
+ * over, and every view (status, /nowplaying, dashboard) agrees to the second.
+ */
 class PresenceController {
   private client: InferaClient | null = null;
   private playlist: Playlist | null = null;
   private order: number[] = [];
-  private position = 0;
+  private anchorAt = 0;
   private timer: NodeJS.Timeout | null = null;
-  private trackStartedAt = 0;
+  private lastKey = "";
 
-  current(): (Track & { playlist: string; index: number; total: number; startedAt: number }) | null {
-    if (!this.playlist || !this.order.length) return null;
-    const track = this.playlist.tracks[this.order[this.position % this.order.length]!]!;
-    return { ...track, playlist: this.playlist.name, index: (this.position % this.order.length) + 1, total: this.order.length, startedAt: this.trackStartedAt };
+  /** The song playing at `now` according to the timeline. */
+  current(now = Date.now()): (Track & { playlist: string; index: number; total: number; startedAt: number }) | null {
+    if (!this.playlist || !this.order.length || !this.anchorAt) return null;
+    const tracks = this.order.map((i) => this.playlist!.tracks[i]!);
+    const cycle = tracks.reduce((sum, track) => sum + track.durationMs, 0);
+    if (!cycle) return null;
+    let offset = (now - this.anchorAt) % cycle;
+    if (offset < 0) offset += cycle;
+    let start = now - offset;
+    for (let i = 0; i < tracks.length; i++) {
+      const track = tracks[i]!;
+      if (offset < track.durationMs) return { ...track, playlist: this.playlist.name, index: i + 1, total: tracks.length, startedAt: start };
+      offset -= track.durationMs;
+      start += track.durationMs;
+    }
+    return null;
   }
 
   async start(client: InferaClient): Promise<void> {
@@ -89,34 +118,43 @@ class PresenceController {
     await this.refresh();
   }
 
-  /** Reload settings (and the playlist if it changed), then apply. */
+  /** Reload settings and the playlist, then apply. Safe to call every minute. */
   async refresh(): Promise<void> {
     if (!this.client) return;
-    const music = await this.client.services.platform.music();
-    if (music.enabled && (!this.playlist || this.playlist.id !== music.playlistId)) {
+    let music = await this.client.services.platform.music();
+    if (!music.enabled) {
+      this.stopTimer();
+      if (this.lastKey !== "off") {
+        this.lastKey = "off";
+        void this.publish().catch(() => undefined);
+      }
+      await this.apply();
+      return;
+    }
+    if (!music.anchorAt) music = await this.client.services.platform.setMusic({ anchorAt: Date.now() }, "bot");
+    if (!this.playlist || this.playlist.id !== music.playlistId) {
       try {
-        this.playlist = await this.client.services.cache.getOrSet(`infera:spotify:playlist:${music.playlistId}`, 6 * 3600, () => fetchPlaylist(music.playlistId));
-        const indexes = this.playlist.tracks.map((_, i) => i);
-        if (music.shuffle) for (let i = indexes.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [indexes[i], indexes[j]] = [indexes[j]!, indexes[i]!]; }
-        this.order = indexes;
-        this.position = 0;
-        this.schedule();
+        this.playlist = await this.client.services.cache.getOrSet(`infera:spotify:playlist:v2:${music.playlistId}`, 6 * 3600, () => fetchPlaylist(music.playlistId));
         log.info({ playlist: this.playlist.name, tracks: this.playlist.tracks.length }, "music presence loaded");
       } catch (error) {
         log.warn({ err: error }, "couldn't load the Spotify playlist");
         this.playlist = null;
       }
     }
-    if (!music.enabled && this.timer) {
-      this.stopTimer();
-      void this.publish().catch(() => undefined);
-    }
-    else if (this.playlist && !this.timer) this.schedule();
+    this.anchorAt = music.anchorAt!;
+    this.order = this.playlist ? (music.shuffle ? seededOrder(this.playlist.tracks.length, this.anchorAt) : this.playlist.tracks.map((_, i) => i)) : [];
+    this.schedule();
     await this.apply();
   }
 
+  /** Skip: move the timeline forward to the start of the next song. */
   async next(): Promise<void> {
-    this.position += 1;
+    if (!this.client) return;
+    const track = this.current();
+    if (!track) return;
+    const remaining = track.startedAt + track.durationMs - Date.now();
+    const music = await this.client.services.platform.setMusic({ anchorAt: this.anchorAt - remaining }, "bot");
+    this.anchorAt = music.anchorAt ?? this.anchorAt;
     this.schedule();
     await this.apply();
   }
@@ -126,14 +164,22 @@ class PresenceController {
     this.timer = null;
   }
 
+  /** Wake up exactly when the current song ends. */
   private schedule() {
     this.stopTimer();
     const track = this.current();
     if (!track) return;
-    this.trackStartedAt = Date.now();
-    this.timer = setTimeout(() => void this.next().catch(() => undefined), track.durationMs);
+    const key = `${this.playlist?.id}:${track.index}:${track.startedAt}`;
+    if (key !== this.lastKey) {
+      this.lastKey = key;
+      void this.publish().catch(() => undefined);
+    }
+    const wait = Math.max(500, track.startedAt + track.durationMs - Date.now() + 50);
+    this.timer = setTimeout(() => {
+      this.schedule();
+      void this.apply().catch(() => undefined);
+    }, wait);
     this.timer.unref?.();
-    void this.publish().catch(() => undefined);
   }
 
   /** The exact song and timing, shared with the API for the website widget. */
@@ -147,7 +193,7 @@ class PresenceController {
       artist: track.artist,
       coverUrl: await trackArtwork(this.client, track.id),
       durationMs: track.durationMs,
-      startedAt: this.trackStartedAt,
+      startedAt: track.startedAt,
       playlist: this.playlist.name,
       playlistId: this.playlist.id,
       index: track.index,
@@ -170,9 +216,18 @@ class PresenceController {
     const customActive = Boolean(state.presence.expiresAt && presence === state.presence);
     const track = this.current();
     if (!customActive && music.enabled && track) {
+      const minutes = Math.floor(track.durationMs / 60_000);
+      const seconds = String(Math.floor((track.durationMs % 60_000) / 1000)).padStart(2, "0");
       client.user.setPresence({
         status: presence.status,
-        activities: [{ name: `${track.title} — ${track.artist}`.slice(0, 128), type: ActivityType.Listening }],
+        activities: [
+          {
+            name: `${track.title} — ${track.artist}`.slice(0, 128),
+            type: ActivityType.Listening,
+            // Bots may only set name, state, type and url (Discord gateway docs).
+            state: `${track.playlist} · ${minutes}:${seconds} · ${track.index}/${track.total}`.slice(0, 128),
+          },
+        ],
       });
       return;
     }

@@ -282,7 +282,7 @@ async function onModal(client: InferaClient, interaction: ModalSubmitInteraction
       const { spotifyPlaylistId } = await import("@infera/shared");
       const id = spotifyPlaylistId(field("url"));
       if (!id) return interaction.reply({ content: "That isn't a Spotify playlist link.", ephemeral: true });
-      await platform.setMusic({ playlistId: id, shuffle: field("shuffle").toLowerCase().startsWith("y"), enabled: true }, actor);
+      await platform.setMusic({ playlistId: id, shuffle: field("shuffle").toLowerCase().startsWith("y"), enabled: true, anchorAt: Date.now() }, actor);
       await presenceController.refresh();
       const track = presenceController.current();
       return update(client, interaction, track ? `Now looping **${track.playlist}** (${track.total} songs).` : "Playlist saved, but it couldn't be loaded. Is it public?");

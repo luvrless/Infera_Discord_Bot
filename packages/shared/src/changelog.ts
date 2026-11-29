@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-12",
+    date: "2026-11-29",
+    title: "Listening status keeps its place",
+    summary: "INFERA's playlist status now continues where it was after a restart.",
+    fixes: [
+      "The listening status no longer restarts the playlist from the first song when the bot restarts.",
+      "Status, /nowplaying and the dashboard always show the same song and the same second.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-11",
     date: "2026-11-29",
     title: "Help shows slash versions",

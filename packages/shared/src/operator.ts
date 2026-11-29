@@ -127,9 +127,14 @@ export interface MusicState {
   enabled: boolean;
   playlistId: string;
   shuffle: boolean;
+  /**
+   * When the loop started (ms). The current song and position are computed
+   * from this, so restarts continue exactly where the playlist is.
+   */
+  anchorAt: number | null;
 }
 
-export const DEFAULT_MUSIC_STATE: MusicState = { enabled: true, playlistId: "1H8gKngWSkTYU9IiXrD64V", shuffle: false };
+export const DEFAULT_MUSIC_STATE: MusicState = { enabled: true, playlistId: "1H8gKngWSkTYU9IiXrD64V", shuffle: false, anchorAt: null };
 
 /** Accepts a playlist link, URI or bare id. */
 export function spotifyPlaylistId(input: string): string | null {
@@ -144,5 +149,6 @@ export function normalizeMusicState(raw: unknown): MusicState {
     enabled: typeof value.enabled === "boolean" ? value.enabled : DEFAULT_MUSIC_STATE.enabled,
     playlistId: id ?? DEFAULT_MUSIC_STATE.playlistId,
     shuffle: value.shuffle === true,
+    anchorAt: typeof value.anchorAt === "number" && Number.isFinite(value.anchorAt) ? value.anchorAt : null,
   };
 }
