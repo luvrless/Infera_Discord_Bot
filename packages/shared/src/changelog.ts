@@ -27,6 +27,23 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.29-8",
+    date: "2026-11-29",
+    title: "400+ commands, bot profile per server",
+    summary: "INFERA now has over 400 commands, every one usable as a slash command, and a per-server bot profile.",
+    features: [
+      "Around 200 new commands: text tools, fonts, encoders, math, unit conversions, server info, channel and role management, extra moderation, games, AFK, snipe and more.",
+      "Every command also works as a slash command. Related ones are grouped, like /text mock, /convert length or /xp add.",
+      "Bot Profile (Settings → Bot Profile): give INFERA its own name, avatar, banner and bio in your server, with a live preview.",
+      "Tic-tac-toe, minesweeper, dice notation, truth or dare and more games.",
+    ],
+    fixes: [
+      "Application panels no longer get replaced after someone applies. Broken panels are repaired automatically.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-7",
     date: "2026-11-29",
     title: "Platform reliability",

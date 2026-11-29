@@ -1,5 +1,6 @@
+import { createHash } from "node:crypto";
 import { buildSlashData, registry } from "@infera/commands";
-import { createLogger } from "@infera/shared";
+import { createLogger, effectivePresence } from "@infera/shared";
 import { ActivityType } from "discord.js";
 import type { InferaClient } from "../client";
 import { syncCommandDefinitions } from "../lib/command-sync";
@@ -27,6 +28,27 @@ export async function onReady(client: InferaClient): Promise<void> {
     log.error({ err: error }, "could not sync command definitions"),
   );
 
+  try {
+    registry.validateSlash();
+  } catch (error) {
+    log.error({ err: error }, "slash command layout breaks a Discord limit");
+  }
+
+  // Global slash commands: re-register only when the set changed, so restarts
+  // don't hit Discord's daily command-create limit.
+  try {
+    const globalSet = registry.slashCommands(100).map(buildSlashData);
+    const hash = createHash("sha256").update(JSON.stringify(globalSet)).digest("hex");
+    const key = "infera:slash:global:hash";
+    if ((await client.services.cache.get<string>(key)) !== hash) {
+      await client.application?.commands.set(globalSet);
+      await client.services.cache.set(key, hash, 60 * 60 * 24 * 30);
+      log.info({ count: globalSet.length }, "global slash commands registered");
+    }
+  } catch (error) {
+    log.error({ err: error }, "could not register global slash commands");
+  }
+
   // Discord caps global slash commands at 100. Register the overflow in each
   // guild scope so the full command set remains reachable from slash.
   const overflow = registry.slashOverflow(100).map(buildSlashData);
@@ -42,6 +64,15 @@ export async function onReady(client: InferaClient): Promise<void> {
     );
   }
 
+  // One-time repair of apply panels overwritten by the old submit flow.
+  void (async () => {
+    const key = "infera:apps:panelrepair:v1";
+    if (await client.services.cache.get<boolean>(key)) return;
+    const repaired = await client.services.applications.repairPanels([...client.guilds.cache.keys()]);
+    await client.services.cache.set(key, true, 60 * 60 * 24 * 365);
+    log.info({ repaired }, "application panels repaired");
+  })().catch((error: unknown) => log.warn({ err: error }, "application panel repair failed"));
+
   startHeartbeat(client);
   startStoreLoop(client);
   startTimerLoop(client);
@@ -50,10 +81,11 @@ export async function onReady(client: InferaClient): Promise<void> {
   // Operator panel: presence and blacklisted servers, refreshed every minute.
   const applyPlatform = async () => {
     const state = await client.services.platform.state();
+    const presence = effectivePresence(state.presence);
     const types = { playing: ActivityType.Playing, watching: ActivityType.Watching, listening: ActivityType.Listening, competing: ActivityType.Competing, custom: ActivityType.Custom } as const;
     client.user?.setPresence({
-      status: state.presence.status,
-      activities: state.presence.activity === "none" || !state.presence.text ? [] : [{ name: state.presence.text, type: types[state.presence.activity], ...(state.presence.activity === "custom" ? { state: state.presence.text } : {}) }],
+      status: presence.status,
+      activities: presence.activity === "none" || !presence.text ? [] : [{ name: presence.text, type: types[presence.activity], ...(presence.activity === "custom" ? { state: presence.text } : {}) }],
     });
     for (const guild of client.guilds.cache.values()) {
       if (await client.services.platform.isBlacklisted("guild", guild.id)) {

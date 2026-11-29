@@ -19,6 +19,27 @@ export const postingRoutes: FastifyPluginAsync = async (app) => {
     return channelId;
   };
 
+  // --------------------------------------------------------- bot profile
+  app.get(`${BASE_PATH}/guilds/:guildId/bot-profile`, async (request) => {
+    const { guildId } = await access(request);
+    return { profile: await services.botProfile.get(guildId) };
+  });
+
+  app.patch(`${BASE_PATH}/guilds/:guildId/bot-profile`, { bodyLimit: 24 * 1024 * 1024, config: { rateLimit: { max: 10, timeWindow: "10 minutes" } } }, async (request) => {
+    const { guildId, userId } = await access(request);
+    const body = (request.body ?? {}) as Record<string, unknown>;
+    const profile = await services.botProfile.update(guildId, userId, { nick: body.nick, bio: body.bio, avatar: body.avatar, banner: body.banner });
+    await services.audit.record({ guildId, actorId: userId, action: "bot_profile.update", metadata: { fields: Object.keys(body) } });
+    return { profile };
+  });
+
+  app.delete(`${BASE_PATH}/guilds/:guildId/bot-profile`, async (request) => {
+    const { guildId, userId } = await access(request);
+    const profile = await services.botProfile.reset(guildId, userId);
+    await services.audit.record({ guildId, actorId: userId, action: "bot_profile.reset" });
+    return { profile };
+  });
+
   app.get(`${BASE_PATH}/guilds/:guildId/posting`, async (request) => {
     const { guildId } = await access(request);
     const [stickies, timers] = await Promise.all([services.posting.stickies(guildId), services.posting.timers(guildId)]);

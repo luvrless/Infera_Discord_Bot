@@ -80,6 +80,13 @@ export interface CommandDefinition {
   /** Whether the command is exposed as a slash command (subject to the 100 limit). */
   slash?: boolean;
   slashOptions?: SlashOption[];
+  /**
+   * Expose the slash version as a subcommand: `/<slashGroup> <slashName>`.
+   * Groups keep 400+ commands inside Discord's slash-command limit.
+   */
+  slashGroup?: string;
+  /** Subcommand name inside the group (defaults to the command name). */
+  slashName?: string;
   execute(context: CommandContextLike): Promise<unknown>;
 }
 

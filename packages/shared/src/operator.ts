@@ -15,7 +15,8 @@ export type PresenceActivity = "playing" | "watching" | "listening" | "competing
 export interface PlatformState {
   /** `until`: optional ISO time after which maintenance ends by itself. */
   maintenance: { enabled: boolean; message: string; until: string | null };
-  presence: { status: PresenceStatus; activity: PresenceActivity; text: string };
+  /** `expiresAt`: ISO time when the activity clears by itself (like a Discord status). */
+  presence: { status: PresenceStatus; activity: PresenceActivity; text: string; expiresAt: string | null };
   /** Command names disabled in every server. */
   disabledCommands: string[];
   /** Banner shown at the top of every dashboard page (empty = hidden). */
@@ -31,7 +32,7 @@ export type PlatformListType = "user" | "dashboard" | "guild" | "frozen";
 
 export const DEFAULT_PLATFORM_STATE: PlatformState = {
   maintenance: { enabled: false, message: "INFERA is under maintenance. Please try again in a few minutes.", until: null },
-  presence: { status: "online", activity: "watching", text: "infera.wtf" },
+  presence: { status: "online", activity: "watching", text: "infera.wtf", expiresAt: null },
   disabledCommands: [],
   dashboardBanner: { text: "", tone: "info" },
   allowNewServers: true,
@@ -61,6 +62,7 @@ export function normalizePlatformState(raw: Partial<Record<keyof PlatformState, 
       status: pick(p.status, ["online", "idle", "dnd", "invisible"] as const, d.presence.status),
       activity: pick(p.activity, ["playing", "watching", "listening", "competing", "custom", "none"] as const, d.presence.activity),
       text: str(p.text, 128, d.presence.text),
+      expiresAt: typeof p.expiresAt === "string" && !Number.isNaN(new Date(p.expiresAt).getTime()) ? new Date(p.expiresAt).toISOString() : null,
     },
     disabledCommands: Array.isArray(raw.disabledCommands)
       ? [...new Set(raw.disabledCommands.filter((name): name is string => typeof name === "string" && /^[a-z0-9_-]{1,40}$/.test(name)))].slice(0, 300)
@@ -91,4 +93,31 @@ export function normalizeSiteState(raw: unknown): SiteState {
     message: typeof value.message === "string" && value.message.trim() ? value.message.slice(0, 300) : DEFAULT_SITE_STATE.message,
     since: typeof value.since === "string" ? value.since : null,
   };
+}
+
+/** The presence to show right now: an expired custom activity falls back to the default. */
+export function effectivePresence(presence: PlatformState["presence"]): PlatformState["presence"] {
+  if (presence.expiresAt && new Date(presence.expiresAt).getTime() <= Date.now()) return DEFAULT_PLATFORM_STATE.presence;
+  return presence;
+}
+
+/** "Clear after" choices, like Discord's custom status. */
+export const PRESENCE_CLEAR_AFTER: Array<{ id: string; label: string; minutes: number | null }> = [
+  { id: "never", label: "Don't clear", minutes: null },
+  { id: "30m", label: "30 minutes", minutes: 30 },
+  { id: "1h", label: "1 hour", minutes: 60 },
+  { id: "4h", label: "4 hours", minutes: 240 },
+  { id: "today", label: "Today", minutes: -1 },
+  { id: "1w", label: "This week", minutes: 10_080 },
+];
+
+export function presenceExpiry(choice: string, now = new Date()): string | null {
+  const entry = PRESENCE_CLEAR_AFTER.find((item) => item.id === choice);
+  if (!entry || entry.minutes === null) return null;
+  if (entry.minutes === -1) {
+    const end = new Date(now);
+    end.setUTCHours(23, 59, 59, 0);
+    return end.toISOString();
+  }
+  return new Date(now.getTime() + entry.minutes * 60_000).toISOString();
 }

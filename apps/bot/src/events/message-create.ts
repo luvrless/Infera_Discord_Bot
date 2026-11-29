@@ -8,6 +8,7 @@ import { ensureGuild, readConfig } from "../lib/guilds";
 import { sendBoostNotification } from "../lib/boost";
 import { handleUwuLock } from "../lib/uwulock";
 import { handleStickyMessage } from "../lib/posting";
+import { handleAfk } from "../lib/afk-snipe";
 import { handleSecretPanel } from "../lib/secret-panel";
 import { grantMessageXp } from "../lib/leveling";
 import { toPermissionInput } from "../lib/permissions";
@@ -114,6 +115,7 @@ export async function onMessageCreate(client: InferaClient, message: Message): P
   if (outcome) return;
 
   if (await handleUwuLock(client, message).catch(() => false)) return;
+  void handleAfk(client, message).catch(() => undefined);
 
   // Record ticket conversations so /ticketclose can produce a real transcript.
   if (

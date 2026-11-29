@@ -159,6 +159,8 @@ export class ApplicationService {
     if (!form.settings.reviewChannelId) throw new InferaError("Pick a review channel so staff can see submissions", { code: ErrorCode.VALIDATION_ERROR });
     const buttonLabel = (override?.buttonLabel?.trim() || form.settings.buttonLabel).slice(0, 80);
     const body = {
+      // Clears any text an older bot version wrote over the panel.
+      content: "",
       embeds: [
         {
           title: (override?.title?.trim() || `${form.emoji ? `${form.emoji} ` : ""}${form.name}`).slice(0, 256),
@@ -186,6 +188,26 @@ export class ApplicationService {
       data: { published: true, settings: toJson({ ...form.settings, buttonLabel, panelChannelId: channelId, panelMessageId: message.id }) },
     });
     return formView(row);
+  }
+
+  /**
+   * Redraw every published apply panel in place (embed + Apply button).
+   * Repairs panels an earlier bug overwrote after a submission.
+   */
+  async repairPanels(guildIds: string[]): Promise<number> {
+    const rows = await this.db.applicationForm.findMany({ where: { guildId: { in: guildIds }, published: true } });
+    let repaired = 0;
+    for (const row of rows) {
+      const form = formView(row);
+      if (!form.settings.panelChannelId || !form.settings.panelMessageId) continue;
+      try {
+        await this.publish(form.guildId, form.id, form.settings.panelChannelId);
+        repaired += 1;
+      } catch {
+        // panel deleted or no access: leave it
+      }
+    }
+    return repaired;
   }
 
   /* ------------------------------------------------------------ applying */

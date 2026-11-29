@@ -19,6 +19,7 @@ export async function syncCommandDefinitions(client: InferaClient): Promise<void
           defaultLevel: entry.level,
           cooldownMs: entry.cooldownMs,
           guildOnly: entry.guildOnly,
+          slashPath: entry.slashPath,
           enabled: true,
         },
         update: {
@@ -28,6 +29,7 @@ export async function syncCommandDefinitions(client: InferaClient): Promise<void
           defaultLevel: entry.level,
           cooldownMs: entry.cooldownMs,
           guildOnly: entry.guildOnly,
+          slashPath: entry.slashPath,
         },
       }),
     ),

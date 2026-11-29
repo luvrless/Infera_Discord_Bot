@@ -19,6 +19,8 @@ export interface DiscordMember {
   joined_at: string;
   communication_disabled_until?: string | null;
   avatar?: string | null;
+  banner?: string | null;
+  bio?: string | null;
 }
 
 export interface DiscordChannel {
@@ -181,6 +183,16 @@ export class DiscordApi {
 
   getUser(userId: string): Promise<DiscordUser> {
     return this.request("get", Routes.user(userId));
+  }
+
+  /** The bot's own member in a server (per-server nickname, avatar, banner). */
+  getCurrentMember(guildId: string, botUserId: string): Promise<DiscordMember> {
+    return this.request("get", Routes.guildMember(guildId, botUserId));
+  }
+
+  /** PATCH /guilds/{id}/members/@me: nick, avatar, banner and bio for this server only. */
+  editCurrentMember(guildId: string, body: { nick?: string | null; avatar?: string | null; banner?: string | null; bio?: string | null }, reason?: string): Promise<DiscordMember> {
+    return this.request("patch", Routes.guildMember(guildId, "@me"), { body, reason });
   }
 
   getCurrentUser(): Promise<DiscordUser> {

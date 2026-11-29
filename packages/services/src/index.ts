@@ -20,6 +20,7 @@ import { StoreService } from "./store-service";
 import { ApplicationService } from "./application-service";
 import { AppealService } from "./appeal-service";
 import { PostingService } from "./posting-service";
+import { BotProfileService } from "./bot-profile-service";
 
 export interface ServiceContainer {
   db: PrismaClient;
@@ -44,6 +45,7 @@ export interface ServiceContainer {
   applications: ApplicationService;
   appeals: AppealService;
   posting: PostingService;
+  botProfile: BotProfileService;
 }
 
 export interface ServiceOptions {
@@ -82,6 +84,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const applications = new ApplicationService(db, discord);
   const appeals = new AppealService(db, discord, config);
   const posting = new PostingService(db, cache);
+  const botProfile = new BotProfileService(db, discord, cache, botUserId);
   scheduler.isFrozen = (guildId: string) => platform.isBlacklisted("frozen", guildId);
 
   return {
@@ -107,6 +110,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     applications,
     appeals,
     posting,
+    botProfile,
   };
 }
 
@@ -126,6 +130,7 @@ export { PlatformNotificationService, type PlatformNotificationView } from "./pl
 export { PlatformService } from "./platform-service";
 export { DiscordApi, guildMemberCount } from "./discord-api";
 export { EconomyService } from "./economy-service";
+export { BotProfileService, type BotProfileView } from "./bot-profile-service";
 export { PostingService, postBody, MAX_STICKIES, MAX_TIMERS, MIN_TIMER_MINUTES } from "./posting-service";
 export { AppealService, APPEALABLE_TYPES } from "./appeal-service";
 export { ApplicationService, formView, submissionView, type FormView, type SubmissionView } from "./application-service";

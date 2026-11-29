@@ -5,6 +5,12 @@ import extras from "./categories/extras";
 import storeCommands from "./categories/stores";
 import applicationCommands from "./categories/applications";
 import postingCommands from "./categories/posting";
+import textTools from "./categories/text-tools";
+import mathTools from "./categories/math-tools";
+import serverTools from "./categories/server-tools";
+import funGames from "./categories/fun-games";
+import memberTools from "./categories/member-tools";
+import botProfile from "./categories/bot-profile";
 import fun from "./categories/fun";
 import general from "./categories/general";
 import leveling from "./categories/leveling";
@@ -34,15 +40,65 @@ export const COMMANDS: CommandDefinition[] = [
   ...storeCommands,
   ...applicationCommands,
   ...postingCommands,
+  ...textTools,
+  ...mathTools,
+  ...serverTools,
+  ...funGames,
+  ...memberTools,
+  ...botProfile,
 ];
 
 // Side-effect registration: importing this package populates the registry used
 // by the bot, the slash-command deployer and the generated manifest.
+/**
+ * Existing commands whose slash version lives in a group. Their prefix
+ * commands are unchanged (e.g. `.xpadd` and `/xp add`).
+ */
+const SLASH_GROUPING: Record<string, [string, string]> = {
+  xpadd: ["xp", "add"],
+  xpremove: ["xp", "remove"],
+  xpset: ["xp", "set"],
+  xpmultiplier: ["xp", "multiplier"],
+  xpconfig: ["xp", "config"],
+  xptoggle: ["xp", "toggle"],
+  xpexclude: ["xp", "exclude"],
+  xpinclude: ["xp", "include"],
+  hug: ["action", "hug"],
+  pat: ["action", "pat"],
+  slap: ["action", "slap"],
+  cuddle: ["action", "cuddle"],
+  bonk: ["action", "bonk"],
+  highfive: ["action", "highfive"],
+  badwordadd: ["badword", "add"],
+  badwordremove: ["badword", "remove"],
+  badwordlist: ["badword", "list"],
+  robloxuser: ["roblox", "user"],
+  robloxavatar: ["roblox", "avatar"],
+  robloxgame: ["roblox", "game"],
+  robloxgroup: ["roblox", "group"],
+  robloxsearch: ["roblox", "search"],
+  robloxfriends: ["roblox", "friends"],
+  robloxbadges: ["roblox", "badges"],
+  robloxconfig: ["roblox", "config"],
+  levelreward: ["levelreward", "add"],
+  levelrewards: ["levelreward", "list"],
+  levelrewardremove: ["levelreward", "remove"],
+  timer: ["timer", "add"],
+  timers: ["timer", "list"],
+  timerdelete: ["timer", "delete"],
+  timerpause: ["timer", "pause"],
+};
+for (const command of COMMANDS) {
+  const grouping = SLASH_GROUPING[command.name];
+  if (grouping && command.slash !== false) [command.slashGroup, command.slashName] = grouping;
+}
+
 registry.registerAll(COMMANDS);
 
 export { CommandContext, embed, tokenize } from "./core/context";
 export { helpCategory, helpHome } from "./help-panel";
-export { CommandRegistry, buildSlashData, registry } from "./core/registry";
+export { CommandRegistry, SLASH_GROUPS, buildSlashData, registry } from "./core/registry";
+export type { SlashEntry, SlashGroup } from "./core/registry";
 export type { CommandManifestEntry } from "./core/registry";
 export type {
   CommandCategory,
@@ -54,3 +110,5 @@ export type {
 } from "./core/types";
 
 export { runStoreClaim, pickStore } from "./store-claim";
+export { tttBoard, tttWinner } from "./categories/fun-games";
+export { afkKey, afkSetKey, snipeKey, editSnipeKey, type AfkEntry, type SnipeEntry } from "./categories/member-tools";
