@@ -4,7 +4,8 @@
   "description": "Ask the magic 8-ball a question.",
   "category": "fun",
   "aliases": [
-   "eightball"
+   "eightball",
+   "8b"
   ],
   "usage": null,
   "examples": [],
@@ -113,7 +114,9 @@
   "name": "afk",
   "description": "Set yourself AFK. People who mention you get told, and it clears when you talk again.",
   "category": "utility",
-  "aliases": [],
+  "aliases": [
+   "away"
+  ],
   "usage": "afk [reason]",
   "examples": [],
   "level": 0,
@@ -777,7 +780,9 @@
   "name": "ban",
   "description": "Ban a member from the server.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "b"
+  ],
   "usage": "ban <member> [reason]",
   "examples": [
    "ban @user breaking the rules"
@@ -813,7 +818,9 @@
   "name": "banner",
   "description": "Show any user's profile banner.",
   "category": "general",
-  "aliases": [],
+  "aliases": [
+   "bnr"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -1090,7 +1097,8 @@
   "category": "general",
   "aliases": [
    "info",
-   "stats"
+   "stats",
+   "bi"
   ],
   "usage": null,
   "examples": [],
@@ -1370,7 +1378,9 @@
   "name": "cases",
   "description": "List recent moderation cases.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "cs"
+  ],
   "usage": null,
   "examples": [],
   "level": 2,
@@ -1474,7 +1484,9 @@
   "name": "channelinfo",
   "description": "Show information about a channel.",
   "category": "general",
-  "aliases": [],
+  "aliases": [
+   "ci"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -2146,7 +2158,9 @@
   "name": "daily",
   "description": "Claim your daily reward.",
   "category": "economy",
-  "aliases": [],
+  "aliases": [
+   "d"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -2593,7 +2607,8 @@
   "description": "Show the last edited message in this channel, before and after.",
   "category": "utility",
   "aliases": [
-   "esnipe"
+   "esnipe",
+   "es"
   ],
   "usage": "editsnipe",
   "examples": [],
@@ -2882,7 +2897,8 @@
   "description": "Link to the first message in this channel.",
   "category": "utility",
   "aliases": [
-   "firstmsg"
+   "firstmsg",
+   "fm"
   ],
   "usage": "firstmessage",
   "examples": [],
@@ -3705,7 +3721,9 @@
   "name": "kick",
   "description": "Kick a member from the server.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "k"
+  ],
   "usage": "kick <member> [reason]",
   "examples": [],
   "level": 2,
@@ -3938,7 +3956,9 @@
   "name": "lock",
   "description": "Lock this channel so members cannot send messages.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "lk"
+  ],
   "usage": null,
   "examples": [],
   "level": 2,
@@ -4180,7 +4200,8 @@
   "description": "Show the member count of this server.",
   "category": "general",
   "aliases": [
-   "members"
+   "members",
+   "mc"
   ],
   "usage": null,
   "examples": [],
@@ -4698,7 +4719,9 @@
   "name": "nickname",
   "description": "Change a member's nickname.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "nick"
+  ],
   "usage": "nickname <member> <name>",
   "examples": [],
   "level": 2,
@@ -5028,7 +5051,8 @@
   "description": "Check the bot's gateway and round-trip latency.",
   "category": "general",
   "aliases": [
-   "latency"
+   "latency",
+   "pg"
   ],
   "usage": null,
   "examples": [],
@@ -5046,7 +5070,9 @@
   "name": "poll",
   "description": "Create a quick yes/no poll.",
   "category": "utility",
-  "aliases": [],
+  "aliases": [
+   "pl"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -5138,7 +5164,9 @@
   "name": "purge",
   "description": "Bulk delete recent messages in this channel.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "p"
+  ],
   "usage": "purge <count> [member]",
   "examples": [],
   "level": 2,
@@ -5581,7 +5609,8 @@
   "description": "Show your (or another member's) level and XP.",
   "category": "leveling",
   "aliases": [
-   "level"
+   "level",
+   "r"
   ],
   "usage": null,
   "examples": [],
@@ -5630,7 +5659,9 @@
   "name": "remind",
   "description": "Set a reminder for yourself.",
   "category": "utility",
-  "aliases": [],
+  "aliases": [
+   "rm"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -5907,7 +5938,8 @@
   "description": "Reverse text.",
   "category": "utility",
   "aliases": [
-   "backwards"
+   "backwards",
+   "rev"
   ],
   "usage": "reverse <text>",
   "examples": [],
@@ -6165,7 +6197,8 @@
   "description": "Look up a Roblox profile.",
   "category": "roblox",
   "aliases": [
-   "roblox"
+   "roblox",
+   "ru"
   ],
   "usage": null,
   "examples": [],
@@ -6353,7 +6386,9 @@
   "name": "roleinfo",
   "description": "Show information about a role.",
   "category": "roles",
-  "aliases": [],
+  "aliases": [
+   "ri"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -6618,7 +6653,8 @@
   "description": "Make INFERA send a message (staff only).",
   "category": "utility",
   "aliases": [
-   "echo"
+   "echo",
+   "sy"
   ],
   "usage": "say <message>",
   "examples": [],
@@ -7283,7 +7319,9 @@
   "name": "slowmode",
   "description": "Set slowmode for this channel.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "sm"
+  ],
   "usage": "slowmode <duration|off>",
   "examples": [],
   "level": 2,
@@ -7391,7 +7429,9 @@
   "name": "snipe",
   "description": "Show the last deleted message in this channel (kept 15 minutes).",
   "category": "utility",
-  "aliases": [],
+  "aliases": [
+   "s"
+  ],
   "usage": "snipe",
   "examples": [],
   "level": 0,
@@ -7590,7 +7630,8 @@
   "category": "utility",
   "aliases": [
    "steal",
-   "addemoji"
+   "addemoji",
+   "se"
   ],
   "usage": "stealemoji <emoji or image URL> [name]",
   "examples": [],
@@ -8058,7 +8099,9 @@
   "name": "ticket",
   "description": "Open a support ticket.",
   "category": "tickets",
-  "aliases": [],
+  "aliases": [
+   "t"
+  ],
   "usage": null,
   "examples": [],
   "level": 0,
@@ -8363,7 +8406,9 @@
   "name": "timeout",
   "description": "Time out a member.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "to"
+  ],
   "usage": "timeout <member> <duration> [reason]",
   "examples": [
    "timeout @user 10m cool down"
@@ -8710,7 +8755,9 @@
   "name": "unban",
   "description": "Remove a ban from a user.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "ub"
+  ],
   "usage": "unban <userId> [reason]",
   "examples": [],
   "level": 2,
@@ -8925,7 +8972,9 @@
   "name": "unlock",
   "description": "Unlock this channel.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "ul"
+  ],
   "usage": null,
   "examples": [],
   "level": 2,
@@ -9036,7 +9085,9 @@
   "name": "untimeout",
   "description": "Remove a member's timeout.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "uto"
+  ],
   "usage": "untimeout <member> [reason]",
   "examples": [],
   "level": 2,
@@ -9643,7 +9694,9 @@
   "name": "warn",
   "description": "Warn a member and record a case.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "w"
+  ],
   "usage": "warn <member> <reason>",
   "examples": [],
   "level": 2,
@@ -9675,7 +9728,9 @@
   "name": "warnings",
   "description": "List a member's active warnings.",
   "category": "moderation",
-  "aliases": [],
+  "aliases": [
+   "warns"
+  ],
   "usage": "warnings [member]",
   "examples": [],
   "level": 2,
