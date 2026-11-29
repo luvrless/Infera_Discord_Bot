@@ -23,6 +23,7 @@ import { PostingService } from "./posting-service";
 import { BotProfileService } from "./bot-profile-service";
 import { CustomFunctionService } from "./custom-function-service";
 import { VerificationService } from "./verification-service";
+import { PremiumService } from "./premium-service";
 
 export interface ServiceContainer {
   db: PrismaClient;
@@ -50,6 +51,7 @@ export interface ServiceContainer {
   botProfile: BotProfileService;
   customFunctions: CustomFunctionService;
   verification: VerificationService;
+  premium: PremiumService;
 }
 
 export interface ServiceOptions {
@@ -91,6 +93,10 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const botProfile = new BotProfileService(db, discord, cache, botUserId);
   const customFunctions = new CustomFunctionService(db, cache, platform);
   const verification = new VerificationService(db, discord, config, cache);
+  const premium = new PremiumService(db, cache);
+  botProfile.requirePremium = (guildId) => premium.requireGuildPremium(guildId, "A custom bot profile");
+  stores.maxStores = async (guildId) => (await premium.limits(guildId)).storeConnections;
+  posting.limitsFor = (guildId) => premium.limits(guildId);
   scheduler.isFrozen = (guildId: string) => platform.isBlacklisted("frozen", guildId);
 
   return {
@@ -119,6 +125,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     botProfile,
     customFunctions,
     verification,
+    premium,
   };
 }
 
@@ -154,3 +161,4 @@ export { SchedulerService } from "./scheduler-service";
 export { SuggestionService } from "./suggestion-service";
 export { TicketService } from "./ticket-service";
 export { VerificationService, accountCreatedAt, type VerifyOutcome } from "./verification-service";
+export { PremiumService } from "./premium-service";

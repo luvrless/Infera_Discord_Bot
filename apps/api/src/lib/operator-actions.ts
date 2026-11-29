@@ -416,6 +416,33 @@ export const OPERATOR_ACTIONS: OperatorAction[] = [
   } }),
 
   // ================================================= MODERATION · global users
+  A({ id: "premium.grant", group: "exclusive", scope: "user", label: "Grant Premium", description: "Gives a user lifetime INFERA Premium for free.", danger: 1, params: [USER, REASON], run: async (ctx) => {
+    const userId = id(ctx, "userId");
+    await services.premium.grant(userId, "operator", { grantedBy: ctx.actorId, note: reasonOf(ctx) ?? undefined });
+    return { message: "Premium granted." };
+  } }),
+  A({ id: "premium.revoke", group: "exclusive", scope: "user", label: "Revoke Premium", description: "Removes a user's Premium. Their servers lose premium features.", danger: 2, params: [USER, REASON], run: async (ctx) => {
+    await services.premium.revoke(id(ctx, "userId"), reasonOf(ctx) ?? "Revoked by the operator");
+    return { message: "Premium revoked." };
+  } }),
+  A({ id: "premium.status", group: "normal", scope: "user", label: "Premium status", description: "Shows whether a user has Premium, where it's active and their recent orders.", danger: 0, params: [USER], run: async (ctx) => {
+    const userId = id(ctx, "userId");
+    const status = await services.premium.status(userId);
+    const orders = await db.paymentOrder.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, take: 5 });
+    return {
+      message: status.active ? `Premium since ${status.since} (${status.source}), on ${status.guildIds.length} server(s).` : "No Premium.",
+      data: { status, orders: orders.map((order) => ({ id: order.id, method: order.method, status: order.status, createdAt: order.createdAt.toISOString(), txRef: order.txRef })) },
+    };
+  } }),
+  A({ id: "premium.server_toggle", group: "exclusive", scope: "server", label: "Remove Premium from a server", description: "Takes Premium off a server so its owner can activate it elsewhere.", danger: 1, params: [GUILD], run: async (ctx) => {
+    await services.premium.deactivate(ctx.actorId, id(ctx, "guildId"), true);
+    return { message: "Premium removed from that server." };
+  } }),
+  A({ id: "premium.orders", group: "normal", scope: "platform", label: "Recent payments", description: "Lists the latest Premium orders and their verified status.", danger: 0, params: [], run: async () => {
+    const orders = await db.paymentOrder.findMany({ orderBy: { createdAt: "desc" }, take: 25 });
+    const paid = await db.paymentOrder.count({ where: { status: "paid" } });
+    return { message: `${paid} paid orders in total.`, data: orders.map((order) => ({ id: order.id, userId: order.userId, method: order.method, status: order.status, amount: order.cryptoAmount ?? (order.amountCents / 100).toFixed(2), txRef: order.txRef, createdAt: order.createdAt.toISOString() })) };
+  } }),
   A({ id: "user.bot_ban", group: "moderation", scope: "user", label: "Ban from the bot", description: "INFERA ignores every command from this user, in every server.", danger: 2, params: [USER, REASON], run: async (ctx) => {
     const userId = id(ctx, "userId");
     if (isOperator(userId)) throw new InferaError("The operator can't be banned", { code: ErrorCode.VALIDATION_ERROR });
