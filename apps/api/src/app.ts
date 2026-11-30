@@ -32,6 +32,7 @@ import { customFunctionRoutes, postingRoutes } from "./routes/posting";
 import { internalRoutes } from "./routes/internal";
 import { verificationRoutes } from "./routes/verification";
 import { billingRoutes } from "./routes/billing";
+import { musicRoutes } from "./routes/music";
 import { automodRoutes } from "./routes/automod";
 
 export function createApp(): FastifyInstance {
@@ -122,6 +123,7 @@ export function createApp(): FastifyInstance {
 
   void app.register(authRoutes);
   void app.register(guildRoutes);
+  void app.register(musicRoutes);
   void app.register(moderationRoutes);
   void app.register(communityRoutes);
   void app.register(automationRoutes);

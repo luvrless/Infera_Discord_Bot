@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-8",
+    date: "2026-11-30",
+    title: "Better music",
+    summary: "Clearer sound, a live player on the dashboard, and music is now part of Premium.",
+    features: [
+      "Much better sound quality: audio is sent at a high bitrate without extra re-encoding.",
+      "Live player on the dashboard: see what's playing, pause, skip, seek, change volume, add songs and manage the queue.",
+      "Remove, move and jump to songs in the queue; jump to any point in the song.",
+      "INFERA no longer deafens itself in the voice channel.",
+      "Music is now an INFERA Premium feature.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed. Music resumes by itself.",
+    major: false,
+  },
+  {
     version: "2026.11.30-7",
     date: "2026-11-30",
     title: "Music keeps playing",

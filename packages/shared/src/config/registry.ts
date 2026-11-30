@@ -273,11 +273,11 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   str("security.verification_page_background", "security", "", "Custom background image for the verification page (https URL).", { max: 500 }),
 
   // ---------------------------------------------------------------- music
-  bool("music.enabled", "general", true, "Let INFERA play music in voice channels."),
-  snowflakeList("music.dj_roles", "general", "Roles allowed to control music. Empty: anyone in the same voice channel."),
-  num("music.default_volume", "general", 70, "Starting volume in percent.", { min: 5, max: 150 }),
-  num("music.max_queue", "general", 200, "Maximum songs in the queue.", { min: 10, max: 1000 }),
-  bool("music.leave_when_empty", "general", false, "Leave the voice channel when everyone else left. Off: INFERA stays until someone makes it leave."),
+  bool("music.enabled", "music", true, "Let INFERA play music in voice channels."),
+  snowflakeList("music.dj_roles", "music", "Roles allowed to control music. Empty: anyone in the same voice channel."),
+  num("music.default_volume", "music", 70, "Starting volume in percent.", { min: 5, max: 150 }),
+  num("music.max_queue", "music", 200, "Maximum songs in the queue.", { min: 10, max: 1000 }),
+  bool("music.leave_when_empty", "music", false, "Leave the voice channel when everyone else left. Off: INFERA stays until someone makes it leave."),
 
   // ---------------------------------------------------------------- welcome
   bool("welcome.enabled", "welcome", false, "Send a message when members join."),
@@ -412,10 +412,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   bool("voice.allow_user_control", "voice", true, "Allow owners to manage their channel."),
 
   // ------------------------------------------------------------------- music
-  bool("music.enabled", "music", false, "Enable the music module."),
-  num("music.default_volume", "music", 80, "Default volume percentage.", { min: 0, max: 200 }),
   num("music.max_volume", "music", 200, "Maximum volume percentage.", { min: 10, max: 500 }),
-  snowflakeList("music.dj_roles", "music", "Roles allowed to control playback."),
   num("music.queue_limit", "music", 100, "Maximum queue length.", { min: 1, max: 1000 }),
   enumOf("music.provider", "music", ["youtube", "soundcloud", "auto"], "auto", "Preferred audio provider."),
 

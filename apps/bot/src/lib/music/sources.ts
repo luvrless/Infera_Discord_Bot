@@ -181,7 +181,7 @@ function toPlayable(entry: ExtractedEntry, raw?: string): Playable | null {
 async function extract(target: string): Promise<{ entry: YtEntry; playable: Playable }> {
   const searching = /^(yt|sc)search\d*:/.test(target);
   const query = searching ? target.replace(/^(yt|sc)search\d*:/, (match) => match.replace(/\d*:$/, target.startsWith("sc") ? "3:" : "1:")) : target;
-  const out = await run(["-j", "-f", "bestaudio[acodec=opus]/bestaudio/best", "--no-playlist", ...(searching ? ["--ignore-errors"] : []), query], 30_000);
+  const out = await run(["-j", "-f", "bestaudio/best", "-S", "abr,asr", "--no-playlist", ...(searching ? ["--ignore-errors"] : []), query], 30_000);
   const raws = new Map<ExtractedEntry, string>();
   const entries = out
     .split("\n")
@@ -328,14 +328,15 @@ export async function playable(track: Track, skipOriginal = false): Promise<Play
   throw lastError instanceof Error ? lastError : new Error("No playable source found.");
 }
 
-const PCM_ARGS = ["-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "pipe:1"];
+/** Encode straight to Ogg/Opus at a high bitrate: no JavaScript re-encoding, so the bot sounds clean. */
+const opusArgs = (volume: number) => ["-vn", "-af", `volume=${(Math.max(0, Math.min(150, volume)) / 100).toFixed(2)}`, "-c:a", "libopus", "-b:a", "160k", "-vbr", "on", "-compression_level", "10", "-application", "audio", "-frame_duration", "20", "-ar", "48000", "-ac", "2", "-f", "ogg", "pipe:1"];
 
 /**
- * Raw 48 kHz stereo PCM for Discord.
+ * Ogg/Opus audio for Discord.
  * yt-dlp downloads the audio itself (it handles SoundCloud/YouTube segmented streams and
  * their headers properly) and ffmpeg only decodes. Falls back to ffmpeg reading the link.
  */
-export function openStream(source: Playable, seekSec = 0): { stream: Readable; process: ChildProcessWithoutNullStreams } {
+export function openStream(source: Playable, seekSec = 0, volume = 100): { stream: Readable; process: ChildProcessWithoutNullStreams } {
   const seek = seekSec > 0 ? ["-ss", String(Math.floor(seekSec))] : [];
   const ffmpegBin = String(ffmpegPath ?? "ffmpeg");
   let downloader: ReturnType<typeof spawn> | null = null;
@@ -348,7 +349,7 @@ export function openStream(source: Playable, seekSec = 0): { stream: Readable; p
     downloader = spawn(cachedBin, [...COMMON, "--load-info-json", file, ...(source.formatId ? ["-f", source.formatId] : []), "--quiet", "--no-part", "-o", "-"], { stdio: ["ignore", "pipe", "pipe"] });
     downloader.stderr?.on("data", (chunk: Buffer) => (stderr.ytdlp = (stderr.ytdlp + chunk.toString()).slice(-600)));
     downloader.on("close", () => void unlink(file).catch(() => undefined));
-    child = spawn(ffmpegBin, ["-hide_banner", "-loglevel", "warning", "-i", "pipe:0", ...seek, ...PCM_ARGS], { stdio: ["pipe", "pipe", "pipe"] });
+    child = spawn(ffmpegBin, ["-hide_banner", "-loglevel", "warning", "-i", "pipe:0", ...seek, ...opusArgs(volume)], { stdio: ["pipe", "pipe", "pipe"] });
     downloader.stdout?.pipe(child.stdin);
     child.stdin.on("error", () => undefined);
   } else {
@@ -358,7 +359,7 @@ export function openStream(source: Playable, seekSec = 0): { stream: Readable; p
       .join("");
     child = spawn(
       ffmpegBin,
-      ["-hide_banner", "-loglevel", "warning", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", ...(headers ? ["-headers", headers] : []), ...seek, "-i", source.url, ...PCM_ARGS],
+      ["-hide_banner", "-loglevel", "warning", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", ...(headers ? ["-headers", headers] : []), ...seek, "-i", source.url, ...opusArgs(volume)],
       { stdio: ["pipe", "pipe", "pipe"] },
     );
   }
@@ -369,7 +370,7 @@ export function openStream(source: Playable, seekSec = 0): { stream: Readable; p
   child.stderr.on("data", (chunk: Buffer) => (stderr.ffmpeg = (stderr.ffmpeg + chunk.toString()).slice(-600)));
   child.on("close", (code) => {
     downloader?.kill("SIGKILL");
-    const seconds = bytes / (48_000 * 4);
+    const seconds = bytes / (160_000 / 8);
     const info = { source: source.source, via: downloader ? "yt-dlp" : "direct", code, audioSeconds: Math.round(seconds), wallSeconds: Math.round((Date.now() - started) / 1000), ffmpeg: stderr.ffmpeg.trim().slice(-300) || undefined, ytdlp: stderr.ytdlp.trim().slice(-300) || undefined };
     if (seconds < 5) log.warn(info, "audio stream ended early");
     else log.info(info, "audio stream finished");

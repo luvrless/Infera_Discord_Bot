@@ -27,6 +27,7 @@ export interface PremiumFeature {
 }
 
 export const PREMIUM_FEATURES: PremiumFeature[] = [
+  { id: "music", title: "Music & DJ panel", description: "INFERA plays music in your voice channels from Spotify, YouTube, SoundCloud and more, with a live DJ panel and dashboard player." },
   { id: "bot_profile", title: "Custom bot profile", description: "Give INFERA its own name, avatar, banner and bio in your server." },
   { id: "stores", title: "Store integrations", description: "Connect SellAuth and other stores: live stock panels, restock alerts and purchase claiming." },
   { id: "verify_branding", title: "Branded verification", description: "Your own background image on the verify page and a banner on the verification panel." },
