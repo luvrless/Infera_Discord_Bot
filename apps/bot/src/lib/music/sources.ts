@@ -1,5 +1,6 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
-import { chmod, mkdir, stat, writeFile } from "node:fs/promises";
+import { writeFileSync } from "node:fs";
+import { chmod, mkdir, stat, unlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Readable } from "node:stream";
@@ -31,6 +32,9 @@ export interface Playable {
   durationSec?: number | null;
   thumbnail?: string | null;
   pageUrl?: string;
+  /** yt-dlp's full info JSON, so the download can start without looking the song up again. */
+  info?: string;
+  formatId?: string;
 }
 
 /* ------------------------------------------------------------- yt-dlp */
@@ -38,6 +42,8 @@ export interface Playable {
 const BIN_DIR = join(process.env.MUSIC_CACHE_DIR ?? tmpdir(), "infera-ytdlp");
 const BIN = join(BIN_DIR, "yt-dlp");
 let ready: Promise<string> | null = null;
+/** Path of the yt-dlp binary once it's available (used synchronously when a song starts). */
+let cachedBin: string | null = process.env.YTDLP_PATH ?? null;
 
 /** yt-dlp standalone binary: downloaded once on first use and refreshed every 2 days. */
 export function ytdlp(): Promise<string> {
@@ -55,7 +61,12 @@ export function ytdlp(): Promise<string> {
     await chmod(BIN, 0o755);
     log.info("yt-dlp ready");
     return BIN;
-  })().catch((error) => {
+  })()
+    .then((bin) => {
+      cachedBin = bin;
+      return bin;
+    })
+    .catch((error) => {
     ready = null;
     throw error;
   });
@@ -146,7 +157,7 @@ interface ExtractedEntry extends YtEntry {
   format_id?: string;
 }
 
-function toPlayable(entry: ExtractedEntry): Playable | null {
+function toPlayable(entry: ExtractedEntry, raw?: string): Playable | null {
   const direct = entry.requested_downloads?.[0]?.url ?? entry.url;
   if (!direct || !/^https?:\/\//.test(direct)) return null;
   return {
@@ -158,6 +169,8 @@ function toPlayable(entry: ExtractedEntry): Playable | null {
     durationSec: typeof entry.duration === "number" ? Math.round(entry.duration) : null,
     thumbnail: entry.thumbnail ?? entry.thumbnails?.at(-1)?.url ?? null,
     pageUrl: entry.webpage_url ?? entry.original_url,
+    info: raw,
+    formatId: entry.format_id,
   };
 }
 
@@ -169,12 +182,15 @@ async function extract(target: string): Promise<{ entry: YtEntry; playable: Play
   const searching = /^(yt|sc)search\d*:/.test(target);
   const query = searching ? target.replace(/^(yt|sc)search\d*:/, (match) => match.replace(/\d*:$/, target.startsWith("sc") ? "3:" : "1:")) : target;
   const out = await run(["-j", "-f", "bestaudio[acodec=opus]/bestaudio/best", "--no-playlist", ...(searching ? ["--ignore-errors"] : []), query], 30_000);
+  const raws = new Map<ExtractedEntry, string>();
   const entries = out
     .split("\n")
     .filter((line) => line.trim().startsWith("{"))
     .map((line) => {
       try {
-        return JSON.parse(line) as ExtractedEntry;
+        const parsed = JSON.parse(line) as ExtractedEntry;
+        raws.set(parsed, line);
+        return parsed;
       } catch {
         return null;
       }
@@ -182,7 +198,7 @@ async function extract(target: string): Promise<{ entry: YtEntry; playable: Play
     .filter((entry): entry is ExtractedEntry => Boolean(entry));
   const full = (entry: ExtractedEntry) => !/preview/i.test(entry.format_id ?? "") && !(typeof entry.duration === "number" && entry.duration < 40);
   const entry = entries.find((candidate) => full(candidate) && toPlayable(candidate)) ?? (searching ? null : entries.find((candidate) => toPlayable(candidate)));
-  const result = entry ? toPlayable(entry) : null;
+  const result = entry ? toPlayable(entry, raws.get(entry)) : null;
   if (!entry || !result) throw new Error(entries.length ? "Only previews were found for that song." : "No playable audio found.");
   return { entry, playable: result };
 }
@@ -312,39 +328,51 @@ export async function playable(track: Track, skipOriginal = false): Promise<Play
   throw lastError instanceof Error ? lastError : new Error("No playable source found.");
 }
 
-/** Decode a direct audio link to raw 48 kHz stereo PCM for Discord. */
+const PCM_ARGS = ["-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "pipe:1"];
+
+/**
+ * Raw 48 kHz stereo PCM for Discord.
+ * yt-dlp downloads the audio itself (it handles SoundCloud/YouTube segmented streams and
+ * their headers properly) and ffmpeg only decodes. Falls back to ffmpeg reading the link.
+ */
 export function openStream(source: Playable, seekSec = 0): { stream: Readable; process: ChildProcessWithoutNullStreams } {
-  const headers = Object.entries(source.headers)
-    .filter(([key]) => !/^(accept-encoding|host)$/i.test(key))
-    .map(([key, value]) => `${key}: ${value}\r\n`)
-    .join("");
-  const args = [
-    "-hide_banner",
-    "-loglevel",
-    "error",
-    "-reconnect",
-    "1",
-    "-reconnect_streamed",
-    "1",
-    "-reconnect_delay_max",
-    "5",
-    ...(headers ? ["-headers", headers] : []),
-    ...(seekSec > 0 ? ["-ss", String(Math.floor(seekSec))] : []),
-    "-i",
-    source.url,
-    "-vn",
-    "-f",
-    "s16le",
-    "-ar",
-    "48000",
-    "-ac",
-    "2",
-    "pipe:1",
-  ];
-  const child = spawn(String(ffmpegPath ?? "ffmpeg"), args, { stdio: ["pipe", "pipe", "pipe"] });
-  child.stderr.on("data", (chunk: Buffer) => {
-    const text = chunk.toString().trim();
-    if (text) log.warn({ source: source.source, error: text.slice(0, 300) }, "ffmpeg");
+  const seek = seekSec > 0 ? ["-ss", String(Math.floor(seekSec))] : [];
+  const ffmpegBin = String(ffmpegPath ?? "ffmpeg");
+  let downloader: ReturnType<typeof spawn> | null = null;
+  let child: ChildProcessWithoutNullStreams;
+  const stderr = { ffmpeg: "", ytdlp: "" };
+
+  if (source.info && cachedBin) {
+    const file = join(tmpdir(), `infera-info-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.json`);
+    writeFileSync(file, source.info);
+    downloader = spawn(cachedBin, [...COMMON, "--load-info-json", file, ...(source.formatId ? ["-f", source.formatId] : []), "--quiet", "--no-part", "-o", "-"], { stdio: ["ignore", "pipe", "pipe"] });
+    downloader.stderr?.on("data", (chunk: Buffer) => (stderr.ytdlp = (stderr.ytdlp + chunk.toString()).slice(-600)));
+    downloader.on("close", () => void unlink(file).catch(() => undefined));
+    child = spawn(ffmpegBin, ["-hide_banner", "-loglevel", "warning", "-i", "pipe:0", ...seek, ...PCM_ARGS], { stdio: ["pipe", "pipe", "pipe"] });
+    downloader.stdout?.pipe(child.stdin);
+    child.stdin.on("error", () => undefined);
+  } else {
+    const headers = Object.entries(source.headers)
+      .filter(([key]) => !/^(accept-encoding|host)$/i.test(key))
+      .map(([key, value]) => `${key}: ${value}\r\n`)
+      .join("");
+    child = spawn(
+      ffmpegBin,
+      ["-hide_banner", "-loglevel", "warning", "-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "5", ...(headers ? ["-headers", headers] : []), ...seek, "-i", source.url, ...PCM_ARGS],
+      { stdio: ["pipe", "pipe", "pipe"] },
+    );
+  }
+
+  let bytes = 0;
+  const started = Date.now();
+  child.stdout.on("data", (chunk: Buffer) => (bytes += chunk.length));
+  child.stderr.on("data", (chunk: Buffer) => (stderr.ffmpeg = (stderr.ffmpeg + chunk.toString()).slice(-600)));
+  child.on("close", (code) => {
+    downloader?.kill("SIGKILL");
+    const seconds = bytes / (48_000 * 4);
+    const info = { source: source.source, via: downloader ? "yt-dlp" : "direct", code, audioSeconds: Math.round(seconds), wallSeconds: Math.round((Date.now() - started) / 1000), ffmpeg: stderr.ffmpeg.trim().slice(-300) || undefined, ytdlp: stderr.ytdlp.trim().slice(-300) || undefined };
+    if (seconds < 5) log.warn(info, "audio stream ended early");
+    else log.info(info, "audio stream finished");
   });
   child.stdout.on("close", () => child.kill("SIGKILL"));
   return { stream: child.stdout, process: child };

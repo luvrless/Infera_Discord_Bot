@@ -36,6 +36,7 @@ export const RELEASES: ReleaseNote[] = [
       "After a restart or update INFERA rejoins the channel and continues the song where it was, with the same queue, volume and loop.",
       "Leaving when the channel is empty is now off by default. Servers that turned it on keep it.",
     ],
+    fixes: ["Songs found on SoundCloud (also from Spotify links) now actually play: the audio is downloaded properly instead of stopping silently."],
     downtime: "The bot restarts once for about a minute while this update is installed. Music resumes by itself.",
     major: false,
   },

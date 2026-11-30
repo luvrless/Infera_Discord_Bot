@@ -70,6 +70,9 @@ export class GuildMusic {
       }
       void this.next(skipped);
     });
+    this.player.on("stateChange", (from, to) => {
+      if (from.status !== to.status) log.info({ guildId: guild.id, from: from.status, to: to.status, playedMs: this.resource?.playbackDuration ?? 0 }, "player state");
+    });
     this.player.on("error", (error) => {
       log.warn({ err: error, guildId: guild.id, track: this.current?.url }, "player error");
     });
@@ -100,6 +103,10 @@ export class GuildMusic {
       selfDeaf: true,
     });
     this.connection.subscribe(this.player);
+    this.connection.on("stateChange", (from, to) => {
+      if (from.status !== to.status) log.info({ guildId: channel.guild.id, from: from.status, to: to.status }, "voice connection state");
+    });
+    this.connection.on("error", (error) => log.warn({ err: error, guildId: channel.guild.id }, "voice connection error"));
     this.connection.on(VoiceConnectionStatus.Disconnected, async () => {
       // Moved to another channel → reconnects by itself; kicked → clean up.
       try {
