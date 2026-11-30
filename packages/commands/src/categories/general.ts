@@ -372,23 +372,59 @@ const general: CommandDefinition[] = [
     slash: true,
     slashOptions: [{ name: "member", description: "Member to inspect", type: "member", required: false }],
     async execute(ctx) {
-      const member = ctx.args[0] ? await ctx.resolveMember(ctx.args[0]) : ctx.requireMember();
-      const user = member.user;
+      // Members of this server get the full profile; anyone else still gets their Discord account info.
+      const raw = ctx.args[0];
+      let member = raw ? await ctx.resolveMember(raw).catch(() => null) : ctx.member;
+      const user = member?.user ?? (raw ? await ctx.resolveUser(raw) : ctx.user);
+      const full = await ctx.client.users.fetch(user.id, { force: true }).catch(() => user);
+      if (!member && ctx.guild) member = await ctx.guild.members.fetch(user.id).catch(() => null);
+      const FLAG_NAMES: Record<string, string> = { Staff: "Discord Staff", Partner: "Partner", Hypesquad: "HypeSquad Events", BugHunterLevel1: "Bug Hunter", BugHunterLevel2: "Bug Hunter Gold", HypeSquadOnlineHouse1: "Bravery", HypeSquadOnlineHouse2: "Brilliance", HypeSquadOnlineHouse3: "Balance", PremiumEarlySupporter: "Early Supporter", VerifiedDeveloper: "Early Verified Bot Developer", CertifiedModerator: "Moderator Alumni", ActiveDeveloper: "Active Developer", VerifiedBot: "Verified Bot" };
+      const badges = (full.flags?.toArray() ?? []).map((flag) => FLAG_NAMES[flag]).filter(Boolean);
+      const ageDays = Math.floor((Date.now() - full.createdTimestamp) / 86_400_000);
+      const fields: Array<{ name: string; value: string; inline?: boolean }> = [
+        { name: "User", value: `<@${full.id}>\n\`${full.id}\``, inline: true },
+        { name: "Account created", value: `${discordTimestamp(full.createdAt, "D")}\n${discordTimestamp(full.createdAt, "R")}${ageDays < 30 ? " ⚠️ new" : ""}`, inline: true },
+        { name: "Type", value: full.bot ? (full.flags?.has("VerifiedBot") ? "Verified bot" : "Bot") : full.system ? "System" : "User", inline: true },
+      ];
+      if (badges.length) fields.push({ name: "Badges", value: badges.join(" · "), inline: false });
+      if (member) {
+        const joinedPos = ctx.guild ? [...ctx.guild.members.cache.values()].filter((m) => (m.joinedTimestamp ?? 0) < (member!.joinedTimestamp ?? 0)).length + 1 : null;
+        const roles = member.roles.cache.filter((role) => role.id !== ctx.guildId).sort((x, y) => y.position - x.position);
+        const keyPerms = (["Administrator", "ManageGuild", "ManageRoles", "ManageChannels", "BanMembers", "KickMembers", "ModerateMembers", "ManageMessages", "MentionEveryone"] as const).filter((perm) => member!.permissions.has(perm));
+        fields.push(
+          { name: "Joined server", value: member.joinedAt ? `${discordTimestamp(member.joinedAt, "D")}\n${discordTimestamp(member.joinedAt, "R")}${joinedPos ? ` · #${joinedPos}` : ""}` : "Unknown", inline: true },
+          { name: "Display name", value: `${member.displayName}${member.nickname ? " (nickname)" : ""}`, inline: true },
+          { name: "Highest role", value: roles.first() ? `<@&${roles.first()!.id}>` : "None", inline: true },
+        );
+        if (member.premiumSince) fields.push({ name: "Boosting since", value: discordTimestamp(member.premiumSince, "R"), inline: true });
+        if (member.communicationDisabledUntil && member.communicationDisabledUntil.getTime() > Date.now()) fields.push({ name: "Timed out", value: `until ${discordTimestamp(member.communicationDisabledUntil, "R")}`, inline: true });
+        if (member.voice.channelId) fields.push({ name: "In voice", value: `<#${member.voice.channelId}>`, inline: true });
+        if (member.pending) fields.push({ name: "Membership", value: "Hasn't passed membership screening", inline: true });
+        fields.push({ name: `Roles · ${roles.size}`, value: truncate(roles.map((role) => `<@&${role.id}>`).join(" ") || "None", 1024) });
+        if (keyPerms.length) fields.push({ name: "Key permissions", value: keyPerms.map((perm) => perm.replace(/([a-z])([A-Z])/g, "$1 $2")).join(", ") });
+        if (ctx.guildId) {
+          const [cases, warns, level] = await Promise.all([
+            ctx.services.db.moderationCase.count({ where: { guildId: ctx.guildId, targetId: member.id } }).catch(() => 0),
+            ctx.services.db.moderationWarning.count({ where: { guildId: ctx.guildId, userId: member.id, active: true } }).catch(() => 0),
+            ctx.services.db.levelingUser.findFirst({ where: { guildId: ctx.guildId, userId: member.id } }).catch(() => null),
+          ]);
+          fields.push({ name: "INFERA", value: `Level **${(level as { level?: number } | null)?.level ?? 0}** · **${cases}** case${cases === 1 ? "" : "s"} · **${warns}** active warning${warns === 1 ? "" : "s"}` });
+        }
+      } else if (ctx.guild) {
+        fields.push({ name: "Server", value: "Not a member of this server" });
+      }
+      const banner = full.bannerURL({ size: 1024 });
       return ctx.reply({
         embeds: [
           embed({
-            title: user.tag,
-            thumbnail: user.displayAvatarURL({ size: 256 }),
-            fields: [
-              { name: "ID", value: user.id, inline: true },
-              { name: "Bot", value: user.bot ? "Yes" : "No", inline: true },
-              { name: "Created", value: discordTimestamp(user.createdAt, "D"), inline: true },
-              { name: "Joined", value: member.joinedAt ? discordTimestamp(member.joinedAt, "D") : "Unknown", inline: true },
-              { name: "Nickname", value: member.nickname ?? "None", inline: true },
-              { name: "Roles", value: truncate(member.roles.cache.filter((role) => role.id !== ctx.guildId).map((role) => `<@&${role.id}>`).join(" ") || "None", 1024) },
-            ],
+            title: `${full.globalName ?? full.username}${full.globalName ? ` (@${full.username})` : ""}`,
+            thumbnail: (member ?? full).displayAvatarURL({ size: 256 }),
+            image: banner ?? undefined,
+            color: full.accentColor ?? undefined,
+            fields,
           }),
         ],
+        allowedMentions: { parse: [] },
       });
     },
   },
