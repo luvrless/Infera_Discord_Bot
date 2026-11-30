@@ -24,6 +24,7 @@ import { BotProfileService } from "./bot-profile-service";
 import { CustomFunctionService } from "./custom-function-service";
 import { VerificationService } from "./verification-service";
 import { PremiumService } from "./premium-service";
+import { UserSettingsService } from "./user-settings-service";
 import { AutomodService } from "./automod-service";
 
 export interface ServiceContainer {
@@ -54,6 +55,7 @@ export interface ServiceContainer {
   verification: VerificationService;
   premium: PremiumService;
   automod: AutomodService;
+  userSettings: UserSettingsService;
 }
 
 export interface ServiceOptions {
@@ -97,6 +99,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
   const verification = new VerificationService(db, discord, config, cache);
   const premium = new PremiumService(db, cache);
   const automod = new AutomodService(discord);
+  const userSettings = new UserSettingsService(db, cache);
   botProfile.requirePremium = (guildId) => premium.requireGuildPremium(guildId, "A custom bot profile");
   stores.maxStores = async (guildId) => (await premium.limits(guildId)).storeConnections;
   posting.limitsFor = (guildId) => premium.limits(guildId);
@@ -130,6 +133,7 @@ export function createServices(options: ServiceOptions): ServiceContainer {
     verification,
     premium,
     automod,
+    userSettings,
   };
 }
 
@@ -167,3 +171,4 @@ export { TicketService } from "./ticket-service";
 export { VerificationService, accountCreatedAt, type VerifyOutcome } from "./verification-service";
 export { PremiumService } from "./premium-service";
 export { AutomodService, AUTOMOD_SECTIONS, type AutomodSection, type AutomodSectionConfig, type AutomodOverview } from "./automod-service";
+export { UserSettingsService } from "./user-settings-service";

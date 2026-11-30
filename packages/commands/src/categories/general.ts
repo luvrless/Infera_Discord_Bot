@@ -55,6 +55,16 @@ const general: CommandDefinition[] = [
         });
       }
 
+      const style = (await ctx.services.userSettings.get(ctx.user.id).catch(() => null))?.helpStyle;
+      if (style === "list") {
+        // Compact help: every category with its commands, in one message.
+        const byCategory = new Map<string, string[]>();
+        for (const command of registry.all()) {
+          byCategory.set(command.category, [...(byCategory.get(command.category) ?? []), command.name]);
+        }
+        const fields = [...byCategory.entries()].slice(0, 25).map(([category, names]) => ({ name: `${category} (${names.length})`, value: names.map((n) => `\`${n}\``).join(" ").slice(0, 1024) }));
+        return ctx.reply({ embeds: [embed({ title: `${INFERA_NAME} commands`, description: `Use \`${ctx.prefix === "/" ? "." : ctx.prefix}help <command>\` for details.`, fields, footer: `${registry.count()} commands · change the help style in your INFERA settings` })] });
+      }
       return ctx.reply(helpHome({ prefix: ctx.prefix, userId: ctx.user.id, avatarUrl: ctx.client.user?.displayAvatarURL({ size: 256 }) ?? null, botName: ctx.client.user?.username }));
     },
   },
@@ -387,6 +397,8 @@ const general: CommandDefinition[] = [
         { name: "Type", value: full.bot ? (full.flags?.has("VerifiedBot") ? "Verified bot" : "Bot") : full.system ? "System" : "User", inline: true },
       ];
       if (badges.length) fields.push({ name: "Badges", value: badges.join(" · "), inline: false });
+      const zone = (await ctx.services.userSettings.get(full.id).catch(() => null))?.timezone;
+      if (zone) fields.push({ name: "Local time", value: `${new Intl.DateTimeFormat("en-GB", { timeZone: zone, hour: "2-digit", minute: "2-digit", weekday: "short" }).format(new Date())} · ${zone.replace(/_/g, " ")}`, inline: true });
       if (member) {
         const joinedPos = ctx.guild ? [...ctx.guild.members.cache.values()].filter((m) => (m.joinedTimestamp ?? 0) < (member!.joinedTimestamp ?? 0)).length + 1 : null;
         const roles = member.roles.cache.filter((role) => role.id !== ctx.guildId).sort((x, y) => y.position - x.position);

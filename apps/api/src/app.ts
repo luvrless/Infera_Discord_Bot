@@ -74,12 +74,14 @@ export function createApp(): FastifyInstance {
     }
   });
 
-  // Website switch (only the in-Discord operator panel can flip it). While the
-  // site is off, every route answers 503 except health, the site status itself
-  // and store webhooks, which must keep working. The operator still gets in.
+  // Website switch (only the in-Discord operator panel can flip it). While it is
+  // off, the dashboard API answers 503; the operator still gets in.
   app.addHook("onRequest", async (request, reply) => {
     const path = request.url.split("?")[0] ?? "";
-    if (path === "/health" || path === `${BASE_PATH}/site` || path.startsWith(`${BASE_PATH}/webhooks/`) || path === `${BASE_PATH}/billing/stripe/webhook` || path === `${BASE_PATH}/billing/paypal/ipn` || path.startsWith(`${BASE_PATH}/internal/`) || request.method === "OPTIONS") return;
+    // The site switch only closes the dashboard. Home, plans, docs, login, billing,
+    // verification and appeals stay available while it is off.
+    const dashboardPrefixes = ["/guilds", "/notifications", "/ws", "/me/updates", "/auth/me/guilds", "/auth/me/permissions", "/config/schema", "/integrations"];
+    if (request.method === "OPTIONS" || !dashboardPrefixes.some((prefix) => path === `${BASE_PATH}${prefix}` || path.startsWith(`${BASE_PATH}${prefix}/`))) return;
     const site = await services.platform.site().catch(() => null);
     if (!site?.disabled) return;
     const session = await readSession(request).catch(() => null);

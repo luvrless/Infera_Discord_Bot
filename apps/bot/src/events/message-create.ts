@@ -197,8 +197,16 @@ async function handlePrefixCommand(
   const mode = values.str("general.command_mode", "hybrid");
   if (mode === "slash") return false;
 
-  const prefix = values.str("general.prefix", ".");
-  const body = stripPrefix(client, message.content, prefix);
+  let prefix = values.str("general.prefix", ".");
+  let body = stripPrefix(client, message.content, prefix);
+  if (body === null) {
+    // Personal prefix from the user's INFERA settings works in every server.
+    const personal = (await client.services.userSettings.get(message.author.id).catch(() => null))?.prefix;
+    if (personal && message.content.startsWith(personal)) {
+      prefix = personal;
+      body = message.content.slice(personal.length).trim();
+    }
+  }
   if (body === null || body.length === 0) return false;
 
   const tokens = tokenize(body);

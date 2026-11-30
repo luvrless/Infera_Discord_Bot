@@ -8,6 +8,8 @@ import type { CommandContextLike, CommandDefinition, SlashOption } from "../core
 export interface AfkEntry {
   reason: string;
   since: number;
+  /** Mentions collected while away (only when the user turned on "missed mentions" DMs). */
+  mentions?: Array<{ by: string; url: string; at: number; text: string }>;
 }
 export interface SnipeEntry {
   authorId: string;
@@ -78,7 +80,17 @@ async function parseMessageLink(ctx: CommandContextLike, guild: Guild, link: str
 const memberTools: CommandDefinition[] = [
   tool({ name: "afk", description: "Set yourself AFK. People who mention you get told, and it clears when you talk again.", usage: "afk [reason]", options: [{ name: "reason", description: "Why you're away" }].map((o) => ({ ...o, type: "string" as const })), run: async (ctx) => {
     const guild = ctx.requireGuild();
-    const reason = text(ctx).slice(0, 200) || "AFK";
+    const personal = await ctx.services.userSettings.get(ctx.user.id).catch(() => null);
+    const given = text(ctx).slice(0, 200);
+    // Running .afk again with no reason while AFK turns it off (needed when auto-clear is off).
+    const existing = await ctx.services.cache.get<AfkEntry>(afkKey(guild.id, ctx.user.id));
+    if (existing && !given) {
+      await ctx.services.cache.del(afkKey(guild.id, ctx.user.id));
+      const left = ((await ctx.services.cache.get<string[]>(afkSetKey(guild.id))) ?? []).filter((id) => id !== ctx.user.id);
+      await ctx.services.cache.set(afkSetKey(guild.id), left, 7 * 86_400);
+      return ctx.ok(`👋 Welcome back, your AFK was removed.${existing.mentions?.length ? ` You were mentioned ${existing.mentions.length} time${existing.mentions.length === 1 ? "" : "s"}.` : ""}`);
+    }
+    const reason = given || personal?.afkMessage || "AFK";
     const entry: AfkEntry = { reason, since: Date.now() };
     await ctx.services.cache.set(afkKey(guild.id, ctx.user.id), entry, 7 * 86_400);
     const set = (await ctx.services.cache.get<string[]>(afkSetKey(guild.id))) ?? [];
