@@ -30,6 +30,8 @@ export class InferaClient extends Client {
   readonly env: Env;
   readonly services: ServiceContainer;
   readonly roblox: RobloxServices;
+  /** Music bridge, created right after the client (used by the music commands and DJ panel). */
+  music: import("./lib/music").MusicBridge | null = null;
 
   constructor(env: Env, services: ServiceContainer, roblox: RobloxServices) {
     super({
@@ -42,5 +44,7 @@ export class InferaClient extends Client {
     this.env = env;
     this.services = services;
     this.roblox = roblox;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    this.music = (require("./lib/music") as typeof import("./lib/music")).createMusicBridge(this);
   }
 }

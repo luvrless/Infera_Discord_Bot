@@ -272,6 +272,13 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   enumOf("security.verification_page_theme", "security", ["aurora", "midnight", "glass", "minimal"], "aurora", "Verification page background style."),
   str("security.verification_page_background", "security", "", "Custom background image for the verification page (https URL).", { max: 500 }),
 
+  // ---------------------------------------------------------------- music
+  bool("music.enabled", "general", true, "Let INFERA play music in voice channels."),
+  snowflakeList("music.dj_roles", "general", "Roles allowed to control music. Empty: anyone in the same voice channel."),
+  num("music.default_volume", "general", 70, "Starting volume in percent.", { min: 5, max: 150 }),
+  num("music.max_queue", "general", 200, "Maximum songs in the queue.", { min: 10, max: 1000 }),
+  bool("music.leave_when_empty", "general", true, "Leave the voice channel when everyone else left."),
+
   // ---------------------------------------------------------------- welcome
   bool("welcome.enabled", "welcome", false, "Send a message when members join."),
   snowflake("welcome.channel_id", "welcome", "Channel for welcome messages."),

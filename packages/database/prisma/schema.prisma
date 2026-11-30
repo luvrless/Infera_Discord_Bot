@@ -1482,3 +1482,16 @@ model PremiumRedemption {
 
   @@unique([code, userId])
 }
+
+/// Songs a member saved from the DJ panel.
+model SavedSong {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  url         String
+  durationSec Int?
+  thumbnail   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+}
