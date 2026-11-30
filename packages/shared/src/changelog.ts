@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-7",
+    date: "2026-11-30",
+    title: "Music keeps playing",
+    summary: "INFERA stays in your voice channel and picks the music back up after a restart.",
+    features: [
+      "INFERA stays in the voice channel until you press Leave, use the leave command or disconnect it.",
+      "After a restart or update INFERA rejoins the channel and continues the song where it was, with the same queue, volume and loop.",
+      "Leaving when the channel is empty is now off by default. Servers that turned it on keep it.",
+    ],
+    fixes: ["Songs found on SoundCloud (also from Spotify links) now actually play: the audio is downloaded properly instead of stopping silently."],
+    downtime: "The bot restarts once for about a minute while this update is installed. Music resumes by itself.",
+    major: false,
+  },
+  {
     version: "2026.11.30-6",
     date: "2026-11-30",
     title: "Music fixes",

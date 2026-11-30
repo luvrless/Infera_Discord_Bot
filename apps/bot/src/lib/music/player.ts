@@ -39,6 +39,10 @@ export class GuildMusic {
   onChange: () => void = () => undefined;
   /** Tells the channel when a song can't be played. */
   onError: (track: Track, message: string) => void = () => undefined;
+  /** Called when the session really ends (left, kicked). Not called on a restart. */
+  onDestroy: () => void = () => undefined;
+  /** Start the next song from this second (resuming after a restart). */
+  resumeAt = 0;
   private idleTimer: NodeJS.Timeout | null = null;
   private skipping = false;
   private ffmpeg: ChildProcessWithoutNullStreams | null = null;
@@ -65,6 +69,9 @@ export class GuildMusic {
         return;
       }
       void this.next(skipped);
+    });
+    this.player.on("stateChange", (from, to) => {
+      if (from.status !== to.status) log.info({ guildId: guild.id, from: from.status, to: to.status, playedMs: this.resource?.playbackDuration ?? 0 }, "player state");
     });
     this.player.on("error", (error) => {
       log.warn({ err: error, guildId: guild.id, track: this.current?.url }, "player error");
@@ -96,6 +103,10 @@ export class GuildMusic {
       selfDeaf: true,
     });
     this.connection.subscribe(this.player);
+    this.connection.on("stateChange", (from, to) => {
+      if (from.status !== to.status) log.info({ guildId: channel.guild.id, from: from.status, to: to.status }, "voice connection state");
+    });
+    this.connection.on("error", (error) => log.warn({ err: error, guildId: channel.guild.id }, "voice connection error"));
     this.connection.on(VoiceConnectionStatus.Disconnected, async () => {
       // Moved to another channel → reconnects by itself; kicked → clean up.
       try {
@@ -138,7 +149,9 @@ export class GuildMusic {
   private async start(track: Track, fallback = false) {
     const source = await playable(track, fallback);
     this.ffmpeg?.kill("SIGKILL");
-    const { stream, process } = openStream(source);
+    const seek = this.resumeAt;
+    this.resumeAt = 0;
+    const { stream, process } = openStream(source, seek);
     this.ffmpeg = process;
     const resource = createAudioResource(stream, { inputType: StreamType.Raw, inlineVolume: true, metadata: track });
     resource.volume?.setVolume(this.volume / 100);
@@ -148,7 +161,7 @@ export class GuildMusic {
     if (!track.thumbnail && source.thumbnail) track.thumbnail = source.thumbnail;
     this.resource = resource;
     this.current = track;
-    this.startedAt = Date.now();
+    this.startedAt = Date.now() - seek * 1000;
     this.pausedAt = 0;
     this.pausedTotal = 0;
     this.player.play(resource);
@@ -171,10 +184,8 @@ export class GuildMusic {
     if (!upcoming) {
       this.current = null;
       this.resource = null;
+      // Stay in the channel until someone makes INFERA leave.
       this.onChange();
-      // Stay a little, then leave quietly.
-      this.idleTimer = setTimeout(() => this.destroy(), 3 * 60_000);
-      this.idleTimer.unref?.();
       return;
     }
     this.current = upcoming;
@@ -257,5 +268,6 @@ export class GuildMusic {
     }
     this.connection = null;
     this.onChange();
+    this.onDestroy();
   }
 }

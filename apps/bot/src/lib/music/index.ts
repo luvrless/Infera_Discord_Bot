@@ -36,12 +36,84 @@ async function settings(client: InferaClient, guildId: string) {
   };
 }
 
+/* ------------------------------------------------- survive restarts */
+
+let shuttingDown = false;
+/** Called on SIGTERM: keep the saved sessions so the bot rejoins after the restart. */
+export function prepareMusicShutdown(): void {
+  shuttingDown = true;
+  for (const music of sessions.values()) void persist(music, true);
+}
+
+const strip = (track: Track | null) => (track ? { ...track, stream: undefined } : null);
+const saveTimers = new Map<string, NodeJS.Timeout>();
+
+async function persist(music: GuildMusic, now = false): Promise<void> {
+  const client = clientRef;
+  if (!client || !music.channelId) return;
+  const write = async () => {
+    saveTimers.delete(music.guild.id);
+    if (!music.channelId) return;
+    const state = { queue: music.queue.slice(0, 500).map(strip), current: strip(music.current), position: music.position, volume: music.volume, loop: music.loop } as never;
+    const data = { channelId: music.channelId, textChannelId: music.textChannelId, panelChannelId: music.panel?.channelId ?? null, panelMessageId: music.panel?.messageId ?? null, state };
+    await client.services.db.musicSession.upsert({ where: { guildId: music.guild.id }, create: { guildId: music.guild.id, ...data }, update: data }).catch((error: unknown) => log.warn({ err: error }, "couldn't save music session"));
+  };
+  if (now) return write();
+  if (!saveTimers.has(music.guild.id)) saveTimers.set(music.guild.id, setTimeout(() => void write(), 3_000));
+}
+
+async function forget(guildId: string): Promise<void> {
+  const timer = saveTimers.get(guildId);
+  if (timer) clearTimeout(timer);
+  saveTimers.delete(guildId);
+  await clientRef?.services.db.musicSession.deleteMany({ where: { guildId } }).catch(() => undefined);
+}
+
+/** After a restart: rejoin every voice channel INFERA was playing in and continue where it stopped. */
+export async function restoreMusic(client: InferaClient): Promise<void> {
+  clientRef = client;
+  const rows = await client.services.db.musicSession.findMany().catch(() => []);
+  for (const row of rows) {
+    try {
+      const guild = client.guilds.cache.get(row.guildId);
+      const channel = guild?.channels.cache.get(row.channelId);
+      if (!guild || !channel?.isVoiceBased()) {
+        await forget(row.guildId);
+        continue;
+      }
+      const state = (row.state ?? {}) as { queue?: Track[]; current?: Track | null; position?: number; volume?: number; loop?: GuildMusic["loop"] };
+      const music = session(client, guild, typeof state.volume === "number" ? state.volume : 70);
+      music.textChannelId = row.textChannelId;
+      if (row.panelChannelId && row.panelMessageId) music.panel = { channelId: row.panelChannelId, messageId: row.panelMessageId };
+      music.loop = state.loop ?? "off";
+      music.queue = (state.queue ?? []).filter(Boolean);
+      if (state.current) {
+        music.queue.unshift(state.current);
+        music.resumeAt = Math.max(0, Math.floor(state.position ?? 0) - 1);
+      }
+      await music.join(channel);
+      if (music.queue.length) await music.next(true);
+      else music.onChange();
+      log.info({ guildId: guild.id, songs: music.queue.length + (music.current ? 1 : 0) }, "music session restored");
+    } catch (error) {
+      log.warn({ err: error, guildId: row.guildId }, "couldn't restore music session");
+    }
+  }
+}
+
 function session(client: InferaClient, guild: Guild, volume: number): GuildMusic {
   let music = sessions.get(guild.id);
   if (!music) {
     music = new GuildMusic(guild, volume);
     const m = music;
-    m.onChange = () => void renderPanel(client, m).catch(() => undefined);
+    m.onChange = () => {
+      void renderPanel(client, m).catch(() => undefined);
+      void persist(m);
+    };
+    m.onDestroy = () => {
+      sessions.delete(guild.id);
+      if (!shuttingDown) void forget(guild.id);
+    };
     m.onError = (track, message) => {
       const channelId = m.panel?.channelId ?? m.textChannelId;
       if (!channelId) return;
@@ -117,6 +189,7 @@ async function renderPanel(client: InferaClient, music: GuildMusic) {
 setInterval(() => {
   for (const music of sessions.values()) {
     if (music.current && !music.paused && music.panel && Date.now() - (lastRender.get(music.guild.id) ?? 0) > 9_000) void renderPanel(clientRef!, music).catch(() => undefined);
+    if (music.current && !music.paused) void persist(music);
   }
 }, 10_000).unref();
 let clientRef: InferaClient | null = null;

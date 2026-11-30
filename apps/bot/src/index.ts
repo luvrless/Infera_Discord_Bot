@@ -7,6 +7,7 @@ import { createCache, createLogger, loadEnv } from "@infera/shared";
 import { InferaClient } from "./client";
 import { registerEvents } from "./events";
 import { startScheduler } from "./lib/scheduler";
+import { prepareMusicShutdown } from "./lib/music";
 
 async function main(): Promise<void> {
   const env = loadEnv();
@@ -43,6 +44,9 @@ async function main(): Promise<void> {
     shuttingDown = true;
     log.info({ signal }, "shutting down");
     if (scheduler) clearInterval(scheduler);
+    // Save music sessions first so the bot rejoins and continues after the restart.
+    prepareMusicShutdown();
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
     await client.destroy().catch(() => undefined);
     await cache.close().catch(() => undefined);
     await disconnectDatabase().catch(() => undefined);
