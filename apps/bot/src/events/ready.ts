@@ -27,6 +27,9 @@ export async function onReady(client: InferaClient): Promise<void> {
     [...client.guilds.cache.values()].map((guild) => ensureGuild(client, guild)),
   );
 
+  // Make sure people can add INFERA to their own account ("Add to My Apps") so it works in group chats.
+  void ensureUserInstall(client).catch((error: unknown) => log.warn({ err: error }, "couldn't enable user install"));
+
   // Rejoin voice channels and keep playing what was playing before the restart.
   setTimeout(() => void restoreMusic(client).catch((error: unknown) => log.warn({ err: error }, "music restore failed")), 4_000).unref();
 
@@ -121,4 +124,20 @@ export async function onReady(client: InferaClient): Promise<void> {
       commands: registry.count(),
     })
     .catch(() => undefined);
+}
+
+
+/** Turn on user installs for the application (guild install keeps its settings). */
+async function ensureUserInstall(client: InferaClient): Promise<void> {
+  const app = (await client.rest.get("/applications/@me")) as { integration_types_config?: Record<string, unknown>; install_params?: unknown };
+  const config = app.integration_types_config ?? {};
+  if (config["1"]) {
+    log.info("user install already enabled");
+    return;
+  }
+  const guildInstall = (config["0"] as Record<string, unknown> | undefined) ?? { oauth2_install_params: { scopes: ["bot", "applications.commands"], permissions: "8" } };
+  await client.rest.patch("/applications/@me", {
+    body: { integration_types_config: { "0": guildInstall, "1": { oauth2_install_params: { scopes: ["applications.commands"], permissions: "0" } } } },
+  });
+  log.info("user install enabled");
 }
