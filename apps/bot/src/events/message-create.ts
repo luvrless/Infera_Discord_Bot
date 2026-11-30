@@ -42,7 +42,7 @@ async function runCustomCommand(
       await message.channel.send({
         embeds: [
           new EmbedBuilder()
-            .setColor(0x8b5cf6)
+            .setColor(0xd6d6db)
             .setDescription(text)
             .setFooter({ text: `/ ${command.name}` }),
         ],

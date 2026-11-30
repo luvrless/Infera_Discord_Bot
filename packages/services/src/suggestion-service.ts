@@ -57,7 +57,7 @@ export class SuggestionService {
                 },
             ...(!anonymous && input.author?.avatarUrl ? { thumbnail: { url: input.author.avatarUrl } } : {}),
             description: anonymous ? suggestion.content : `${suggestion.content}\n\n**Suggested by** <@${input.userId}>`,
-            color: 0x8b5cf6,
+            color: 0xd6d6db,
             footer: { text: `Suggestion ${suggestion.id}` },
             timestamp: new Date().toISOString(),
           },

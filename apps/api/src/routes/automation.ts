@@ -128,7 +128,7 @@ export const automationRoutes: FastifyPluginAsync = async (app) => {
     const content = typeof body.content === "string" ? body.content.trim().slice(0, style === "text" ? 2000 : 4000) : "";
     if (!content) throw new InferaError("Write the message to schedule", { code: ErrorCode.VALIDATION_ERROR });
     const embedTitle = typeof body.embedTitle === "string" ? body.embedTitle.trim().slice(0, 256) : "";
-    const embedColor = typeof body.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.embedColor) ? body.embedColor : "#8B5CF6";
+    const embedColor = typeof body.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(body.embedColor) ? body.embedColor : "#D6D6DB";
     const task = await services.scheduler.schedule({
       guildId,
       type: "message",

@@ -31,7 +31,7 @@ async function deliver(
           card({
             title: title || undefined,
             description,
-            color: parseColor(values.str(`${prefix}.embed.color`, "#8B5CF6")),
+            color: parseColor(values.str(`${prefix}.embed.color`, "#D6D6DB")),
             thumbnail: member.displayAvatarURL({ size: 256 }),
           }),
         ],

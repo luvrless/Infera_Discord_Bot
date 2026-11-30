@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-5",
+    date: "2026-11-30",
+    title: "New look",
+    summary: "INFERA's embeds and the dashboard follow the new monochrome design.",
+    features: [
+      "Bot embeds use the new silver accent. Servers that picked their own colours keep them.",
+      "Dashboard settings are more compact: pickers sit next to their labels, panels no longer stretch, live previews stay in view.",
+      "Rebuilt operator console.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.30-4",
     date: "2026-11-30",
     title: "Personal settings",

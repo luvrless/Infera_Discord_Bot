@@ -103,7 +103,7 @@ export function normalizeStoreSettings(raw: unknown): StoreSettings {
     restockAlerts: bool(value.restockAlerts, true),
     outOfStockAlerts: bool(value.outOfStockAlerts, true),
     salesChannelId: snowflake(value.salesChannelId),
-    panelColor: typeof value.panelColor === "string" && HEX.test(value.panelColor) ? value.panelColor : "#3B82F6",
+    panelColor: typeof value.panelColor === "string" && HEX.test(value.panelColor) ? value.panelColor : "#D6D6DB",
     panelTitle: text(value.panelTitle, 100, "Live stock"),
     panelDescription: text(value.panelDescription, 500, ""),
     showSold: bool(value.showSold, false),

@@ -27,7 +27,7 @@ const leveling: CommandDefinition[] = [
       if (rank.totalXp === 0) return ctx.ok(ctx.t("commands.leveling.no_data"));
       // The member's own rank card style (account settings) wins over the server's.
       const personal = await ctx.services.userSettings.get(target.id).catch(() => null);
-      const cardColor = personal?.rankColor ?? String(await ctx.services.config.getValue(guildId, "leveling.rank_card_color").catch(() => "#8B5CF6"));
+      const cardColor = personal?.rankColor ?? String(await ctx.services.config.getValue(guildId, "leveling.rank_card_color").catch(() => "#D6D6DB"));
       const cardBackground = personal?.rankBackground ?? String(await ctx.services.config.getValue(guildId, "leveling.rank_card_background").catch(() => ""));
       return ctx.reply({
         embeds: [

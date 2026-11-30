@@ -8,8 +8,8 @@ export const INFERA_API_URL = "https://api.infera.wtf";
 export const INFERA_SUPPORT_SERVER = "https://discord.gg/gFF6GxXVmJ";
 
 /** Brand accent used when a guild has not configured a colour. */
-export const BRAND_COLOR = 0x8b5cf6;
-export const BRAND_COLOR_HEX = "#8B5CF6";
+export const BRAND_COLOR = 0xd6d6db;
+export const BRAND_COLOR_HEX = "#D6D6DB";
 
 export const DEFAULT_PREFIX = ".";
 

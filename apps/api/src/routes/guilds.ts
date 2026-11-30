@@ -323,7 +323,7 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
                 {
                   title: replace(body.embed?.title ?? "").slice(0, 256) || undefined,
                   description: replace(body.embed?.description ?? content).slice(0, 4000),
-                  color: Number.parseInt((body.embed?.color ?? "#8B5CF6").replace("#", ""), 16) || 0x8b5cf6,
+                  color: Number.parseInt((body.embed?.color ?? "#D6D6DB").replace("#", ""), 16) || 0xd6d6db,
                   thumbnail: { url: access.session.user.avatar ? `https://cdn.discordapp.com/avatars/${access.session.user.id}/${access.session.user.avatar}.png` : "" },
                 },
               ],

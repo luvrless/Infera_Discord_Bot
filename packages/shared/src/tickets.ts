@@ -153,7 +153,7 @@ export function normalizeCategorySettings(raw: unknown): TicketCategorySettings 
     openingEmbed: {
       title: text(embed.title, 256),
       description: text(embed.description, 4000, "Thanks for opening a ticket. A member of staff will be with you shortly."),
-      color: color(embed.color, "#3B82F6"),
+      color: color(embed.color, "#D6D6DB"),
     },
     questions,
     maxOpenPerUser: int(value.maxOpenPerUser, 1, 25, 1),
@@ -183,7 +183,7 @@ export function normalizePanelConfig(raw: unknown, fallback: { title?: string; d
     embed: {
       title: text(embed.title, 256, fallback.title ?? "Support") || fallback.title || "Support",
       description: text(embed.description, 4000, fallback.description ?? "Select an option below to open a ticket."),
-      color: color(embed.color, "#3B82F6"),
+      color: color(embed.color, "#D6D6DB"),
       thumbnail: url(embed.thumbnail),
       image: url(embed.image),
       footerText: text(embed.footerText, 2048),
