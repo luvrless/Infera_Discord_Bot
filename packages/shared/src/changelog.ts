@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-2",
+    date: "2026-11-30",
+    title: "Music is here",
+    summary: "INFERA joins your voice channel and plays music, controlled from a live DJ panel.",
+    features: [
+      "Play songs and playlists from YouTube, Spotify, SoundCloud, Last.fm and more, or just type a song name.",
+      "Live DJ panel with a progress bar: pause, skip, previous, stop, loop, shuffle, volume, queue and Add song.",
+      "Save songs with ❤️ and play your saved songs any time.",
+      "Only DJ roles can control the music (Dashboard → settings), admins always can.",
+      "Commands: play, pause, resume, skip, stop, queue, np, loop, vol, join, leave, dj, savesong, savedsongs.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.30-1",
     date: "2026-11-30",
     title: "INFERA Ultra and Premium codes",

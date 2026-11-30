@@ -18,6 +18,7 @@ import { onMessageCreate } from "./message-create";
 import { onReady } from "./ready";
 import { onInviteCreate, onInviteDelete } from "../lib/invites";
 import { onReactionChange } from "./starboard";
+import { handleVoiceLeave } from "../lib/music";
 import { handleVerificationReaction } from "../lib/verification";
 import { onTempVoice } from "./temp-voice";
 import {
@@ -173,6 +174,7 @@ export function registerEvents(client: InferaClient): void {
 
   client.on(Events.VoiceStateUpdate, (oldState, newState) => {
     guard("voiceStateUpdate", onVoiceStateUpdate(client, oldState, newState));
+    if (oldState.channelId && oldState.channelId !== newState.channelId) guard("musicLeave", handleVoiceLeave(client, oldState.guild.id));
     guard("tempVoice", onTempVoice(client, oldState, newState));
   });
 

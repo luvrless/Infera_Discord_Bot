@@ -1,4 +1,5 @@
 import community from "./categories/community";
+import musicCommands from "./categories/music";
 import configuration from "./categories/configuration";
 import economy from "./categories/economy";
 import extras from "./categories/extras";
@@ -27,6 +28,7 @@ import type { CommandDefinition } from "./core/types";
  */
 export const COMMANDS: CommandDefinition[] = [
   ...general,
+  ...musicCommands,
   ...moderation,
   ...leveling,
   ...security,

@@ -2532,6 +2532,25 @@
   ]
  },
  {
+  "name": "dj",
+  "description": "Open the live DJ panel in this channel.",
+  "category": "music",
+  "aliases": [
+   "djpanel"
+  ],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music dj",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
   "name": "doublestruck",
   "description": "𝔻𝕠𝕦𝕓𝕝𝕖-struck text.",
   "category": "utility",
@@ -3677,6 +3696,23 @@
   ]
  },
  {
+  "name": "join",
+  "description": "Make INFERA join your voice channel.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music join",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
   "name": "joined",
   "description": "When a member joined this server.",
   "category": "utility",
@@ -3881,6 +3917,25 @@
     "required": false
    }
   ]
+ },
+ {
+  "name": "leave",
+  "description": "Make INFERA leave the voice channel.",
+  "category": "music",
+  "aliases": [
+   "dc"
+  ],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music leave",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "leet",
@@ -4111,6 +4166,23 @@
     "required": true
    }
   ]
+ },
+ {
+  "name": "loop",
+  "description": "Cycle loop: off → song → queue.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music loop",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "lorem",
@@ -4832,6 +4904,25 @@
   ]
  },
  {
+  "name": "nowplaying",
+  "description": "Show the song that's playing.",
+  "category": "music",
+  "aliases": [
+   "np"
+  ],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music nowplaying",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
   "name": "nsfw",
   "description": "Toggle age-restriction (NSFW) on this channel.",
   "category": "configuration",
@@ -4962,6 +5053,23 @@
     "required": true
    }
   ]
+ },
+ {
+  "name": "pause",
+  "description": "Pause the music.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music pause",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "pay",
@@ -5119,6 +5227,30 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
+ },
+ {
+  "name": "play",
+  "description": "Play a song or playlist: YouTube, Spotify, SoundCloud, Last.fm link or a search.",
+  "category": "music",
+  "aliases": [],
+  "usage": "play <link or song name>",
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music play",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": [
+   {
+    "name": "song",
+    "description": "Link or song name",
+    "type": "string",
+    "required": true
+   }
+  ]
  },
  {
   "name": "poll",
@@ -5487,6 +5619,23 @@
     "required": false
    }
   ]
+ },
+ {
+  "name": "queue",
+  "description": "Show the music queue.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music queue",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "quote",
@@ -5986,6 +6135,23 @@
     "required": true
    }
   ]
+ },
+ {
+  "name": "resume",
+  "description": "Resume the music.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music resume",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "reverse",
@@ -6703,6 +6869,40 @@
   ]
  },
  {
+  "name": "savedsongs",
+  "description": "List your saved songs (play them from the DJ panel).",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music saved",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
+  "name": "savesong",
+  "description": "Save the song that's playing to your saved songs.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music save",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
   "name": "say",
   "description": "Make INFERA send a message (staff only).",
   "category": "utility",
@@ -7296,6 +7496,25 @@
   ]
  },
  {
+  "name": "shufflequeue",
+  "description": "Shuffle the music queue.",
+  "category": "music",
+  "aliases": [
+   "sq"
+  ],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music shuffle",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
+ },
+ {
   "name": "shufflewords",
   "description": "Shuffle the order of words.",
   "category": "utility",
@@ -7320,6 +7539,25 @@
     "required": true
    }
   ]
+ },
+ {
+  "name": "skip",
+  "description": "Skip to the next song.",
+  "category": "music",
+  "aliases": [
+   "sk"
+  ],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music skip",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "slap",
@@ -7793,6 +8031,23 @@
     "required": false
    }
   ]
+ },
+ {
+  "name": "stop",
+  "description": "Stop the music and clear the queue.",
+  "category": "music",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music stop",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": []
  },
  {
   "name": "storeclaims",
@@ -9667,6 +9922,30 @@
     "description": "Channel for the panel (default: this one)",
     "type": "channel",
     "required": false
+   }
+  ]
+ },
+ {
+  "name": "vol",
+  "description": "Set the music volume (0–150).",
+  "category": "music",
+  "aliases": [],
+  "usage": "vol <percent>",
+  "examples": [],
+  "level": 0,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/music volume",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": [
+   {
+    "name": "percent",
+    "description": "Volume in percent",
+    "type": "integer",
+    "required": true
    }
   ]
  },

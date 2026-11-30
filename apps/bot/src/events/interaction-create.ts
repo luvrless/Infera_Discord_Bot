@@ -11,6 +11,7 @@ import { handleStoreInteraction } from "../lib/stores";
 import { handleSecretPanelInteraction } from "../lib/secret-panel";
 import { handleVerificationInteraction } from "../lib/verification";
 import { handleDmAppealInteraction } from "../lib/dm-appeals";
+import { handleMusicInteraction } from "../lib/music";
 import { handleAppealInteraction, handleApplicationInteraction, handleTicTacToe } from "../lib/applications";
 
 const log = createLogger("bot:interactions");
@@ -178,6 +179,7 @@ export async function onInteractionCreate(
   if (await handleSecretPanelInteraction(client, interaction)) return;
   if (await handleVerificationInteraction(client, interaction)) return;
   if (await handleDmAppealInteraction(client, interaction)) return;
+  if (client.music && (await handleMusicInteraction(client, client.music, interaction))) return;
   if (await handleStoreInteraction(client, interaction)) return;
   if (await handleApplicationInteraction(client, interaction)) return;
   if (await handleAppealInteraction(client, interaction)) return;
