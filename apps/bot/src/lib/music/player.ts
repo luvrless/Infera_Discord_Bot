@@ -100,7 +100,7 @@ export class GuildMusic {
       channelId: channel.id,
       guildId: channel.guild.id,
       adapterCreator: channel.guild.voiceAdapterCreator,
-      selfDeaf: true,
+      selfDeaf: false,
     });
     this.connection.subscribe(this.player);
     this.connection.on("stateChange", (from, to) => {
@@ -148,15 +148,13 @@ export class GuildMusic {
   /** Resolve the audio (or another source when fallback is set) and start it. */
   private async start(track: Track, fallback = false) {
     const source = await playable(track, fallback);
-    this.ffmpeg?.kill("SIGKILL");
     const seek = this.resumeAt;
     this.resumeAt = 0;
-    const { stream, process } = openStream(source, seek);
+    const previous = this.ffmpeg;
+    const { stream, process } = openStream(source, seek, this.volume);
     this.ffmpeg = process;
-    const resource = createAudioResource(stream, { inputType: StreamType.Raw, inlineVolume: true, metadata: track });
-    resource.volume?.setVolume(this.volume / 100);
-    if (source.source && source.source !== track.source && !/spotify|last\.fm/.test(track.source)) track.source = `${track.source} → ${source.source}`;
-    else if (/spotify|last\.fm/.test(track.source)) track.source = `${track.source} · ${source.source}`;
+    const resource = createAudioResource(stream, { inputType: StreamType.OggOpus, metadata: track });
+    if (source.source && !track.source.includes(source.source)) track.source = /spotify|last\.fm/.test(track.source) ? `${track.source} · ${source.source}` : `${track.source} → ${source.source}`;
     if (!track.durationSec && source.durationSec) track.durationSec = source.durationSec;
     if (!track.thumbnail && source.thumbnail) track.thumbnail = source.thumbnail;
     this.resource = resource;
@@ -165,6 +163,7 @@ export class GuildMusic {
     this.pausedAt = 0;
     this.pausedTotal = 0;
     this.player.play(resource);
+    previous?.kill("SIGKILL");
     log.info({ guildId: this.guild.id, title: track.title, via: source.source, fallback }, "now playing");
     this.onChange();
   }
@@ -226,9 +225,48 @@ export class GuildMusic {
     this.player.stop(true);
   }
 
+  private volumeTimer: NodeJS.Timeout | null = null;
   setVolume(value: number) {
     this.volume = Math.max(0, Math.min(150, Math.round(value)));
-    this.resource?.volume?.setVolume(this.volume / 100);
+    this.onChange();
+    // Volume is applied by the encoder: restart the song at the same second once the clicks settle.
+    if (this.volumeTimer) clearTimeout(this.volumeTimer);
+    this.volumeTimer = setTimeout(() => void this.seek(this.position), 600);
+  }
+
+  /** Jump to a second in the current song. */
+  async seek(seconds: number) {
+    const track = this.current;
+    if (!track) return;
+    const wasPaused = this.paused;
+    this.resumeAt = Math.max(0, Math.floor(track.durationSec ? Math.min(seconds, track.durationSec - 1) : seconds));
+    await this.start(track).catch((error: unknown) => log.warn({ err: error }, "seek failed"));
+    if (wasPaused) this.pause();
+  }
+
+  remove(index: number) {
+    if (index < 0 || index >= this.queue.length) throw new Error("No song at that position.");
+    const [removed] = this.queue.splice(index, 1);
+    this.onChange();
+    return removed!;
+  }
+
+  move(from: number, to: number) {
+    if (from < 0 || from >= this.queue.length) throw new Error("No song at that position.");
+    const [track] = this.queue.splice(from, 1);
+    this.queue.splice(Math.max(0, Math.min(this.queue.length, to)), 0, track!);
+    this.onChange();
+  }
+
+  jump(index: number) {
+    if (index < 0 || index >= this.queue.length) throw new Error("No song at that position.");
+    const [track] = this.queue.splice(index, 1);
+    this.queue.unshift(track!);
+    this.skip();
+  }
+
+  clearQueue() {
+    this.queue = [];
     this.onChange();
   }
 

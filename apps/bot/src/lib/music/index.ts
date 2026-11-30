@@ -109,9 +109,11 @@ function session(client: InferaClient, guild: Guild, volume: number): GuildMusic
     m.onChange = () => {
       void renderPanel(client, m).catch(() => undefined);
       void persist(m);
+      publishState(m, guild.id);
     };
     m.onDestroy = () => {
       sessions.delete(guild.id);
+      publishState(undefined, guild.id);
       if (!shuttingDown) void forget(guild.id);
     };
     m.onError = (track, message) => {
@@ -189,12 +191,76 @@ async function renderPanel(client: InferaClient, music: GuildMusic) {
 setInterval(() => {
   for (const music of sessions.values()) {
     if (music.current && !music.paused && music.panel && Date.now() - (lastRender.get(music.guild.id) ?? 0) > 9_000) void renderPanel(clientRef!, music).catch(() => undefined);
-    if (music.current && !music.paused) void persist(music);
+    if (music.current && !music.paused) {
+      void persist(music);
+      publishState(music, music.guild.id);
+    }
   }
 }, 10_000).unref();
 let clientRef: InferaClient | null = null;
 
 /* ----------------------------------------------- bridge for commands */
+
+/* --------------------------------------------- premium + live state */
+
+/** Music is a Premium feature. */
+async function requirePremium(client: InferaClient, guildId: string) {
+  if (!(await client.services.premium.isGuildPremium(guildId).catch(() => false))) {
+    throw new Error("🎵 Music is an INFERA Premium feature. Activate Premium on this server at https://infera.wtf/premium to use it.");
+  }
+}
+
+export interface MusicSnapshot {
+  connected: boolean;
+  channelId: string | null;
+  channelName: string | null;
+  current: Omit<Track, "stream"> | null;
+  position: number;
+  paused: boolean;
+  volume: number;
+  loop: GuildMusic["loop"];
+  loading: string | null;
+  queue: Array<Omit<Track, "stream">>;
+  queueLength: number;
+  updatedAt: number;
+}
+
+export function snapshot(music: GuildMusic | undefined): MusicSnapshot {
+  const plain = (track: Track) => ({ title: track.title, url: track.url, durationSec: track.durationSec, thumbnail: track.thumbnail, source: track.source, requestedBy: track.requestedBy });
+  const channel = music?.channelId ? music.guild.channels.cache.get(music.channelId) : null;
+  return {
+    connected: Boolean(music?.connection),
+    channelId: music?.channelId ?? null,
+    channelName: channel?.name ?? null,
+    current: music?.current ? plain(music.current) : null,
+    position: music?.position ?? 0,
+    paused: music?.paused ?? false,
+    volume: music?.volume ?? 70,
+    loop: music?.loop ?? "off",
+    loading: music?.loading ?? null,
+    queue: (music?.queue ?? []).slice(0, 100).map(plain),
+    queueLength: music?.queue.length ?? 0,
+    updatedAt: Date.now(),
+  };
+}
+
+const stateKey = (guildId: string) => `infera:music:state:${guildId}`;
+function publishState(music: GuildMusic | undefined, guildId: string) {
+  void clientRef?.services.cache.set(stateKey(guildId), snapshot(music), 6 * 3600).catch(() => undefined);
+}
+
+/** Commands from the web dashboard arrive over Redis; replies go back the same way. */
+interface RemoteCommand {
+  id: string;
+  guildId: string;
+  userId: string;
+  action: string;
+  arg?: number;
+  query?: string;
+  channelId?: string;
+  index?: number;
+  to?: number;
+}
 
 export function createMusicBridge(client: InferaClient) {
   clientRef = client;
@@ -205,25 +271,33 @@ export function createMusicBridge(client: InferaClient) {
     return { guild, member: await guild.members.fetch(userId) };
   };
   const bridge = {
-    async play(guildId: string, userId: string, textChannelId: string, query: string): Promise<string> {
+    async play(guildId: string, userId: string, textChannelId: string | null, query: string, voiceChannelId?: string): Promise<string> {
+      await requirePremium(client, guildId);
       const { guild, member } = await memberOf(guildId, userId);
       const cfg = await settings(client, guildId);
+      if (!cfg.enabled) throw new Error("Music is turned off on this server.");
       const existing = sessions.get(guildId);
       await assertControl(client, member, existing);
-      const voice = member.voice.channel;
-      if (!voice) throw new Error("Join a voice channel first, then use play.");
+      // From the dashboard: the bot's current channel, a picked channel, or wherever the user is.
+      const picked = voiceChannelId ? guild.channels.cache.get(voiceChannelId) : null;
+      const voice = existing?.connection && existing.channelId ? guild.channels.cache.get(existing.channelId) : picked?.isVoiceBased() ? picked : member.voice.channel;
+      if (!voice?.isVoiceBased()) throw new Error("Join a voice channel first, then use play.");
       const music = session(client, guild, cfg.volume);
-      music.textChannelId = textChannelId;
+      if (textChannelId) music.textChannelId = textChannelId;
       await music.join(voice);
-      if (!music.panel) await bridge.panel(guildId, textChannelId, userId).catch(() => undefined);
+      const panelChannel = textChannelId ?? music.textChannelId;
+      if (!music.panel && panelChannel) await bridge.panel(guildId, panelChannel, userId).catch(() => undefined);
       const added = await music.add(query, member, cfg.maxQueue);
       return added.length > 1 ? `Added **${added.length}** songs to the queue.` : `Added **${added[0]!.title}**${music.current?.url === added[0]!.url ? " · playing now" : ` · #${music.queue.length} in queue`}.`;
     },
-    async action(guildId: string, userId: string, action: string, arg?: number): Promise<string> {
+    async action(guildId: string, userId: string, action: string, arg?: number, extra: { channelId?: string; index?: number; to?: number } = {}): Promise<string> {
+      // Leaving and stopping always work, so a server that lost Premium can still get the bot out.
+      if (!["leave", "stop", "nowplaying", "queue"].includes(action)) await requirePremium(client, guildId);
       const { member } = await memberOf(guildId, userId);
       const music = sessions.get(guildId);
       if (action === "join") {
-        const voice = member.voice.channel;
+        const picked = extra.channelId ? member.guild.channels.cache.get(extra.channelId) : null;
+        const voice = picked?.isVoiceBased() ? picked : member.voice.channel;
         if (!voice) throw new Error("Join a voice channel first.");
         await assertControl(client, member, undefined);
         const cfg = await settings(client, guildId);
@@ -240,6 +314,11 @@ export function createMusicBridge(client: InferaClient) {
         case "prev": await music.previous(); return "Restarted the song.";
         case "stop": music.stop(); return "Stopped and cleared the queue.";
         case "leave": music.destroy(); sessions.delete(guildId); return "Left the voice channel.";
+        case "seek": await music.seek(arg ?? 0); return `Jumped to ${fmt(arg ?? 0)}.`;
+        case "remove": return `Removed **${music.remove(extra.index ?? -1).title}** from the queue.`;
+        case "move": music.move(extra.index ?? -1, extra.to ?? 0); return "Moved.";
+        case "jump": music.jump(extra.index ?? -1); return "Playing that song now.";
+        case "clear": music.clearQueue(); return "Cleared the queue.";
         case "shuffle": music.shuffle(); return "Shuffled the queue.";
         case "loop": music.cycleLoop(); return `Loop: **${music.loop}**.`;
         case "volume": music.setVolume(arg ?? music.volume); return `Volume: **${music.volume}%**.`;
@@ -252,6 +331,7 @@ export function createMusicBridge(client: InferaClient) {
     },
     /** Post (or move) the live DJ panel to a channel. */
     async panel(guildId: string, textChannelId: string, _userId: string): Promise<void> {
+      await requirePremium(client, guildId);
       const guild = client.guilds.cache.get(guildId);
       if (!guild) return;
       const cfg = await settings(client, guildId);
@@ -274,6 +354,30 @@ export function createMusicBridge(client: InferaClient) {
       return sessions.get(guildId)?.current ?? null;
     },
   };
+  // Dashboard → bot commands.
+  void client.services.cache
+    .subscribe("infera:music:cmd", (payload) => {
+      let cmd: RemoteCommand;
+      try {
+        cmd = JSON.parse(payload) as RemoteCommand;
+      } catch {
+        return;
+      }
+      if (!client.guilds.cache.has(cmd.guildId)) return;
+      const run = async (): Promise<string> => {
+        if (cmd.action === "play") return bridge.play(cmd.guildId, cmd.userId, null, String(cmd.query ?? ""), cmd.channelId);
+        return bridge.action(cmd.guildId, cmd.userId, cmd.action, cmd.arg, { channelId: cmd.channelId, index: cmd.index, to: cmd.to });
+      };
+      void run()
+        .then((message) => ({ ok: true, message }))
+        .catch((error: unknown) => ({ ok: false, message: error instanceof Error ? error.message : "Something went wrong." }))
+        .then((reply) => {
+          publishState(sessions.get(cmd.guildId), cmd.guildId);
+          return client.services.cache.publish("infera:music:replies", JSON.stringify({ id: cmd.id, ...reply, state: snapshot(sessions.get(cmd.guildId)) }));
+        })
+        .catch(() => undefined);
+    })
+    .catch((error: unknown) => log.warn({ err: error }, "music command channel unavailable"));
   return bridge;
 }
 export type MusicBridge = ReturnType<typeof createMusicBridge>;
