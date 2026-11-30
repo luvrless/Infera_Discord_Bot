@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-3",
+    date: "2026-11-30",
+    title: "Better member lookups",
+    summary: "INFERA finds members much more reliably and shows more in userinfo.",
+    fixes: [
+      "Members are found by mention, ID, username, display name, nickname or a part of it, also when they aren't cached.",
+      "userinfo works for anyone (also people outside the server) and shows badges, banner, account age, join position, highest role, key permissions, boosts, timeouts, voice, level, cases and warnings.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.30-2",
     date: "2026-11-30",
     title: "Music is here",

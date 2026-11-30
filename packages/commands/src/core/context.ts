@@ -183,48 +183,52 @@ export class CommandContext implements CommandContextLike {
     return this.reply({ embeds: [embed], ephemeral: true });
   }
 
+  /**
+   * Find a member by mention, ID, username, display name, nickname or tag,
+   * from the cache first and then Discord's member search. Case-insensitive,
+   * exact matches win over "starts with" and "contains".
+   */
   async resolveMember(input?: string): Promise<GuildMember> {
     const guild = this.requireGuild();
-    const raw = input ?? this.args[0];
+    const raw = (input ?? this.args[0] ?? "").trim();
     if (!raw) {
-      throw new InferaError("You must mention a member or provide their ID", {
-        code: ErrorCode.VALIDATION_ERROR,
-        messageKey: "errors.target_not_found",
-      });
+      throw new InferaError("You must mention a member or provide their ID", { code: ErrorCode.VALIDATION_ERROR, messageKey: "errors.target_not_found" });
     }
     const id = MENTION_RE.exec(raw)?.[1] ?? (ID_RE.test(raw) ? raw : null);
-    if (!id) {
-      const byName = guild.members.cache.find(
-        (member) => member.user.username.toLowerCase() === raw.replace(/^@/, "").toLowerCase(),
-      );
-      if (byName) return byName;
-      throw new InferaError("I could not find that member", {
-        code: ErrorCode.TARGET_NOT_FOUND,
-        messageKey: "errors.target_not_found",
-      });
+    if (id) {
+      const member = guild.members.cache.get(id) ?? (await guild.members.fetch(id).catch(() => null));
+      if (member) return member;
+      throw new InferaError("That user isn't a member of this server", { code: ErrorCode.TARGET_NOT_FOUND, messageKey: "errors.target_not_found" });
     }
-    try {
-      return await guild.members.fetch(id);
-    } catch {
-      throw new InferaError("I could not find that member", {
-        code: ErrorCode.TARGET_NOT_FOUND,
-        messageKey: "errors.target_not_found",
-      });
-    }
+    const needle = raw.replace(/^@/, "").replace(/#0$/, "").toLowerCase();
+    const names = (member: GuildMember) => [member.user.username, member.user.globalName ?? "", member.nickname ?? "", member.displayName].map((name) => name.toLowerCase());
+    const pick = (list: GuildMember[]) =>
+      list.find((member) => names(member).includes(needle)) ??
+      list.find((member) => names(member).some((name) => name.startsWith(needle))) ??
+      (needle.length >= 3 ? list.find((member) => names(member).some((name) => name.includes(needle))) : undefined);
+    const cached = pick([...guild.members.cache.values()]);
+    if (cached) return cached;
+    // Not cached: ask Discord (searches username and nickname prefixes).
+    const found = await guild.members.search({ query: needle.slice(0, 32), limit: 20 }).catch(() => null);
+    const remote = found ? pick([...found.values()]) : undefined;
+    if (remote) return remote;
+    throw new InferaError(`I couldn't find a member matching "${raw.slice(0, 40)}". Try their mention or user ID.`, { code: ErrorCode.TARGET_NOT_FOUND, messageKey: "errors.target_not_found" });
   }
 
+  /** Any Discord user: mention, ID, or a member of this server by name. */
   async resolveUser(input?: string): Promise<User> {
-    const raw = input ?? this.args[0];
-    if (!raw) {
-      throw new InferaError("You must provide a user", { code: ErrorCode.VALIDATION_ERROR });
-    }
+    const raw = (input ?? this.args[0] ?? "").trim();
+    if (!raw) throw new InferaError("You must provide a user", { code: ErrorCode.VALIDATION_ERROR });
     const id = MENTION_RE.exec(raw)?.[1] ?? (ID_RE.test(raw) ? raw : null);
-    if (!id) throw new InferaError("That is not a valid user", { code: ErrorCode.VALIDATION_ERROR });
-    try {
-      return await this.client.users.fetch(id);
-    } catch {
-      throw new InferaError("I could not find that user", { code: ErrorCode.TARGET_NOT_FOUND });
+    if (id) {
+      try {
+        return await this.client.users.fetch(id, { force: false });
+      } catch {
+        throw new InferaError("No Discord user has that ID", { code: ErrorCode.TARGET_NOT_FOUND });
+      }
     }
+    if (this.guild) return (await this.resolveMember(raw)).user;
+    throw new InferaError("Use a mention or a user ID here", { code: ErrorCode.VALIDATION_ERROR });
   }
 
   duration(index = 0): number {
