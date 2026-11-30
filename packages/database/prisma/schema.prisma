@@ -1421,6 +1421,7 @@ model VerificationLog {
 /// Lifetime INFERA Premium per Discord user.
 model PremiumEntitlement {
   userId    String    @id
+  tier      String    @default("premium")
   source    String
   orderId   String?
   note      String?
@@ -1443,6 +1444,7 @@ model PaymentOrder {
   id           String    @id @default(cuid())
   userId       String
   method       String
+  plan         String    @default("premium")
   status       String    @default("pending")
   amountCents  Int
   currency     String    @default("EUR")
@@ -1457,4 +1459,26 @@ model PaymentOrder {
 
   @@index([userId, createdAt])
   @@index([status, method])
+}
+
+/// Premium / Ultra codes created by the operator.
+model PremiumCode {
+  code      String    @id
+  tier      String    @default("premium")
+  maxUses   Int       @default(1)
+  uses      Int       @default(0)
+  expiresAt DateTime?
+  note      String?
+  createdBy String
+  disabled  Boolean   @default(false)
+  createdAt DateTime  @default(now())
+}
+
+model PremiumRedemption {
+  id        String   @id @default(cuid())
+  code      String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([code, userId])
 }

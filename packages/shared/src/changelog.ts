@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-1",
+    date: "2026-11-30",
+    title: "INFERA Ultra and Premium codes",
+    summary: "A new Ultra plan, redeemable codes and a fresh monochrome look.",
+    features: [
+      "INFERA Ultra: a one-time €9.99 plan with Premium on every server you own, maximum limits, priority support and an Ultra badge.",
+      "Premium owners can upgrade to Ultra.",
+      "Redeem Premium or Ultra codes under Dashboard → Premium.",
+      "New monochrome design across the website and dashboard.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.29-25",
     date: "2026-11-29",
     title: "Appeal panels stay in sync",

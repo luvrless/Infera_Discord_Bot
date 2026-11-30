@@ -2,6 +2,17 @@
 export const PREMIUM_PRICE_CENTS = 499;
 export const PREMIUM_CURRENCY = "EUR";
 export const PREMIUM_MAX_SERVERS = 3;
+export const ULTRA_PRICE_CENTS = 999;
+export type PremiumTier = "premium" | "ultra";
+export const PLAN_PRICES: Record<PremiumTier, number> = { premium: PREMIUM_PRICE_CENTS, ultra: ULTRA_PRICE_CENTS };
+
+export const ULTRA_FEATURES: PremiumFeature[] = [
+  { id: "everything", title: "Everything in Premium", description: "Every Premium feature included." },
+  { id: "all_servers", title: "Every server you manage", description: "Premium is active on every server you own, automatically, plus unlimited manual activations." },
+  { id: "limits", title: "Maximum limits", description: "The highest limits for stickies, timers and store connections." },
+  { id: "priority", title: "Priority support", description: "Your tickets in the INFERA server are answered first." },
+  { id: "badge", title: "Ultra badge", description: "An Ultra badge on your INFERA profile and dashboard." },
+];
 
 export const FREE_LIMITS = { stickies: 5, timers: 5, storeConnections: 0 } as const;
 export const PREMIUM_LIMITS = { stickies: 25, timers: 25, storeConnections: 5 } as const;

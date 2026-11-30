@@ -37,9 +37,9 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
 
   app.post(`${BASE_PATH}/billing/orders`, { config: { rateLimit: { max: 10, timeWindow: "10 minutes" } } }, async (request) => {
     const session = await requireSession(request);
-    const { method } = (request.body ?? {}) as { method?: string };
+    const { method, plan } = (request.body ?? {}) as { method?: string; plan?: string };
     if (!method || !METHODS.includes(method as PaymentMethod)) throw new InferaError("Pick a payment method", { code: ErrorCode.VALIDATION_ERROR });
-    return createOrder(session.user.id, method as PaymentMethod);
+    return createOrder(session.user.id, method as PaymentMethod, plan === "ultra" ? "ultra" : "premium");
   });
 
   app.get(`${BASE_PATH}/billing/orders/:orderId`, async (request) => {
@@ -52,6 +52,14 @@ export const billingRoutes: FastifyPluginAsync = async (app) => {
       order = (await db.paymentOrder.findUnique({ where: { id: orderId } })) ?? order;
     }
     return { order: orderView(order), premium: await services.premium.isUserPremium(session.user.id) };
+  });
+
+  app.post(`${BASE_PATH}/billing/redeem`, { config: { rateLimit: { max: 10, timeWindow: "10 minutes" } } }, async (request) => {
+    const session = await requireSession(request);
+    const { code } = (request.body ?? {}) as { code?: string };
+    const result = await services.premium.redeem(session.user.id, String(code ?? ""));
+    await services.platform.audit(session.user.id, "premium.redeem", null, { tier: result.tier }).catch(() => undefined);
+    return { ...result, status: await services.premium.status(session.user.id) };
   });
 
   app.post(`${BASE_PATH}/billing/servers/:guildId`, async (request) => {
