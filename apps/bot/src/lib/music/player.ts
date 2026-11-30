@@ -13,7 +13,8 @@ import {
 } from "@discordjs/voice";
 import type { Guild, GuildMember, VoiceBasedChannel } from "discord.js";
 import { createLogger } from "@infera/shared";
-import { audioStream, resolve, type Track } from "./sources";
+import { openStream, playable, resolve, type Track } from "./sources";
+import type { ChildProcessWithoutNullStreams } from "node:child_process";
 
 const log = createLogger("music");
 
@@ -33,9 +34,15 @@ export class GuildMusic {
   loop: LoopMode = "off";
   panel: { channelId: string; messageId: string } | null = null;
   textChannelId: string | null = null;
+  /** What the bot is looking up right now (shown on the panel). */
+  loading: string | null = null;
   onChange: () => void = () => undefined;
+  /** Tells the channel when a song can't be played. */
+  onError: (track: Track, message: string) => void = () => undefined;
   private idleTimer: NodeJS.Timeout | null = null;
   private skipping = false;
+  private ffmpeg: ChildProcessWithoutNullStreams | null = null;
+  private retried = new WeakSet<Track>();
 
   constructor(
     readonly guild: Guild,
@@ -46,6 +53,17 @@ export class GuildMusic {
     this.player.on(AudioPlayerStatus.Idle, () => {
       const skipped = this.skipping;
       this.skipping = false;
+      const track = this.current;
+      const playedMs = this.resource?.playbackDuration ?? 0;
+      // The stream died right away (blocked or expired link): try another source once instead of dropping the song.
+      if (!skipped && track && playedMs < 3_000 && !this.retried.has(track)) {
+        this.retried.add(track);
+        void this.start(track, true).catch((error: unknown) => {
+          this.onError(track, error instanceof Error ? error.message : "Playback failed.");
+          void this.next(true);
+        });
+        return;
+      }
       void this.next(skipped);
     });
     this.player.on("error", (error) => {
@@ -95,24 +113,53 @@ export class GuildMusic {
   async add(query: string, member: GuildMember, max: number): Promise<Track[]> {
     const room = Math.max(0, max - this.queue.length);
     if (!room) throw new Error(`The queue is full (${max} songs).`);
-    const tracks = (await resolve(query, member.id, Math.min(50, room))).slice(0, room);
-    if (!tracks.length) throw new Error("Nothing found for that. Try a different link or search.");
+    this.loading = query.length > 80 ? `${query.slice(0, 77)}…` : query;
+    this.onChange();
+    let tracks: Track[];
+    try {
+      tracks = (await resolve(query, member.id, Math.min(50, room))).slice(0, room);
+    } finally {
+      this.loading = null;
+    }
+    if (!tracks.length) {
+      this.onChange();
+      throw new Error("Nothing found for that. Try a different link or search.");
+    }
     this.queue.push(...tracks);
     if (!this.current) await this.next();
-    else this.onChange();
+    else {
+      this.onChange();
+      this.prefetch();
+    }
     return tracks;
   }
 
-  private async play(track: Track) {
-    const stream = await audioStream(track.url);
-    const resource = createAudioResource(stream, { inputType: StreamType.Arbitrary, inlineVolume: true, metadata: track });
+  /** Resolve the audio (or another source when fallback is set) and start it. */
+  private async start(track: Track, fallback = false) {
+    const source = await playable(track, fallback);
+    this.ffmpeg?.kill("SIGKILL");
+    const { stream, process } = openStream(source);
+    this.ffmpeg = process;
+    const resource = createAudioResource(stream, { inputType: StreamType.Raw, inlineVolume: true, metadata: track });
     resource.volume?.setVolume(this.volume / 100);
+    if (source.source && source.source !== track.source && !/spotify|last\.fm/.test(track.source)) track.source = `${track.source} → ${source.source}`;
+    else if (/spotify|last\.fm/.test(track.source)) track.source = `${track.source} · ${source.source}`;
+    if (!track.durationSec && source.durationSec) track.durationSec = source.durationSec;
+    if (!track.thumbnail && source.thumbnail) track.thumbnail = source.thumbnail;
     this.resource = resource;
     this.current = track;
     this.startedAt = Date.now();
     this.pausedAt = 0;
     this.pausedTotal = 0;
     this.player.play(resource);
+    log.info({ guildId: this.guild.id, title: track.title, via: source.source, fallback }, "now playing");
+    this.onChange();
+  }
+
+  /** Look up the next song's audio in the background so it starts without a pause. */
+  private prefetch() {
+    const upcoming = this.queue[0];
+    if (upcoming && !(upcoming.stream && upcoming.stream.expiresAt > Date.now() + 60_000)) void playable(upcoming).catch(() => undefined);
   }
 
   async next(skip = false): Promise<void> {
@@ -130,14 +177,17 @@ export class GuildMusic {
       this.idleTimer.unref?.();
       return;
     }
+    this.current = upcoming;
+    this.onChange();
     try {
-      await this.play(upcoming);
+      await this.start(upcoming);
     } catch (error) {
       log.warn({ err: error, track: upcoming.url }, "couldn't play track");
+      this.onError(upcoming, error instanceof Error ? error.message : "Playback failed.");
       this.current = null;
-      return this.next();
+      return this.next(true);
     }
-    this.onChange();
+    this.prefetch();
   }
 
   pause() {
@@ -195,6 +245,8 @@ export class GuildMusic {
 
   destroy() {
     if (this.idleTimer) clearTimeout(this.idleTimer);
+    this.ffmpeg?.kill("SIGKILL");
+    this.ffmpeg = null;
     this.queue = [];
     this.current = null;
     this.player.stop(true);

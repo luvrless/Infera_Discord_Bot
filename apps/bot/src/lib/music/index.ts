@@ -11,7 +11,7 @@ import {
 import { IS_COMPONENTS_V2, createLogger } from "@infera/shared";
 import type { InferaClient } from "../../client";
 import { GuildMusic } from "./player";
-import type { Track } from "./sources";
+import { warmUp, type Track } from "./sources";
 
 const log = createLogger("music:panel");
 const sessions = new Map<string, GuildMusic>();
@@ -42,6 +42,16 @@ function session(client: InferaClient, guild: Guild, volume: number): GuildMusic
     music = new GuildMusic(guild, volume);
     const m = music;
     m.onChange = () => void renderPanel(client, m).catch(() => undefined);
+    m.onError = (track, message) => {
+      const channelId = m.panel?.channelId ?? m.textChannelId;
+      if (!channelId) return;
+      const channel = client.channels.cache.get(channelId);
+      if (!channel?.isSendable()) return;
+      void channel
+        .send({ content: `⚠️ Couldn't play **${track.title.slice(0, 80)}**: ${message.slice(0, 180)}. Skipping to the next song.`, allowedMentions: { parse: [] } })
+        .then((sent) => setTimeout(() => void sent.delete().catch(() => undefined), 20_000))
+        .catch(() => undefined);
+    };
     sessions.set(guild.id, music);
   }
   return music;
@@ -66,9 +76,12 @@ function panelBody(music: GuildMusic) {
     const text = `${header}\n### [${track.title.replace(/[[\]]/g, "")}](${track.url})\n-# ${track.source} · requested by <@${track.requestedBy}>`;
     parts.push(track.thumbnail ? { type: 9, components: [{ type: 10, content: text }], accessory: { type: 11, media: { url: track.thumbnail } } } : { type: 10, content: text });
     parts.push({ type: 10, content: `\`${fmt(music.position)}\` ${bar(music.position, track.durationSec)} \`${fmt(track.durationSec)}\`` });
+  } else if (music.loading) {
+    parts.push({ type: 10, content: `${header}\n### 🔎 Finding your song…\n-# ${music.loading.replace(/[*_`~|]/g, "")}` });
   } else {
     parts.push({ type: 10, content: `${header}\n### Nothing playing\nPress **Add song** and paste a YouTube, Spotify, SoundCloud or Last.fm link, or a song name.` });
   }
+  if (track && music.loading) parts.push({ type: 10, content: `-# 🔎 Adding ${music.loading.replace(/[*_`~|]/g, "")}…` });
   parts.push({
     type: 10,
     content: `${music.paused ? "⏸️ Paused" : track ? "▶️ Playing" : "⏹️ Idle"} · 🔊 ${music.volume}% · 🔁 ${music.loop === "off" ? "Loop off" : music.loop === "track" ? "Loop song" : "Loop queue"} · 📜 ${music.queue.length} in queue`,
@@ -112,6 +125,7 @@ let clientRef: InferaClient | null = null;
 
 export function createMusicBridge(client: InferaClient) {
   clientRef = client;
+  warmUp();
   const memberOf = async (guildId: string, userId: string) => {
     const guild = client.guilds.cache.get(guildId);
     if (!guild) throw new Error("Server not available.");
