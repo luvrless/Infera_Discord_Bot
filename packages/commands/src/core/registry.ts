@@ -112,7 +112,8 @@ const isGroup = (entry: SlashEntry): entry is SlashGroup => (entry as SlashGroup
 
 function buildGroupData(group: SlashGroup): ReturnType<SlashCommandBuilder["toJSON"]> {
   const builder = new SlashCommandBuilder().setName(group.name).setDescription(group.description.slice(0, 100));
-  if (group.members.every((member) => member.guildOnly === false)) {
+  // Available in DMs and group chats when any subcommand works there; server-only ones explain themselves.
+  if (group.members.some((member) => member.guildOnly === false)) {
     builder
       .setContexts(InteractionContextType.Guild, InteractionContextType.BotDM, InteractionContextType.PrivateChannel)
       .setIntegrationTypes(ApplicationIntegrationType.GuildInstall, ApplicationIntegrationType.UserInstall);

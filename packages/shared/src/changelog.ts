@@ -27,6 +27,18 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-9",
+    date: "2026-11-30",
+    title: "INFERA in group chats",
+    summary: "More INFERA commands work in DMs and group chats after adding INFERA to your account.",
+    features: [
+      "Add INFERA to your own account (Add to My Apps) to use its slash commands in any DM or group chat.",
+      "Command groups like fun, games and Roblox are now available in DMs and group chats.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed. Music resumes by itself.",
+    major: false,
+  },
+  {
     version: "2026.11.30-8",
     date: "2026-11-30",
     title: "Better music",
