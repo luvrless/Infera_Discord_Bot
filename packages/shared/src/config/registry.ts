@@ -277,7 +277,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   snowflakeList("music.dj_roles", "general", "Roles allowed to control music. Empty: anyone in the same voice channel."),
   num("music.default_volume", "general", 70, "Starting volume in percent.", { min: 5, max: 150 }),
   num("music.max_queue", "general", 200, "Maximum songs in the queue.", { min: 10, max: 1000 }),
-  bool("music.leave_when_empty", "general", true, "Leave the voice channel when everyone else left."),
+  bool("music.leave_when_empty", "general", false, "Leave the voice channel when everyone else left. Off: INFERA stays until someone makes it leave."),
 
   // ---------------------------------------------------------------- welcome
   bool("welcome.enabled", "welcome", false, "Send a message when members join."),

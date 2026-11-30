@@ -313,7 +313,7 @@ export async function playable(track: Track, skipOriginal = false): Promise<Play
 }
 
 /** Decode a direct audio link to raw 48 kHz stereo PCM for Discord. */
-export function openStream(source: Playable): { stream: Readable; process: ChildProcessWithoutNullStreams } {
+export function openStream(source: Playable, seekSec = 0): { stream: Readable; process: ChildProcessWithoutNullStreams } {
   const headers = Object.entries(source.headers)
     .filter(([key]) => !/^(accept-encoding|host)$/i.test(key))
     .map(([key, value]) => `${key}: ${value}\r\n`)
@@ -329,6 +329,7 @@ export function openStream(source: Playable): { stream: Readable; process: Child
     "-reconnect_delay_max",
     "5",
     ...(headers ? ["-headers", headers] : []),
+    ...(seekSec > 0 ? ["-ss", String(Math.floor(seekSec))] : []),
     "-i",
     source.url,
     "-vn",

@@ -12,6 +12,7 @@ import { primeInvites } from "../lib/invites";
 import { startStoreLoop } from "../lib/stores";
 import { startTimerLoop } from "../lib/posting";
 import { presenceController } from "../lib/presence";
+import { restoreMusic } from "../lib/music";
 
 const log = createLogger("bot:ready");
 
@@ -25,6 +26,9 @@ export async function onReady(client: InferaClient): Promise<void> {
   await Promise.allSettled(
     [...client.guilds.cache.values()].map((guild) => ensureGuild(client, guild)),
   );
+
+  // Rejoin voice channels and keep playing what was playing before the restart.
+  setTimeout(() => void restoreMusic(client).catch((error: unknown) => log.warn({ err: error }, "music restore failed")), 4_000).unref();
 
   await syncCommandDefinitions(client).catch((error: unknown) =>
     log.error({ err: error }, "could not sync command definitions"),
