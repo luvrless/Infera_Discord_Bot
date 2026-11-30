@@ -27,6 +27,21 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-6",
+    date: "2026-11-30",
+    title: "Music fixes",
+    summary: "Songs from every platform now actually play, and they start faster.",
+    fixes: [
+      "Songs no longer vanish from the panel when YouTube blocks the server: INFERA plays the same song from SoundCloud instead.",
+      "Spotify, Last.fm, YouTube, SoundCloud links and plain searches all play in the voice channel.",
+      "Faster start: searching and loading the audio happen in one step, and the next song is loaded while the current one plays.",
+      "The DJ panel shows when a song is being looked up, and the channel is told if a song really can't be played.",
+      "30-second previews are skipped so you get the full song.",
+    ],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.30-5",
     date: "2026-11-30",
     title: "New look",
