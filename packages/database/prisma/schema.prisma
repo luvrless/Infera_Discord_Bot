@@ -1114,6 +1114,8 @@ model UserPreference {
   dmNotifications Boolean  @default(false)
   /// Opt-in: lets INFERA add this user back to a server during an operator restore.
   restoreConsent  Boolean  @default(false)
+  /// Personal settings (prefix, timezone, AFK, snipe protection, theme, saved embeds...). See normalizeUserSettings.
+  settings        Json     @default("{}")
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }

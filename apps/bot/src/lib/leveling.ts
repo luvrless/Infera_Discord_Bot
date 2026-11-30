@@ -47,10 +47,11 @@ export async function grantMessageXp(client: InferaClient, message: Message): Pr
 
   // Level-up card, styled like the rank card.
   const rank = await client.services.leveling.getRank(guild.id, message.author.id).catch(() => null);
+  const personal = await client.services.userSettings.get(message.author.id).catch(() => null);
   const embed = card({
     title: `Level ${result.level} reached!`,
     description: text,
-    color: parseColor(values.str("leveling.rank_card_color", "#8B5CF6")),
+    color: parseColor(personal?.rankColor ?? values.str("leveling.rank_card_color", "#8B5CF6")),
     thumbnail: message.member?.displayAvatarURL({ size: 256 }) ?? message.author.displayAvatarURL({ size: 256 }),
     fields: rank
       ? [
@@ -65,7 +66,7 @@ export async function grantMessageXp(client: InferaClient, message: Message): Pr
       : [{ name: "Level", value: `**${result.level}**`, inline: true }],
     footer: message.member?.displayName ?? message.author.username,
   });
-  const background = values.str("leveling.rank_card_background", "");
+  const background = personal?.rankBackground ?? values.str("leveling.rank_card_background", "");
   if (/^https:\/\//.test(background)) embed.setImage(background);
 
   await channel

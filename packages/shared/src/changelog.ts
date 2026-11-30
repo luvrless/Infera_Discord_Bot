@@ -27,6 +27,23 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.11.30-4",
+    date: "2026-11-30",
+    title: "Personal settings",
+    summary: "Every user now has their own INFERA settings, and turning the website off only closes the dashboard.",
+    features: [
+      "Account menu on infera.wtf with your own settings: personal prefix, timezone, help style, snipe protection, AFK options, dashboard theme, rank card style and saved embeds.",
+      "Your personal prefix works in every server, next to the server's prefix.",
+      "Snipe protection keeps your deleted and edited messages out of snipe.",
+      "AFK: a default AFK message, keep AFK until you turn it off, and a DM with the mentions you missed.",
+      "Your rank card colour and background show on rank and level-up cards in every server.",
+      "Plans page: more detail on every plan, a full comparison and answers to common questions.",
+    ],
+    fixes: ["When the website is switched off, only the dashboard closes. Home, plans, docs, login and checkout stay available."],
+    downtime: "The bot restarts once for about a minute while this update is installed.",
+    major: false,
+  },
+  {
     version: "2026.11.30-3",
     date: "2026-11-30",
     title: "Better member lookups",

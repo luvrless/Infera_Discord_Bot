@@ -210,6 +210,46 @@ export const authRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
+  // Personal settings (account menu → Settings on infera.wtf).
+  app.get(`${BASE_PATH}/me/settings`, async (request) => {
+    const session = await requireSession(request);
+    const [settings, preferences] = await Promise.all([services.userSettings.get(session.user.id), services.platformNotifications.preferences(session.user.id)]);
+    return { settings, preferences };
+  });
+
+  app.patch(`${BASE_PATH}/me/settings`, async (request) => {
+    const session = await requireSession(request);
+    const body = request.body;
+    if (!body || typeof body !== "object" || Array.isArray(body)) throw new InferaError("Nothing to change", { code: ErrorCode.VALIDATION_ERROR });
+    return { settings: await services.userSettings.update(session.user.id, body as Record<string, never>) };
+  });
+
+  app.get(`${BASE_PATH}/me/songs`, async (request) => {
+    const session = await requireSession(request);
+    const songs = await services.db.savedSong.findMany({ where: { userId: session.user.id }, orderBy: { createdAt: "desc" }, take: 100 });
+    return { songs: songs.map((song) => ({ id: song.id, title: song.title, url: song.url, durationSec: song.durationSec, thumbnail: song.thumbnail, createdAt: song.createdAt.toISOString() })) };
+  });
+
+  app.delete(`${BASE_PATH}/me/songs/:id`, async (request) => {
+    const session = await requireSession(request);
+    const { id } = request.params as { id: string };
+    await services.db.savedSong.deleteMany({ where: { id, userId: session.user.id } });
+    return { deleted: true };
+  });
+
+  app.get(`${BASE_PATH}/me/reminders`, async (request) => {
+    const session = await requireSession(request);
+    const reminders = await services.reminders.list(session.user.id);
+    return { reminders: reminders.map((r) => ({ id: r.id, content: r.content, dueAt: r.dueAt.toISOString(), guildId: r.guildId, channelId: r.channelId })) };
+  });
+
+  app.delete(`${BASE_PATH}/me/reminders/:id`, async (request) => {
+    const session = await requireSession(request);
+    const { id } = request.params as { id: string };
+    await services.reminders.delete(session.user.id, id);
+    return { deleted: true };
+  });
+
   app.post(`${BASE_PATH}/auth/logout`, async (request, reply) => {
     const session = await readSession(request);
     if (session) await revokeSession(session.row);
