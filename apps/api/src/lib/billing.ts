@@ -9,6 +9,9 @@ import {
   InferaError,
   PREMIUM_CURRENCY,
   PREMIUM_PRICE_CENTS,
+  PLAN_PRICES,
+  ULTRA_FEATURES,
+  type PremiumTier,
   createLogger,
   type CryptoMethod,
   type PaymentMethod,
@@ -29,6 +32,7 @@ const CONFIRM_GRACE_MS = 6 * 60 * 60_000;
 const API_ORIGIN = (process.env.API_PUBLIC_ORIGIN ?? "https://api.infera.wtf").replace(/\/$/, "");
 const WEB = env.WEB_APP_ORIGIN.includes("localhost") ? "https://infera.wtf" : env.WEB_APP_ORIGIN.replace(/\/$/, "");
 const STRIPE_LINK = process.env.STRIPE_PAYMENT_LINK ?? "";
+const STRIPE_ULTRA_LINK = process.env.STRIPE_ULTRA_LINK ?? "";
 const STRIPE_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? "";
 const PAYPAL_EMAIL = (process.env.PAYPAL_RECEIVER_EMAIL ?? "").trim().toLowerCase();
 const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
@@ -39,6 +43,8 @@ export const isCrypto = (method: string): method is CryptoMethod => (CRYPTO_METH
 export function billingConfig() {
   return {
     priceCents: PREMIUM_PRICE_CENTS,
+    ultraPriceCents: PLAN_PRICES.ultra,
+    ultraFeatures: ULTRA_FEATURES,
     currency: PREMIUM_CURRENCY,
     methods: {
       stripe: Boolean(STRIPE_LINK && STRIPE_SECRET),
@@ -128,10 +134,10 @@ const UNIQUE_STEP: Record<CryptoMethod, { step: bigint; max: number }> = {
   usdc: { step: 1n, max: 9_999 }, // 1e-6 USDC
 };
 
-async function quote(method: CryptoMethod): Promise<{ amount: string; rate: number }> {
+async function quote(method: CryptoMethod, cents: number): Promise<{ amount: string; rate: number }> {
   const info = CRYPTO_INFO[method];
   const rate = (await eurPrices())[method];
-  const exact = PREMIUM_PRICE_CENTS / 100 / rate;
+  const exact = cents / 100 / rate;
   // Round up at display precision, then add a unique offset.
   const displayUnits = BigInt(Math.ceil(exact * 10 ** info.display));
   const base = displayUnits * 10n ** BigInt(info.decimals - info.display);
@@ -150,6 +156,7 @@ async function quote(method: CryptoMethod): Promise<{ amount: string; rate: numb
 export interface OrderView {
   id: string;
   method: string;
+  plan: string;
   status: string;
   amountCents: number;
   currency: string;
@@ -181,6 +188,7 @@ export function orderView(order: PaymentOrder): OrderView {
   return {
     id: order.id,
     method: order.method,
+    plan: order.plan,
     status: order.status,
     amountCents: order.amountCents,
     currency: order.currency,
@@ -201,12 +209,15 @@ function safeMeta(raw: string): Record<string, unknown> {
   }
 }
 
-export async function createOrder(userId: string, method: PaymentMethod) {
-  if (await services.premium.isUserPremium(userId)) throw new InferaError("You already have INFERA Premium.", { code: ErrorCode.VALIDATION_ERROR });
+export async function createOrder(userId: string, method: PaymentMethod, plan: PremiumTier = "premium") {
+  const current = await services.premium.tierOf(userId);
+  if (current === "ultra") throw new InferaError("You already own INFERA Ultra.", { code: ErrorCode.VALIDATION_ERROR });
+  if (current === "premium" && plan === "premium") throw new InferaError("You already own INFERA Premium. You can upgrade to Ultra.", { code: ErrorCode.VALIDATION_ERROR });
+  const cents = PLAN_PRICES[plan];
   const open = await db.paymentOrder.count({ where: { userId, status: "pending", expiresAt: { gt: new Date() } } });
   if (open >= 5) throw new InferaError("You have several open checkouts. Finish one or wait for them to expire.", { code: ErrorCode.RATE_LIMITED });
   const config = billingConfig();
-  if (method === "stripe" && !config.methods.stripe) throw new InferaError("Card payments aren't available right now.", { code: ErrorCode.VALIDATION_ERROR });
+  if (method === "stripe" && (!config.methods.stripe || (plan === "ultra" && !STRIPE_ULTRA_LINK))) throw new InferaError("Card payments aren't available right now.", { code: ErrorCode.VALIDATION_ERROR });
   if (method === "paypal" && !config.methods.paypal) throw new InferaError("PayPal isn't available right now.", { code: ErrorCode.VALIDATION_ERROR });
   if (method !== "stripe" && method !== "paypal" && !isCrypto(method)) throw new InferaError("Unknown payment method", { code: ErrorCode.VALIDATION_ERROR });
 
@@ -214,18 +225,18 @@ export async function createOrder(userId: string, method: PaymentMethod) {
   let cryptoAddress: string | null = null;
   let rate: string | null = null;
   if (isCrypto(method)) {
-    const q = await quote(method);
+    const q = await quote(method, cents);
     cryptoAmount = q.amount;
     cryptoAddress = CRYPTO_ADDRESSES[method];
     rate = String(q.rate);
   }
   const order = await db.paymentOrder.create({
-    data: { userId, method, amountCents: PREMIUM_PRICE_CENTS, currency: PREMIUM_CURRENCY, cryptoAmount, cryptoAddress, rate, expiresAt: new Date(Date.now() + ORDER_TTL_MS) },
+    data: { userId, method, plan, amountCents: cents, currency: PREMIUM_CURRENCY, cryptoAmount, cryptoAddress, rate, expiresAt: new Date(Date.now() + ORDER_TTL_MS) },
   });
   await services.platform.audit(userId, "billing.order.create", order.id, { method }).catch(() => undefined);
 
   if (method === "stripe") {
-    return { order: orderView(order), redirect: `${STRIPE_LINK}?client_reference_id=${encodeURIComponent(order.id)}` };
+    return { order: orderView(order), redirect: `${plan === "ultra" ? STRIPE_ULTRA_LINK : STRIPE_LINK}?client_reference_id=${encodeURIComponent(order.id)}` };
   }
   if (method === "paypal") {
     return {
@@ -235,9 +246,9 @@ export async function createOrder(userId: string, method: PaymentMethod) {
         fields: {
           cmd: "_xclick",
           business: PAYPAL_EMAIL,
-          item_name: "INFERA Premium (lifetime)",
-          item_number: "premium_lifetime",
-          amount: (PREMIUM_PRICE_CENTS / 100).toFixed(2),
+          item_name: plan === "ultra" ? "INFERA Ultra (lifetime)" : "INFERA Premium (lifetime)",
+          item_number: `${plan}_lifetime`,
+          amount: (cents / 100).toFixed(2),
           currency_code: PREMIUM_CURRENCY,
           quantity: "1",
           no_shipping: "1",
@@ -269,7 +280,7 @@ async function markPaid(order: PaymentOrder, txRef: string, meta: Record<string,
       return { count: 0 };
     });
   if (!updated.count) return false;
-  await services.premium.grant(order.userId, order.method, { orderId: order.id });
+  await services.premium.grant(order.userId, order.method, { orderId: order.id, tier: order.plan === "ultra" ? "ultra" : "premium" });
   await services.platform.audit(order.userId, "billing.order.paid", order.id, { method: order.method, txRef }).catch(() => undefined);
   log.info({ orderId: order.id, method: order.method }, "premium purchased");
   await services.discord
@@ -280,9 +291,9 @@ async function markPaid(order: PaymentOrder, txRef: string, meta: Record<string,
           type: 17,
           accent_color: 0xf5b942,
           components: [
-            { type: 10, content: "## 👑 INFERA Premium unlocked\nThank you for supporting INFERA! Your payment is confirmed and Premium is active on your account forever." },
+            { type: 10, content: `## 👑 INFERA ${order.plan === "ultra" ? "Ultra" : "Premium"} unlocked\nThank you for supporting INFERA! Your payment is confirmed and ${order.plan === "ultra" ? "Ultra" : "Premium"} is active on your account forever.` },
             { type: 14, divider: true, spacing: 1 },
-            { type: 10, content: "**Next step:** activate Premium on up to 3 servers in your dashboard." },
+            { type: 10, content: order.plan === "ultra" ? "**Ultra** covers every server you own automatically. You can also activate it on any other server you manage." : "**Next step:** activate Premium on up to 3 servers in your dashboard." },
             { type: 1, components: [{ type: 2, style: 5, label: "Open Premium settings", url: `${WEB}/dashboard/premium` }] },
             { type: 10, content: `-# Order ${order.id} · ${(order.amountCents / 100).toFixed(2)} ${order.currency}` },
           ],
@@ -326,12 +337,12 @@ export async function handleStripeEvent(event: { type: string; data: { object: R
     const orderId = typeof object.client_reference_id === "string" ? object.client_reference_id : null;
     if (!orderId) return;
     if (object.payment_status !== "paid") return; // async methods confirm later
-    if (object.amount_total !== PREMIUM_PRICE_CENTS || String(object.currency).toUpperCase() !== PREMIUM_CURRENCY) {
+    const order = await db.paymentOrder.findUnique({ where: { id: orderId } });
+    if (!order || order.method !== "stripe") return;
+    if (object.amount_total !== order.amountCents || String(object.currency).toUpperCase() !== PREMIUM_CURRENCY) {
       log.warn({ orderId, amount: object.amount_total, currency: object.currency }, "stripe amount mismatch");
       return;
     }
-    const order = await db.paymentOrder.findUnique({ where: { id: orderId } });
-    if (!order || order.method !== "stripe") return;
     const txRef = typeof object.payment_intent === "string" ? object.payment_intent : String(object.id);
     await markPaid(order, txRef, { stripeSession: object.id, email: (object.customer_details as { email?: string } | undefined)?.email ?? null });
   } else if (event.type === "charge.refunded" && typeof object.payment_intent === "string") {
@@ -364,14 +375,14 @@ export async function handlePaypalIpn(rawBody: string) {
     return;
   }
   if (status !== "Completed" || !txn) return;
-  if (data.get("mc_gross") !== (PREMIUM_PRICE_CENTS / 100).toFixed(2) || data.get("mc_currency") !== PREMIUM_CURRENCY) {
-    log.warn({ gross: data.get("mc_gross"), currency: data.get("mc_currency") }, "paypal amount mismatch");
-    return;
-  }
   const orderId = data.get("custom") ?? data.get("invoice");
   if (!orderId) return;
   const order = await db.paymentOrder.findUnique({ where: { id: orderId } });
   if (!order || order.method !== "paypal") return;
+  if (data.get("mc_gross") !== (order.amountCents / 100).toFixed(2) || data.get("mc_currency") !== PREMIUM_CURRENCY) {
+    log.warn({ gross: data.get("mc_gross"), currency: data.get("mc_currency") }, "paypal amount mismatch");
+    return;
+  }
   await markPaid(order, `paypal:${txn}`, { payer: data.get("payer_email") ?? null });
 }
 

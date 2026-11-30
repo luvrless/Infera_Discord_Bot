@@ -416,10 +416,23 @@ export const OPERATOR_ACTIONS: OperatorAction[] = [
   } }),
 
   // ================================================= MODERATION · global users
-  A({ id: "premium.grant", group: "exclusive", scope: "user", label: "Grant Premium", description: "Gives a user lifetime INFERA Premium for free.", danger: 1, params: [USER, REASON], run: async (ctx) => {
+  A({ id: "premium.grant", group: "exclusive", scope: "user", label: "Grant Premium or Ultra", description: "Gives a user lifetime INFERA Premium or Ultra for free.", danger: 1, params: [USER, { key: "tier", label: "Plan", type: "select", options: [{ value: "premium", label: "Premium" }, { value: "ultra", label: "Ultra" }] }, REASON], run: async (ctx) => {
     const userId = id(ctx, "userId");
-    await services.premium.grant(userId, "operator", { grantedBy: ctx.actorId, note: reasonOf(ctx) ?? undefined });
-    return { message: "Premium granted." };
+    const tier = str(ctx, "tier", 10) === "ultra" ? "ultra" : "premium";
+    await services.premium.grant(userId, "operator", { grantedBy: ctx.actorId, note: reasonOf(ctx) ?? undefined, tier });
+    return { message: `${tier === "ultra" ? "Ultra" : "Premium"} granted.` };
+  } }),
+  A({ id: "premium.code_create", group: "exclusive", scope: "platform", label: "Create Premium codes", description: "Creates redeemable Premium or Ultra codes. Members redeem them under Dashboard → Premium.", danger: 1, params: [{ key: "tier", label: "Plan", type: "select", options: [{ value: "premium", label: "Premium" }, { value: "ultra", label: "Ultra" }] }, { key: "count", label: "How many codes", type: "number", min: 1, max: 50 }, { key: "maxUses", label: "Uses per code", type: "number", min: 1, max: 10000 }, { key: "days", label: "Expires after (days, 0 = never)", type: "number", min: 0, max: 3650 }, { key: "code", label: "Custom code (optional, single code)", type: "text" }, { key: "note", label: "Note", type: "text" }], run: async (ctx) => {
+    const result = await services.premium.createCodes(ctx.actorId, { tier: str(ctx, "tier", 10), count: num(ctx, "count", 1, 50, 1), maxUses: num(ctx, "maxUses", 1, 10000, 1), days: num(ctx, "days", 0, 3650, 0), code: str(ctx, "code", 32), note: str(ctx, "note", 200) });
+    return { message: `${result.codes.length} ${result.tier} code${result.codes.length === 1 ? "" : "s"}: ${result.codes.join(", ")}`, data: result };
+  } }),
+  A({ id: "premium.code_list", group: "normal", scope: "platform", label: "List Premium codes", description: "Shows the latest codes, their plan and how often they were used.", danger: 0, params: [], run: async () => {
+    const codes = await services.premium.listCodes();
+    return { message: `${codes.length} codes.`, data: codes.map((row) => ({ code: row.code, tier: row.tier, uses: `${row.uses}/${row.maxUses}`, expires: row.expiresAt?.toISOString() ?? "never", disabled: row.disabled, note: row.note })) };
+  } }),
+  A({ id: "premium.code_disable", group: "exclusive", scope: "platform", label: "Disable a Premium code", description: "The code can't be redeemed anymore. Premium already given stays.", danger: 1, params: [{ key: "code", label: "Code", type: "text", required: true }], run: async (ctx) => {
+    await services.premium.disableCode(str(ctx, "code", 40));
+    return { message: "Code disabled." };
   } }),
   A({ id: "premium.revoke", group: "exclusive", scope: "user", label: "Revoke Premium", description: "Removes a user's Premium. Their servers lose premium features.", danger: 2, params: [USER, REASON], run: async (ctx) => {
     await services.premium.revoke(id(ctx, "userId"), reasonOf(ctx) ?? "Revoked by the operator");
