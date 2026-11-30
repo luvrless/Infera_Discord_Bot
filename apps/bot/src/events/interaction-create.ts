@@ -79,7 +79,7 @@ async function handleButton(client: InferaClient, interaction: Interaction): Pro
         await interaction.reply(
           (result.entered
             ? note(0x22c55e, `### 🎉 You're in!\nGood luck. **${result.entries}** ${result.entries === 1 ? "entry" : "entries"} so far.${result.weight > 1 ? `\nYour roles give you **${result.weight}x** the chance.` : ""}`)
-            : note(0x8b5cf6, "### You're already entered\nWant to leave the giveaway?", [
+            : note(0xd6d6db, "### You're already entered\nWant to leave the giveaway?", [
                 { type: 1, components: [{ type: 2, style: 4, label: "Leave giveaway", custom_id: `giveaway:leave:${id}` }] },
               ])) as never,
         );
@@ -94,7 +94,7 @@ async function handleButton(client: InferaClient, interaction: Interaction): Pro
         const list = await client.services.giveaways.participants(id, 60);
         const lines = list.users.map((entry, index) => `${index + 1}. <@${entry.userId}>${entry.weight > 1 ? ` · ${entry.weight}x` : ""}${entry.won ? " 🏆" : ""}`);
         await interaction.reply(
-          note(0x8b5cf6, `### 👥 Participants · ${list.total}\n${lines.length ? lines.join("\n") : "Nobody has entered yet."}${list.total > list.users.length ? `\n-# and ${list.total - list.users.length} more` : ""}`.slice(0, 3900)) as never,
+          note(0xd6d6db, `### 👥 Participants · ${list.total}\n${lines.length ? lines.join("\n") : "Nobody has entered yet."}${list.total > list.users.length ? `\n-# and ${list.total - list.users.length} more` : ""}`.slice(0, 3900)) as never,
         );
         return;
       }

@@ -129,7 +129,7 @@ export function normalizeApplicationSettings(raw: unknown): ApplicationSettings 
   }
   return {
     questions,
-    color: typeof value.color === "string" && HEX.test(value.color) ? value.color : "#3B82F6",
+    color: typeof value.color === "string" && HEX.test(value.color) ? value.color : "#D6D6DB",
     cooldownHours: int(value.cooldownHours, 0, 8760, 0),
     maxPerUser: int(value.maxPerUser, 0, 100, 0),
     maxSubmissions: int(value.maxSubmissions, 0, 100_000, 0),
@@ -232,7 +232,7 @@ export function renderApplicationReview(input: {
   meta.push(`**Status:** ${APPLICATION_STATUS_LABEL[submission.status]}`);
   if (submission.reviewerId) meta.push(`**Reviewed by:** <@${submission.reviewerId}>`);
   if (submission.decisionReason) meta.push(`**Reason:** ${submission.decisionReason.slice(0, 500)}`);
-  const color = decided ? APPLICATION_STATUS_COLOR[submission.status] : Number.parseInt((HEX.test(input.color) ? input.color : "#3B82F6").slice(1), 16);
+  const color = decided ? APPLICATION_STATUS_COLOR[submission.status] : Number.parseInt((HEX.test(input.color) ? input.color : "#D6D6DB").slice(1), 16);
   const components = decided
     ? []
     : [

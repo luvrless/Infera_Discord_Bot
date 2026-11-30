@@ -153,7 +153,7 @@ export function verificationSettings(values: Record<string, unknown>): Verificat
       description: str(values["security.verification_panel_description"], "To keep **{server}** safe, every member verifies once. It only takes a few seconds."),
       button: str(values["security.verification_panel_button"], "Verify").slice(0, 40),
       buttonEmoji: typeof values["security.verification_panel_button_emoji"] === "string" ? (values["security.verification_panel_button_emoji"] as string).trim().slice(0, 32) : "",
-      color: hex(values["security.verification_panel_color"], "#3B82F6"),
+      color: hex(values["security.verification_panel_color"], "#D6D6DB"),
       image: safeImageUrl(values["security.verification_panel_image"]),
       hint: typeof values["security.verification_panel_hint"] === "string" ? (values["security.verification_panel_hint"] as string) : "",
       // The footer can be cleared on purpose, so only a missing value falls back.
@@ -175,7 +175,7 @@ export function verificationSettings(values: Record<string, unknown>): Verificat
       checkTitle: str(values["security.verification_page_check_title"], "Quick human check"),
       checkText: str(values["security.verification_page_check_text"], "Type the characters you see in the image."),
       success: str(values["security.verification_page_success"], "You're verified. You can close this page and head back to {server}."),
-      accent: hex(values["security.verification_page_accent"], "#3B82F6"),
+      accent: hex(values["security.verification_page_accent"], "#D6D6DB"),
       theme: THEMES.includes(theme as VerificationTheme) ? (theme as VerificationTheme) : "aurora",
       background: safeImageUrl(values["security.verification_page_background"]),
     },

@@ -43,7 +43,7 @@ export const PRESETS: Preset[] = [
       "automod.enabled": true,
       "automod.anti_spam.enabled": true,
       "automod.anti_mention.enabled": true,
-      "general.color": "#8B5CF6",
+      "general.color": "#D6D6DB",
     },
   },
   {

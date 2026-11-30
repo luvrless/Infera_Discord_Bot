@@ -29,7 +29,7 @@ const responses = {
     "You have the confidence of someone who has never read the room.",
     "Your best quality is how easy you are to mute.",
   ],
-  colors: ["#8B5CF6", "#22D3EE", "#F472B6", "#34D399", "#FBBF24", "#F87171", "#A78BFA", "#60A5FA"],
+  colors: ["#D6D6DB", "#22D3EE", "#F472B6", "#34D399", "#FBBF24", "#F87171", "#A78BFA", "#60A5FA"],
 };
 
 function random<T>(items: readonly T[]): T {

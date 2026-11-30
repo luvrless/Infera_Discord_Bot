@@ -159,10 +159,10 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   str("general.prefix", "general", ".", "Command prefix used for message commands.", { max: 5 }),
   enumOf("general.language", "general", ["en"], "en", "Guild language."),
   str("general.timezone", "general", "UTC", "IANA timezone used for scheduling and timestamps.", { max: 64 }),
-  color("general.color", "general", "#8B5CF6", "Primary embed accent colour."),
+  color("general.color", "general", "#D6D6DB", "Primary embed accent colour."),
   enumOf("general.command_mode", "general", ["slash", "prefix", "hybrid"], "hybrid", "Which command interfaces are accepted."),
   str("general.maintenance_notice", "general", "", "Shown when the guild has maintenance mode enabled.", { max: 500 }),
-  color("general.default_embed_color", "general", "#8B5CF6", "Fallback embed colour."),
+  color("general.default_embed_color", "general", "#D6D6DB", "Fallback embed colour."),
 
   // ------------------------------------------------------------- moderation
   bool("moderation.enabled", "moderation", true, "Enable moderation commands and automation."),
@@ -249,7 +249,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   str("security.verification_panel_title", "security", "Verify to unlock {server}", "Verification panel title.", { max: 200 }),
   str("security.verification_panel_description", "security", "To keep **{server}** safe, every member verifies once. It only takes a few seconds.", "Verification panel text.", { max: 2000 }),
   str("security.verification_panel_button", "security", "Verify", "Verification panel button label.", { max: 40 }),
-  color("security.verification_panel_color", "security", "#3B82F6", "Verification panel accent colour."),
+  color("security.verification_panel_color", "security", "#D6D6DB", "Verification panel accent colour."),
   str("security.verification_panel_image", "security", "", "Banner image shown in the verification panel (https URL).", { max: 500 }),
   str("security.verification_panel_hint", "security", "", "Line under the divider on the panel. Empty uses a hint for the chosen method.", { max: 500 }),
   str("security.verification_panel_age_text", "security", "🗓️ Accounts must be at least **{days} days** old.", "Line shown when a minimum account age is set. {days} is the number of days. Empty hides it.", { max: 300 }),
@@ -268,7 +268,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   str("security.verification_page_description", "security", "Verify your Discord account to get access. It only takes a few seconds.", "Verification page text.", { max: 600 }),
   str("security.verification_page_button", "security", "Verify now", "Verification page button label.", { max: 40 }),
   str("security.verification_page_success", "security", "You're verified. You can close this page and head back to {server}.", "Message shown after verifying.", { max: 400 }),
-  color("security.verification_page_accent", "security", "#3B82F6", "Verification page accent colour."),
+  color("security.verification_page_accent", "security", "#D6D6DB", "Verification page accent colour."),
   enumOf("security.verification_page_theme", "security", ["aurora", "midnight", "glass", "minimal"], "aurora", "Verification page background style."),
   str("security.verification_page_background", "security", "", "Custom background image for the verification page (https URL).", { max: 500 }),
 
@@ -286,7 +286,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   bool("welcome.embed.enabled", "welcome", false, "Render the welcome message as an embed."),
   str("welcome.embed.title", "welcome", "", "Welcome embed title.", { max: 256 }),
   str("welcome.embed.description", "welcome", "", "Welcome embed description."),
-  color("welcome.embed.color", "welcome", "#8B5CF6", "Welcome embed colour."),
+  color("welcome.embed.color", "welcome", "#D6D6DB", "Welcome embed colour."),
   bool("welcome.image.enabled", "welcome", false, "Generate a welcome card image."),
   bool("welcome.dm.enabled", "welcome", false, "Also DM the welcome message."),
   str("welcome.dm.message", "welcome", "", "Direct message sent on join."),
@@ -313,7 +313,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
   snowflake("goodbye.channel_id", "goodbye", "Channel for goodbye messages."),
   str("goodbye.message", "goodbye", "**{user}** left the server.", "Goodbye message. Supports placeholders."),
   bool("goodbye.embed.enabled", "goodbye", false, "Render the goodbye message as an embed."),
-  color("goodbye.embed.color", "goodbye", "#8B5CF6", "Goodbye embed colour."),
+  color("goodbye.embed.color", "goodbye", "#D6D6DB", "Goodbye embed colour."),
 
   // ---------------------------------------------------------------- logging
   bool("logging.enabled", "logging", false, "Enable event logging."),
@@ -344,7 +344,7 @@ export const CONFIG_DEFINITIONS: ConfigDefinition[] = [
     "GG {user}, you reached level **{level}**!",
     "Message sent when a member levels up. Supports {user} and {level}.",
   ),
-  color("leveling.rank_card_color", "leveling", "#8B5CF6", "Rank card accent colour."),
+  color("leveling.rank_card_color", "leveling", "#D6D6DB", "Rank card accent colour."),
   str("leveling.rank_card_background", "leveling", "", "Custom rank card background URL.", { max: 500 }),
   bool("leveling.leaderboard_enabled", "leveling", true, "Enable server leaderboards."),
   bool("leveling.global_opt_in", "leveling", false, "Opt in to the global leaderboard."),

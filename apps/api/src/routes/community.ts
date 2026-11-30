@@ -666,7 +666,7 @@ export const communityRoutes: FastifyPluginAsync = async (app) => {
         {
           title: panel.title.slice(0, 256),
           description: panel.description?.slice(0, 4096) || "Choose the roles you want below.",
-          color: 0x8b5cf6,
+          color: 0xd6d6db,
           footer: { text: "INFERA self roles" },
         },
       ],

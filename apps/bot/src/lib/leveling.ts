@@ -51,7 +51,7 @@ export async function grantMessageXp(client: InferaClient, message: Message): Pr
   const embed = card({
     title: `Level ${result.level} reached!`,
     description: text,
-    color: parseColor(personal?.rankColor ?? values.str("leveling.rank_card_color", "#8B5CF6")),
+    color: parseColor(personal?.rankColor ?? values.str("leveling.rank_card_color", "#D6D6DB")),
     thumbnail: message.member?.displayAvatarURL({ size: 256 }) ?? message.author.displayAvatarURL({ size: 256 }),
     fields: rank
       ? [

@@ -88,7 +88,7 @@ export class SchedulerService {
           throw new Error("scheduled message is missing a channel or content");
         }
         if (payload.style === "embed" || payload.style === "panel") {
-          const color = typeof payload.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(payload.embedColor) ? Number.parseInt(payload.embedColor.slice(1), 16) : 0x8b5cf6;
+          const color = typeof payload.embedColor === "string" && /^#[0-9a-fA-F]{6}$/.test(payload.embedColor) ? Number.parseInt(payload.embedColor.slice(1), 16) : 0xd6d6db;
           const title = typeof payload.embedTitle === "string" ? payload.embedTitle.slice(0, 256) : "";
           await this.discord.sendMessage(channelId, {
             // "panel" = Components V2 panel; "embed" keeps the classic embed.

@@ -63,7 +63,7 @@ export class GiveawayService {
     const required = parseJson<string[]>(giveaway.requiredRoles, []);
     const excluded = parseJson<string[]>(giveaway.excludedRoles, []);
     const bonus = Object.entries(parseJson<Record<string, number>>(giveaway.bonusRoles, {})).filter(([id, extra]) => SNOWFLAKE.test(id) && extra > 0);
-    const color = state === "active" ? 0x8b5cf6 : state === "cancelled" ? 0xef4444 : (info.winners?.length ?? 0) > 0 ? 0x22c55e : 0x71717a;
+    const color = state === "active" ? 0xd6d6db : state === "cancelled" ? 0xef4444 : (info.winners?.length ?? 0) > 0 ? 0x22c55e : 0x71717a;
     const parts: Array<Record<string, unknown>> = [];
 
     if (state === "active" && giveaway.pingRoleId) parts.push({ type: 10, content: `<@&${giveaway.pingRoleId}>` });
