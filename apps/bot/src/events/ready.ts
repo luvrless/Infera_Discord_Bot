@@ -60,8 +60,9 @@ export async function onReady(client: InferaClient): Promise<void> {
 
   // Discord caps global slash commands at 100. Register the overflow in each
   // guild scope so the full command set remains reachable from slash.
+  // Always set (even an empty list) so removed commands disappear from servers.
   const overflow = registry.slashOverflow(100).map(buildSlashData);
-  if (overflow.length > 0) {
+  {
     await Promise.allSettled(
       [...client.guilds.cache.values()].map((guild) =>
         guild.commands

@@ -26,7 +26,7 @@ import type { CommandDefinition } from "./core/types";
  * Every canonical command. Aliases live on the definition and are never
  * registered as commands of their own.
  */
-export const COMMANDS: CommandDefinition[] = [
+const ALL_COMMANDS: CommandDefinition[] = [
   ...general,
   ...musicCommands,
   ...moderation,
@@ -49,6 +49,28 @@ export const COMMANDS: CommandDefinition[] = [
   ...memberTools,
   ...botProfile,
 ];
+
+/**
+ * Commands taken out of INFERA (owner decision). Their code stays in the repo
+ * but they are no longer registered, listed or runnable.
+ */
+const REMOVED_COMMANDS = new Set([
+  // bot status
+  "ping", "uptime", "botinfo",
+  // extra music controls
+  "dj", "savesong", "savedsongs", "loop", "shufflequeue",
+  // action GIFs
+  "hug", "pat", "slap", "cuddle", "bonk", "highfive",
+  // filler fun
+  "choosemany", "lovemeter", "dicenotation", "fortune", "advice", "affirmation", "chatstarter", "yesno", "shuffle",
+  "randomletter", "randommember", "randomemoji", "neverhaveiever", "riddle", "flipcoins", "drawcard", "rollstats", "rpsls", "teams", "minesweeper",
+]);
+/** Whole filler tool groups that are removed. */
+const REMOVED_GROUPS = new Set(["text", "fonts", "encode", "math", "convert"]);
+
+export const COMMANDS: CommandDefinition[] = ALL_COMMANDS.filter(
+  (command) => !REMOVED_COMMANDS.has(command.name) && !(command.slashGroup && REMOVED_GROUPS.has(command.slashGroup)),
+);
 
 // Side-effect registration: importing this package populates the registry used
 // by the bot, the slash-command deployer and the generated manifest.
