@@ -2429,23 +2429,6 @@
   ]
  },
  {
-  "name": "join",
-  "description": "Make INFERA join your voice channel.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music join",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "joined",
   "description": "When a member joined this server.",
   "category": "utility",
@@ -2602,25 +2585,6 @@
     "required": false
    }
   ]
- },
- {
-  "name": "leave",
-  "description": "Make INFERA leave the voice channel.",
-  "category": "music",
-  "aliases": [
-   "dc"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music leave",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "levelreward",
@@ -3234,25 +3198,6 @@
   ]
  },
  {
-  "name": "nowplaying",
-  "description": "Show the song that's playing.",
-  "category": "music",
-  "aliases": [
-   "np"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music nowplaying",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "nsfw",
   "description": "Toggle age-restriction (NSFW) on this channel.",
   "category": "configuration",
@@ -3304,23 +3249,6 @@
   "guildOnly": true,
   "slash": true,
   "slashPath": "/info oldestmembers",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "pause",
-  "description": "Pause the music.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music pause",
   "module": null,
   "userPermissions": [],
   "botPermissions": [],
@@ -3381,30 +3309,6 @@
     "description": "Member to inspect",
     "type": "member",
     "required": false
-   }
-  ]
- },
- {
-  "name": "play",
-  "description": "Play a song or playlist: YouTube, Spotify, SoundCloud, Last.fm link or a search.",
-  "category": "music",
-  "aliases": [],
-  "usage": "play <link or song name>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music play",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "song",
-    "description": "Link or song name",
-    "type": "string",
-    "required": true
    }
   ]
  },
@@ -3748,23 +3652,6 @@
     "required": false
    }
   ]
- },
- {
-  "name": "queue",
-  "description": "Show the music queue.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music queue",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "quote",
@@ -4161,23 +4048,6 @@
     "required": true
    }
   ]
- },
- {
-  "name": "resume",
-  "description": "Resume the music.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music resume",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "richest",
@@ -5227,25 +5097,6 @@
   "options": []
  },
  {
-  "name": "skip",
-  "description": "Skip to the next song.",
-  "category": "music",
-  "aliases": [
-   "sk"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music skip",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "slots",
   "description": "Spin the slot machine.",
   "category": "economy_games",
@@ -5512,23 +5363,6 @@
     "required": false
    }
   ]
- },
- {
-  "name": "stop",
-  "description": "Stop the music and clear the queue.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music stop",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "storeclaims",
@@ -6855,30 +6689,6 @@
     "description": "Channel for the panel (default: this one)",
     "type": "channel",
     "required": false
-   }
-  ]
- },
- {
-  "name": "vol",
-  "description": "Set the music volume (0–150).",
-  "category": "music",
-  "aliases": [],
-  "usage": "vol <percent>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music volume",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "percent",
-    "description": "Volume in percent",
-    "type": "integer",
-    "required": true
    }
   ]
  },
