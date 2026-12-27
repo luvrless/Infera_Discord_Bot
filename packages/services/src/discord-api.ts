@@ -1,4 +1,4 @@
-import { toComponentsV2 } from "@infera/shared";
+import { installMentionNames, nameLookup, toComponentsV2 } from "@infera/shared";
 import { REST, Routes } from "discord.js";
 import { ErrorCode, InferaError } from "@infera/shared";
 
@@ -129,6 +129,10 @@ export class DiscordApi {
 
   constructor(token: string) {
     this.rest = new REST({ version: "10", timeout: 15_000 }).setToken(token);
+    installMentionNames(this.rest, nameLookup(async (id) => {
+      const user = await this.getUser(id);
+      return user.global_name || user.username;
+    }));
   }
 
   private async request<T>(

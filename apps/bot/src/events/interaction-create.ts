@@ -93,6 +93,9 @@ async function handleButton(client: InferaClient, interaction: Interaction): Pro
       }
       if (action === "list") {
         const list = await client.services.giveaways.participants(id, 60);
+        // One request for all of them, so every name is known right away.
+        const unknown = list.users.map((entry) => entry.userId).filter((userId) => !client.users.cache.has(userId));
+        if (unknown.length) await interaction.guild.members.fetch({ user: unknown, time: 1_200 }).catch(() => undefined);
         const lines = list.users.map((entry, index) => `${index + 1}. <@${entry.userId}>${entry.weight > 1 ? ` · ${entry.weight}x` : ""}${entry.won ? " 🏆" : ""}`);
         await interaction.reply(
           note(0xd6d6db, `### 👥 Participants · ${list.total}\n${lines.length ? lines.join("\n") : "Nobody has entered yet."}${list.total > list.users.length ? `\n-# and ${list.total - list.users.length} more` : ""}`.slice(0, 3900)) as never,

@@ -29,10 +29,13 @@ export const RELEASES: ReleaseNote[] = [
   {
     version: "2026.12.27-5",
     date: "2026-12-27",
-    title: "Welcome messages show the member again",
-    summary: "Welcome messages no longer show a raw ID instead of the member's name.",
+    title: "No more unknown users",
+    summary: "Messages show the member's name instead of an ID or \"@unknown-user\".",
     features: ["fixwelcomes repairs old welcome messages that show an ID instead of a name."],
-    fixes: ["Welcome embeds now really mention the member, so the name shows up for everyone."],
+    fixes: [
+      "Welcome embeds now really mention the member, so the name shows up for everyone.",
+      "Giveaways, logs, tickets, leaderboards and every other message show names, linked to the profile, wherever nobody gets pinged.",
+    ],
     downtime: "The bot restarts for about a minute.",
     major: false,
   },

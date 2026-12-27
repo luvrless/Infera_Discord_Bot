@@ -1,7 +1,7 @@
 import { Client, GatewayIntentBits, Partials } from "discord.js";
 import type { RobloxServices } from "@infera/integrations";
 import type { ServiceContainer } from "@infera/services";
-import type { Env } from "@infera/shared";
+import { installMentionNames, nameLookup, type Env } from "@infera/shared";
 
 /**
  * Intents INFERA actually consumes. Presences and message content on other
@@ -41,6 +41,8 @@ export class InferaClient extends Client {
       // and rejects the project's "auto" value.
       shards: shardIds(env) ?? "auto",
     });
+    // Every message the bot sends shows names instead of "@unknown-user".
+    installMentionNames(this.rest, nameLookup(async (id) => (this.users.cache.get(id) ?? (await this.users.fetch(id))).displayName));
     this.env = env;
     this.services = services;
     this.roblox = roblox;

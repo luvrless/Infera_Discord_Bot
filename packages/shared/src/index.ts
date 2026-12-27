@@ -17,6 +17,7 @@ export * from "./uwu";
 export * from "./stores";
 export * from "./applications";
 export * from "./v2";
+export * from "./mention-names";
 export * from "./verification";
 export * from "./premium";
 export * from "./user-settings";
