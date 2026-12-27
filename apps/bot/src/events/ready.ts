@@ -13,6 +13,7 @@ import { startStoreLoop } from "../lib/stores";
 import { startTimerLoop } from "../lib/posting";
 import { presenceController } from "../lib/presence";
 import { restoreMusic } from "../lib/music";
+import { repairOldWelcomes } from "../lib/welcome-repair";
 
 const log = createLogger("bot:ready");
 
@@ -82,6 +83,9 @@ export async function onReady(client: InferaClient): Promise<void> {
     await client.services.cache.set(key, true, 60 * 60 * 24 * 365);
     log.info({ repaired }, "application panels repaired");
   })().catch((error: unknown) => log.warn({ err: error }, "application panel repair failed"));
+
+  // Old welcome messages that show a raw ID instead of the member.
+  setTimeout(() => void repairOldWelcomes(client).catch((error: unknown) => log.warn({ err: error }, "welcome repair failed")), 60_000).unref?.();
 
   startHeartbeat(client);
   startStoreLoop(client);

@@ -27,6 +27,16 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.12.27-5",
+    date: "2026-12-27",
+    title: "Welcome messages show the member again",
+    summary: "Welcome messages no longer show a raw ID instead of the member's name.",
+    features: ["fixwelcomes repairs old welcome messages that show an ID instead of a name."],
+    fixes: ["Welcome embeds now really mention the member, so the name shows up for everyone."],
+    downtime: "The bot restarts for about a minute.",
+    major: false,
+  },
+  {
     version: "2026.12.27-4",
     date: "2026-12-27",
     title: "Voice control panel redesign",

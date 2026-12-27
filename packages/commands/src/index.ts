@@ -21,6 +21,7 @@ import security from "./categories/security";
 import utility from "./categories/utility";
 import voiceCommands from "./categories/voice";
 import { registry } from "./core/registry";
+export { repairWelcomeMessages } from "./core/welcome-repair";
 import type { CommandDefinition } from "./core/types";
 
 /**

@@ -1,9 +1,13 @@
 import { PermissionLevel, formatNumber, truncate } from "@infera/shared";
 import { embed } from "../core/context";
 import type { CommandDefinition } from "../core/types";
+import { repairWelcomeMessages } from "../core/welcome-repair";
 import type { AutomodSection, AutomodSectionConfig } from "@infera/services";
 
 const Admin = PermissionLevel.Admin;
+
+/** Servers whose old welcome messages are being repaired right now. */
+const repairing = new Set<string>();
 
 function truthy(value: string | undefined): boolean | null {
   if (!value) return null;
@@ -244,6 +248,36 @@ const configuration: CommandDefinition[] = [
         ctx.user.id,
       );
       return ctx.ok(`Welcome messages will be sent to <#${channelId}>.`);
+    },
+  },
+  {
+    name: "fixwelcomes",
+    description: "Repair old welcome messages that show an ID instead of the member's name.",
+    category: "configuration",
+    level: Admin,
+    usage: "fixwelcomes [#channel]",
+    slash: false,
+    async execute(ctx) {
+      const guild = ctx.requireGuild();
+      const channelId = (ctx.args[0] ?? "").replace(/[<#>]/g, "") || (await ctx.services.config.getValue<string | null>(guild.id, "welcome.channel_id"));
+      const channel = channelId ? await guild.channels.fetch(channelId).catch(() => null) : null;
+      if (!channel?.isTextBased()) return ctx.error("Set a welcome channel first, or name one: `fixwelcomes #channel`.");
+      if (repairing.has(guild.id)) return ctx.error("Already repairing the welcome messages in this server.");
+      repairing.add(guild.id);
+      const origin = ctx.message?.channel;
+      const report = async (text: string) => {
+        if (origin?.isSendable()) await origin.send({ content: text, allowedMentions: { parse: [] } }).catch(() => undefined);
+      };
+      // Runs in the background: hundreds of old messages take a while.
+      void repairWelcomeMessages(channel, ctx.client.user!.id)
+        .then((result) =>
+          report(
+            `Welcome messages in <#${channel.id}>: ${formatNumber(result.fixed)} repaired${result.failed ? `, ${formatNumber(result.failed)} could not be edited` : ""}.${result.limited ? " Discord's limit for editing old messages was reached. Run the command again later to continue." : ""}`,
+          ),
+        )
+        .catch(() => report("The welcome messages could not be read. Check that INFERA can see the channel and its message history."))
+        .finally(() => repairing.delete(guild.id));
+      return ctx.ok(`Repairing the old welcome messages in <#${channel.id}>. Nobody gets pinged and the messages keep their design. This can take an hour or more for hundreds of messages; I'll post here when it's done.`);
     },
   },
   {

@@ -25,12 +25,18 @@ export const WELCOME_PLACEHOLDERS = [
   "{joined_at}",
 ] as const;
 
-export function applyPlaceholders(template: string, member: PlaceholderMember): string {
+/** "@name" as plain text, for places where Discord can't show a mention (embed titles, members who left). */
+export function plainName(member: { user: { username: string } }): string {
+  return `@${member.user.username.replace(/([\\_*~`|])/g, "\\$1")}`;
+}
+
+/** `mention` replaces what {user} turns into; by default a real mention. */
+export function applyPlaceholders(template: string, member: PlaceholderMember, mention = `<@${member.id}>`): string {
   const created = member.user.createdAt ? member.user.createdAt.toISOString().slice(0, 10) : "";
   const joined = member.joinedAt ? member.joinedAt.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10);
   const icon = member.guild.iconURL?.({ size: 256 }) ?? "";
   const replacements: Record<string, string> = {
-    "{user}": `<@${member.id}>`,
+    "{user}": mention,
     "{username}": member.user.username,
     "{user_id}": member.id,
     "{server}": member.guild.name,

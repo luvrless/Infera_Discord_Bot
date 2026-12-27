@@ -310,19 +310,23 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
         .replaceAll("{user.name}", access.session.user.username)
         .replaceAll("{user.id}", access.session.user.id)
         .replaceAll("{memberCount}", String(guildMemberCount(access.botGuild) ?? 0));
-    const content = replace(body.message ?? (values["welcome.message"] as string) ?? "");
+    const message = replace(body.message ?? (values["welcome.message"] as string) ?? "");
     const embedEnabled = body.embed?.enabled ?? false;
+    // Same as the real welcome message: an embed gets the mention as text so the name always shows.
+    const tag = `<@${access.session.user.id}>`;
+    const description = replace(body.embed?.description ?? "") || message;
+    const content = embedEnabled ? (description.includes(tag) ? tag : "") : message;
     let messageId: string | null = null;
     try {
-      const message = await services.discord.sendMessage(body.channelId, {
+      const sent = await services.discord.sendMessage(body.channelId, {
         v2: false,
         ...(content ? { content } : {}),
         ...(embedEnabled
           ? {
               embeds: [
                 {
-                  title: replace(body.embed?.title ?? "").slice(0, 256) || undefined,
-                  description: replace(body.embed?.description ?? content).slice(0, 4000),
+                  title: replace((body.embed?.title ?? "").replaceAll("{user}", `@${access.session.user.username}`)).slice(0, 256) || undefined,
+                  description: description.slice(0, 4000),
                   color: Number.parseInt((body.embed?.color ?? "#D6D6DB").replace("#", ""), 16) || 0xd6d6db,
                   thumbnail: { url: access.session.user.avatar ? `https://cdn.discordapp.com/avatars/${access.session.user.id}/${access.session.user.avatar}.png` : "" },
                 },
@@ -330,7 +334,7 @@ export const guildRoutes: FastifyPluginAsync = async (app) => {
             }
           : {}),
       });
-      messageId = message.id;
+      messageId = sent.id;
     } catch (error) {
       throw new InferaError("Discord rejected the test message", {
         code: ErrorCode.EXTERNAL_API_UNAVAILABLE,
