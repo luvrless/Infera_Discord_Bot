@@ -1,3 +1,4 @@
+import { handleVoicePanelInteraction } from "../lib/voice-panel";
 import { CommandContext, helpCategory, helpHome, registry } from "@infera/commands";
 import { PermissionLevel, isPlatformOwner, createLogger } from "@infera/shared";
 import type { Interaction } from "discord.js";
@@ -180,6 +181,7 @@ export async function onInteractionCreate(
   if (await handleVerificationInteraction(client, interaction)) return;
   if (await handleDmAppealInteraction(client, interaction)) return;
   if (client.music && (await handleMusicInteraction(client, client.music, interaction))) return;
+  if (await handleVoicePanelInteraction(client, interaction)) return;
   if (await handleStoreInteraction(client, interaction)) return;
   if (await handleApplicationInteraction(client, interaction)) return;
   if (await handleAppealInteraction(client, interaction)) return;

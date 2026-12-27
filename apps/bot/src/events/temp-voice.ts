@@ -2,6 +2,7 @@ import { ChannelType, PermissionFlagsBits, type VoiceState } from "discord.js";
 import { createLogger } from "@infera/shared";
 import type { InferaClient } from "../client";
 import { readConfig } from "../lib/guilds";
+import { voicePanel } from "@infera/commands";
 
 const log = createLogger("bot:voice");
 
@@ -43,6 +44,10 @@ export async function onTempVoice(client: InferaClient, oldState: VoiceState, ne
         })
         .catch(() => undefined);
       await newState.member.voice.setChannel(channel, "Temporary voice channel").catch(() => undefined);
+      // Controls inside the channel's own chat as well as the interface channel.
+      await channel
+        .send({ content: `<@${newState.member.id}> this is your channel.`, ...voicePanel(lobbyId) })
+        .catch(() => undefined);
       await client.services.realtime
         .publish(guild.id, "voice.channel.created", { channelId: channel.id, ownerId: newState.member.id })
         .catch(() => undefined);

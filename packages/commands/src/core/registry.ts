@@ -97,6 +97,7 @@ export const SLASH_GROUPS: Record<string, string> = {
   channel: "Channel management",
   role: "Role management",
   profile: "INFERA's profile in this server",
+  voice: "Join-to-create voice channels",
 };
 
 export interface SlashGroup {

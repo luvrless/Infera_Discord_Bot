@@ -6693,6 +6693,50 @@
   ]
  },
  {
+  "name": "voicepanel",
+  "description": "Post the voice channel control panel in a channel.",
+  "category": "configuration",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 3,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/voice panel",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [],
+  "options": [
+   {
+    "name": "channel",
+    "description": "Channel for the panel (default: this one)",
+    "type": "channel",
+    "required": false
+   }
+  ]
+ },
+ {
+  "name": "voicesetup",
+  "description": "Create the join-to-create channel, a category and the control panel in one step.",
+  "category": "configuration",
+  "aliases": [],
+  "usage": null,
+  "examples": [],
+  "level": 3,
+  "cooldownMs": 3000,
+  "guildOnly": true,
+  "slash": true,
+  "slashPath": "/voice setup",
+  "module": null,
+  "userPermissions": [],
+  "botPermissions": [
+   "ManageChannels",
+   "MoveMembers"
+  ],
+  "options": []
+ },
+ {
   "name": "vote",
   "description": "Quick yes/no vote with reactions.",
   "category": "utility",
