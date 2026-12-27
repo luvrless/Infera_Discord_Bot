@@ -69,7 +69,10 @@ const REMOVED_COMMANDS = new Set([
 const REMOVED_GROUPS = new Set(["text", "fonts", "encode", "math", "convert"]);
 
 export const COMMANDS: CommandDefinition[] = ALL_COMMANDS.filter(
-  (command) => !REMOVED_COMMANDS.has(command.name) && !(command.slashGroup && REMOVED_GROUPS.has(command.slashGroup)),
+  (command) =>
+    command.category !== "music" && // all music commands removed (owner decision)
+    !REMOVED_COMMANDS.has(command.name) &&
+    !(command.slashGroup && REMOVED_GROUPS.has(command.slashGroup)),
 );
 
 // Side-effect registration: importing this package populates the registry used

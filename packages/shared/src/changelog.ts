@@ -27,6 +27,15 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.12.27-2",
+    date: "2026-12-27",
+    title: "Music commands removed",
+    summary: "All music commands have been removed from INFERA.",
+    features: ["Removed every music command (play, pause, resume, skip, stop, join, leave, queue, nowplaying, vol)."],
+    downtime: "The bot restarts for about a minute.",
+    major: false,
+  },
+  {
     version: "2026.12.27-1",
     date: "2026-12-27",
     title: "Leaner command list",
