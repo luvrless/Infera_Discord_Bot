@@ -19,6 +19,7 @@ import moderation from "./categories/moderation";
 import roblox from "./categories/roblox";
 import security from "./categories/security";
 import utility from "./categories/utility";
+import voiceCommands from "./categories/voice";
 import { registry } from "./core/registry";
 import type { CommandDefinition } from "./core/types";
 
@@ -48,6 +49,7 @@ const ALL_COMMANDS: CommandDefinition[] = [
   ...funGames,
   ...memberTools,
   ...botProfile,
+  ...voiceCommands,
 ];
 
 /**
@@ -178,6 +180,7 @@ registry.registerAll(COMMANDS);
 
 export { CommandContext, embed, tokenize } from "./core/context";
 export { helpCategory, helpHome } from "./help-panel";
+export { voicePanel } from "./voice-panel";
 export { CommandRegistry, SLASH_GROUPS, buildSlashData, registry } from "./core/registry";
 export type { SlashEntry, SlashGroup } from "./core/registry";
 export type { CommandManifestEntry } from "./core/registry";

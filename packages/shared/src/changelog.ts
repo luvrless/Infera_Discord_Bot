@@ -27,6 +27,19 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.12.27-3",
+    date: "2026-12-27",
+    title: "Join-to-create controls",
+    summary: "Temporary voice channels now come with a control panel.",
+    features: [
+      "Voice control panel: lock, unlock, hide, show, user limit, rename, kick, permit, claim, transfer and delete.",
+      "The panel is posted in every new channel's chat and can be placed in any channel with /voice panel.",
+      "/voice setup creates the category, the join-to-create channel and the panel in one step.",
+    ],
+    downtime: "The bot restarts for about a minute.",
+    major: false,
+  },
+  {
     version: "2026.12.27-2",
     date: "2026-12-27",
     title: "Music commands removed",
