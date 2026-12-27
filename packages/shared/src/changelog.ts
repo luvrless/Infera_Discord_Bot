@@ -27,6 +27,15 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.12.27-4",
+    date: "2026-12-27",
+    title: "Voice control panel redesign",
+    summary: "The voice control panel is now one panel with its buttons inside.",
+    features: ["New voice control panels use Discord's Components V2 layout, in /voice setup, /voice panel and every new channel's chat."],
+    downtime: "The bot restarts for about a minute.",
+    major: false,
+  },
+  {
     version: "2026.12.27-3",
     date: "2026-12-27",
     title: "Join-to-create controls",

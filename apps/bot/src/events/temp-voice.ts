@@ -46,7 +46,7 @@ export async function onTempVoice(client: InferaClient, oldState: VoiceState, ne
       await newState.member.voice.setChannel(channel, "Temporary voice channel").catch(() => undefined);
       // Controls inside the channel's own chat as well as the interface channel.
       await channel
-        .send({ content: `<@${newState.member.id}> this is your channel.`, ...voicePanel(lobbyId) })
+        .send(voicePanel(lobbyId, `<@${newState.member.id}> this is your channel.`))
         .catch(() => undefined);
       await client.services.realtime
         .publish(guild.id, "voice.channel.created", { channelId: channel.id, ownerId: newState.member.id })
