@@ -51,66 +51,6 @@
   ]
  },
  {
-  "name": "acronym",
-  "description": "Make an acronym from words.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "acronym <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text acronym",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "advice",
-  "description": "A small piece of everyday advice.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "advice",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun advice",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "affirmation",
-  "description": "A positive affirmation.",
-  "category": "fun",
-  "aliases": [
-   "affirm"
-  ],
-  "usage": "affirmation",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun affirmation",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "afk",
   "description": "Set yourself AFK. People who mention you get told, and it clears when you talk again.",
   "category": "utility",
@@ -152,54 +92,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "age",
-  "description": "Exact age from a birth date.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "age <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert age",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "birthdate",
-    "description": "e.g. 2000-05-17",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "anagram",
-  "description": "Check if two words are anagrams.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "anagram <word> <word>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text anagram",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "anticaps",
@@ -505,54 +397,6 @@
   "options": []
  },
  {
-  "name": "area",
-  "description": "Convert areas (m2, km2, ha, acre, ft2, mi2…).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "area <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert area",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "atbash",
-  "description": "Atbash cipher (a↔z).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "atbash <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode atbash",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "automod",
   "description": "Enable, disable, or inspect automod.",
   "category": "configuration",
@@ -630,33 +474,6 @@
     "description": "User whose avatar to show",
     "type": "user",
     "required": false
-   }
-  ]
- },
- {
-  "name": "average",
-  "description": "Average, median, min, max and sum of numbers.",
-  "category": "utility",
-  "aliases": [
-   "mean",
-   "median"
-  ],
-  "usage": "average <numbers…>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math average",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
    }
   ]
  },
@@ -841,160 +658,6 @@
   ]
  },
  {
-  "name": "base",
-  "description": "Convert a number between bases (2–36).",
-  "category": "utility",
-  "aliases": [
-   "baseconvert",
-   "radix"
-  ],
-  "usage": "base <number> <from base> <to base>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert base",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "input",
-    "description": "e.g. ff 16 2",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "base64",
-  "description": "Encode text to Base64.",
-  "category": "utility",
-  "aliases": [
-   "b64",
-   "b64encode"
-  ],
-  "usage": "base64 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode base64",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "binary",
-  "description": "Encode text to binary.",
-  "category": "utility",
-  "aliases": [
-   "tobinary"
-  ],
-  "usage": "binary <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode binary",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "bmi",
-  "description": "Body mass index from weight (kg) and height (cm).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "bmi <kg> <cm>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math bmi",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "values",
-    "description": "weight in kg and height in cm",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "boldtext",
-  "description": "𝐁𝐨𝐥𝐝 unicode text that works anywhere.",
-  "category": "utility",
-  "aliases": [
-   "bolden"
-  ],
-  "usage": "boldtext <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts boldtext",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "bonk",
-  "description": "Fictional roleplay: bonk another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "bonk <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action bonk",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
- },
- {
   "name": "boosters",
   "description": "Members boosting this server.",
   "category": "utility",
@@ -1092,27 +755,6 @@
   ]
  },
  {
-  "name": "botinfo",
-  "description": "Display information about the INFERA bot.",
-  "category": "general",
-  "aliases": [
-   "info",
-   "stats",
-   "bi"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/botinfo",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "botnick",
   "description": "Set INFERA's display name in this server.",
   "category": "configuration",
@@ -1196,32 +838,6 @@
   "options": []
  },
  {
-  "name": "bubble",
-  "description": "Ⓑⓤⓑⓑⓛⓔ letters.",
-  "category": "utility",
-  "aliases": [
-   "circled"
-  ],
-  "usage": "bubble <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts bubble",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "buy",
   "description": "Buy an item from the server shop.",
   "category": "economy",
@@ -1240,30 +856,6 @@
    {
     "name": "item",
     "description": "Item name or ID",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "caesar",
-  "description": "Caesar cipher: shift letters by N.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "caesar <shift> <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode caesar",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -1437,33 +1029,6 @@
   ]
  },
  {
-  "name": "celsius",
-  "description": "Convert Celsius to Fahrenheit and Kelvin.",
-  "category": "utility",
-  "aliases": [
-   "c2f",
-   "ctof"
-  ],
-  "usage": "celsius <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert celsius",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "degrees",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "channelcount",
   "description": "Channels by type.",
   "category": "utility",
@@ -1535,80 +1100,6 @@
   ]
  },
  {
-  "name": "charcount",
-  "description": "Count characters, letters and spaces.",
-  "category": "utility",
-  "aliases": [
-   "chars",
-   "len"
-  ],
-  "usage": "charcount <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text charcount",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "charinfo",
-  "description": "Show the Unicode code points of characters.",
-  "category": "utility",
-  "aliases": [
-   "unicode",
-   "codepoint"
-  ],
-  "usage": "charinfo <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text charinfo",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "chatstarter",
-  "description": "A question to get the conversation going.",
-  "category": "fun",
-  "aliases": [
-   "icebreaker",
-   "convo"
-  ],
-  "usage": "chatstarter",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun chatstarter",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "choose",
   "description": "Choose one option from a list.",
   "category": "fun",
@@ -1627,54 +1118,6 @@
    {
     "name": "options",
     "description": "Comma-separated options",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "choosemany",
-  "description": "Pick N random items from a list.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "choosemany <count> <items…>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun choosemany",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "input",
-    "description": "count then items, e.g. 2 pizza tacos sushi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "circle",
-  "description": "Area and circumference of a circle from its radius.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "circle <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math circle",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "radius",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -1742,30 +1185,6 @@
     "description": "Store name (if the server has several)",
     "type": "string",
     "required": false
-   }
-  ]
- },
- {
-  "name": "clap",
-  "description": "Put 👏 between 👏 words.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "clap <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text clap",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
    }
   ]
  },
@@ -1841,32 +1260,6 @@
   ]
  },
  {
-  "name": "codeblock",
-  "description": "Wrap text in a code block (optionally with a language).",
-  "category": "utility",
-  "aliases": [
-   "code"
-  ],
-  "usage": "codeblock [language] <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text codeblock",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "coinflip",
   "description": "Bet currency on a coin flip.",
   "category": "economy_games",
@@ -1895,33 +1288,6 @@
     "description": "heads or tails",
     "type": "string",
     "required": false
-   }
-  ]
- },
- {
-  "name": "color",
-  "description": "Show a color in HEX, RGB and HSL.",
-  "category": "utility",
-  "aliases": [
-   "colour",
-   "hex"
-  ],
-  "usage": "color <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert color",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "color",
-    "description": "#RRGGBB or R G B",
-    "type": "string",
-    "required": true
    }
   ]
  },
@@ -2104,57 +1470,6 @@
   ]
  },
  {
-  "name": "cuddle",
-  "description": "Fictional roleplay: cuddle another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "cuddle <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action cuddle",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "cursive",
-  "description": "𝓒𝓾𝓻𝓼𝓲𝓿𝓮 script text.",
-  "category": "utility",
-  "aliases": [
-   "script",
-   "fancy"
-  ],
-  "usage": "cursive <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts cursive",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "daily",
   "description": "Claim your daily reward.",
   "category": "economy",
@@ -2208,60 +1523,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "datasize",
-  "description": "Convert data sizes (b, kb, mb, gb, tb, kib, mib, gib, mbit…).",
-  "category": "utility",
-  "aliases": [
-   "bytes",
-   "filesize"
-  ],
-  "usage": "datasize <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert datasize",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "daysuntil",
-  "description": "Days until (or since) a date.",
-  "category": "utility",
-  "aliases": [
-   "countdown",
-   "until"
-  ],
-  "usage": "daysuntil <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert daysuntil",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "date",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "deafen",
@@ -2429,33 +1690,6 @@
   ]
  },
  {
-  "name": "dicenotation",
-  "description": "Roll dice with notation like 2d20+5 or 4d6.",
-  "category": "utility",
-  "aliases": [
-   "rolldice",
-   "dnd"
-  ],
-  "usage": "dicenotation <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game dice",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "dice",
-    "description": "e.g. 2d20+5",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "disconnect",
   "description": "Disconnect a member from voice.",
   "category": "moderation",
@@ -2528,79 +1762,6 @@
     "description": "Discord user ID",
     "type": "string",
     "required": true
-   }
-  ]
- },
- {
-  "name": "dj",
-  "description": "Open the live DJ panel in this channel.",
-  "category": "music",
-  "aliases": [
-   "djpanel"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music dj",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "doublestruck",
-  "description": "𝔻𝕠𝕦𝕓𝕝𝕖-struck text.",
-  "category": "utility",
-  "aliases": [
-   "outline",
-   "blackboard"
-  ],
-  "usage": "doublestruck <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts doublestruck",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "drawcard",
-  "description": "Draw cards from a shuffled deck.",
-  "category": "fun",
-  "aliases": [
-   "card",
-   "cards"
-  ],
-  "usage": "drawcard [1-10]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game drawcard",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "amount",
-    "description": "1–10 cards",
-    "type": "integer",
-    "required": false
    }
   ]
  },
@@ -2687,33 +1848,6 @@
   "options": []
  },
  {
-  "name": "emojify",
-  "description": "Turn letters into 🇪 🇲 🇴 🇯 🇮.",
-  "category": "utility",
-  "aliases": [
-   "regional",
-   "bigletters"
-  ],
-  "usage": "emojify <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts emojify",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "emojiinfo",
   "description": "Info about a custom emoji.",
   "category": "utility",
@@ -2784,134 +1918,6 @@
   "options": []
  },
  {
-  "name": "factorial",
-  "description": "n! for whole numbers up to 500.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "factorial <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math factorial",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "number",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "factors",
-  "description": "Prime factorization of a whole number.",
-  "category": "utility",
-  "aliases": [
-   "factorize",
-   "primefactors"
-  ],
-  "usage": "factors <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math factors",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "number",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "fahrenheit",
-  "description": "Convert Fahrenheit to Celsius and Kelvin.",
-  "category": "utility",
-  "aliases": [
-   "f2c",
-   "ftoc"
-  ],
-  "usage": "fahrenheit <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert fahrenheit",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "degrees",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "fibonacci",
-  "description": "The Nth Fibonacci number (up to 1000).",
-  "category": "utility",
-  "aliases": [
-   "fib"
-  ],
-  "usage": "fibonacci <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math fibonacci",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "n",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "firstletters",
-  "description": "Keep only the first letter of each word.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "firstletters <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text firstletters",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "firstmessage",
   "description": "Link to the first message in this channel.",
   "category": "utility",
@@ -2926,49 +1932,6 @@
   "guildOnly": true,
   "slash": true,
   "slashPath": "/tools firstmessage",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "flipcoins",
-  "description": "Flip several coins at once.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "flipcoins [amount]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game flipcoins",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "amount",
-    "description": "1–1000 coins",
-    "type": "integer",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "fortune",
-  "description": "Open a fortune cookie. 🥠",
-  "category": "fun",
-  "aliases": [
-   "fortunecookie"
-  ],
-  "usage": "fortune",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun fortune",
   "module": null,
   "userPermissions": [],
   "botPermissions": [],
@@ -3017,32 +1980,6 @@
    {
     "name": "id",
     "description": "Giveaway ID",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "gcd",
-  "description": "Greatest common divisor of two or more whole numbers.",
-  "category": "utility",
-  "aliases": [
-   "hcf"
-  ],
-  "usage": "gcd <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math gcd",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -3288,58 +2225,6 @@
   ]
  },
  {
-  "name": "hexdecode",
-  "description": "Decode hexadecimal to text.",
-  "category": "utility",
-  "aliases": [
-   "fromhex"
-  ],
-  "usage": "hexdecode <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode hexdecode",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "hexencode",
-  "description": "Encode text to hexadecimal.",
-  "category": "utility",
-  "aliases": [
-   "tohex"
-  ],
-  "usage": "hexencode <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode hexencode",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "hide",
   "description": "Hide this channel from @everyone.",
   "category": "moderation",
@@ -3359,30 +2244,6 @@
    "ManageChannels"
   ],
   "options": []
- },
- {
-  "name": "highfive",
-  "description": "Fictional roleplay: highfive another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "highfive <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action highfive",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
  },
  {
   "name": "hoistrole",
@@ -3413,30 +2274,6 @@
   ]
  },
  {
-  "name": "hug",
-  "description": "Fictional roleplay: hug another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "hug <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action hug",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
- },
- {
   "name": "humans",
   "description": "Count humans, bots and online members.",
   "category": "utility",
@@ -3454,32 +2291,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "hypotenuse",
-  "description": "Hypotenuse of a right triangle from two sides.",
-  "category": "utility",
-  "aliases": [
-   "pythagoras"
-  ],
-  "usage": "hypotenuse <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math hypotenuse",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "sides",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "inrole",
@@ -3504,32 +2315,6 @@
     "name": "role",
     "description": "Role",
     "type": "role",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "interest",
-  "description": "Compound interest: principal, yearly rate %, years.",
-  "category": "utility",
-  "aliases": [
-   "compound"
-  ],
-  "usage": "interest <principal> <rate %> <years> [times per year]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math interest",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "values",
-    "description": "The text to use",
-    "type": "string",
     "required": true
    }
   ]
@@ -3644,58 +2429,6 @@
   ]
  },
  {
-  "name": "isprime",
-  "description": "Check whether a number is prime.",
-  "category": "utility",
-  "aliases": [
-   "prime"
-  ],
-  "usage": "isprime <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math prime",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "number",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "italictext",
-  "description": "𝐼𝑡𝑎𝑙𝑖𝑐 unicode text.",
-  "category": "utility",
-  "aliases": [
-   "italicize"
-  ],
-  "usage": "italictext <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts italictext",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "join",
   "description": "Make INFERA join your voice channel.",
   "category": "music",
@@ -3784,30 +2517,6 @@
   "options": []
  },
  {
-  "name": "kelvin",
-  "description": "Convert Kelvin to Celsius and Fahrenheit.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "kelvin <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert kelvin",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "kelvin",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "kick",
   "description": "Kick a member from the server.",
   "category": "moderation",
@@ -3868,30 +2577,6 @@
   ]
  },
  {
-  "name": "lcm",
-  "description": "Least common multiple of two or more whole numbers.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "lcm <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math lcm",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "leaderboard",
   "description": "Show the server XP leaderboard.",
   "category": "leveling",
@@ -3936,59 +2621,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "leet",
-  "description": "Turn text into 1337 5p34k.",
-  "category": "utility",
-  "aliases": [
-   "1337",
-   "leetspeak"
-  ],
-  "usage": "leet <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts leet",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "length",
-  "description": "Convert lengths (mm, cm, m, km, in, ft, yd, mi, nmi).",
-  "category": "utility",
-  "aliases": [
-   "distance"
-  ],
-  "usage": "length <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert length",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "levelreward",
@@ -4168,102 +2800,6 @@
   ]
  },
  {
-  "name": "loop",
-  "description": "Cycle loop: off → song → queue.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music loop",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "lorem",
-  "description": "Generate lorem ipsum filler (number of words).",
-  "category": "utility",
-  "aliases": [
-   "loremipsum",
-   "filler"
-  ],
-  "usage": "lorem [words]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text lorem",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "Optional input",
-    "type": "string",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "lovemeter",
-  "description": "How compatible are two names? (Just for fun, same names = same result.)",
-  "category": "utility",
-  "aliases": [
-   "lovecalc"
-  ],
-  "usage": "lovemeter <name> <name>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun lovemeter",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "names",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "lower",
-  "description": "Make text lowercase.",
-  "category": "utility",
-  "aliases": [
-   "lowercase"
-  ],
-  "usage": "lower <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text lower",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "massban",
   "description": "Ban multiple users by ID.",
   "category": "moderation",
@@ -4294,30 +2830,6 @@
     "description": "Reason",
     "type": "string",
     "required": false
-   }
-  ]
- },
- {
-  "name": "md5",
-  "description": "MD5 hash of text.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "md5 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode md5",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
    }
   ]
  },
@@ -4391,64 +2903,6 @@
     "name": "role",
     "description": "Role",
     "type": "role",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "minesweeper",
-  "description": "A minesweeper board made of spoilers.",
-  "category": "fun",
-  "aliases": [
-   "mines"
-  ],
-  "usage": "minesweeper [size 4-9] [mines]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game minesweeper",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "size",
-    "description": "4–9",
-    "type": "integer",
-    "required": false
-   },
-   {
-    "name": "mines",
-    "description": "Number of mines",
-    "type": "integer",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "mock",
-  "description": "mOcKiNg SpOnGeBoB text.",
-  "category": "utility",
-  "aliases": [
-   "spongebob"
-  ],
-  "usage": "mock <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text mock",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
     "required": true
    }
   ]
@@ -4566,33 +3020,6 @@
   "options": []
  },
  {
-  "name": "monospace",
-  "description": "𝚖𝚘𝚗𝚘𝚜𝚙𝚊𝚌𝚎 unicode text.",
-  "category": "utility",
-  "aliases": [
-   "mono",
-   "typewriter"
-  ],
-  "usage": "monospace <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts monospace",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "monthly",
   "description": "Claim your monthly reward.",
   "category": "economy",
@@ -4608,32 +3035,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "morse",
-  "description": "Encode text to Morse code.",
-  "category": "utility",
-  "aliases": [
-   "morseencode"
-  ],
-  "usage": "morse <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode morse",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "move",
@@ -4696,51 +3097,6 @@
     "required": true
    }
   ]
- },
- {
-  "name": "nato",
-  "description": "Spell text with the NATO alphabet.",
-  "category": "utility",
-  "aliases": [
-   "phonetic"
-  ],
-  "usage": "nato <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode nato",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "neverhaveiever",
-  "description": "A 'never have I ever' prompt.",
-  "category": "fun",
-  "aliases": [
-   "nhie"
-  ],
-  "usage": "neverhaveiever",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game nhie",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "newaccounts",
@@ -4878,32 +3234,6 @@
   ]
  },
  {
-  "name": "nospaces",
-  "description": "Remove all spaces.",
-  "category": "utility",
-  "aliases": [
-   "removespaces"
-  ],
-  "usage": "nospaces <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text nospaces",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "nowplaying",
   "description": "Show the song that's playing.",
   "category": "music",
@@ -4980,81 +3310,6 @@
   "options": []
  },
  {
-  "name": "palindrome",
-  "description": "Check if text is a palindrome.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "palindrome <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text palindrome",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "password",
-  "description": "Generate a strong random password (sent privately in DMs if used in a server).",
-  "category": "utility",
-  "aliases": [
-   "passgen",
-   "genpass"
-  ],
-  "usage": "password [length]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode password",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "Optional input",
-    "type": "string",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "pat",
-  "description": "Fictional roleplay: pat another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "pat <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action pat",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
- },
- {
   "name": "pause",
   "description": "Pause the music.",
   "category": "music",
@@ -5104,59 +3359,6 @@
   ]
  },
  {
-  "name": "percent",
-  "description": "What is X% of Y, and what % X is of Y.",
-  "category": "utility",
-  "aliases": [
-   "percentage",
-   "pct"
-  ],
-  "usage": "percent <x> <y>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math percent",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "percentchange",
-  "description": "Percentage change from one value to another.",
-  "category": "utility",
-  "aliases": [
-   "pctchange"
-  ],
-  "usage": "percentchange <from> <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math change",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "permissions",
   "description": "Show the permissions a member holds.",
   "category": "general",
@@ -5181,52 +3383,6 @@
     "required": false
    }
   ]
- },
- {
-  "name": "piglatin",
-  "description": "Translate to Pig Latin.",
-  "category": "utility",
-  "aliases": [
-   "pig"
-  ],
-  "usage": "piglatin <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode piglatin",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "ping",
-  "description": "Check the bot's gateway and round-trip latency.",
-  "category": "general",
-  "aliases": [
-   "latency",
-   "pg"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/ping",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "play",
@@ -5273,33 +3429,6 @@
    {
     "name": "question",
     "description": "Poll question",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "power",
-  "description": "Raise a number to a power.",
-  "category": "utility",
-  "aliases": [
-   "pow",
-   "exponent"
-  ],
-  "usage": "power <base> <exponent>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math power",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "numbers",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -5699,85 +3828,6 @@
   "options": []
  },
  {
-  "name": "randomemoji",
-  "description": "A random custom emoji from this server.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "randomemoji",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/fun randomemoji",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "randomint",
-  "description": "A random whole number between two values.",
-  "category": "utility",
-  "aliases": [
-   "rng"
-  ],
-  "usage": "randomint [min] [max]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math random",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "range",
-    "description": "Optional input",
-    "type": "string",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "randomletter",
-  "description": "A random letter (great for word games).",
-  "category": "fun",
-  "aliases": [],
-  "usage": "randomletter",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun randomletter",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "randommember",
-  "description": "Pick a random member of this server.",
-  "category": "fun",
-  "aliases": [
-   "randomuser"
-  ],
-  "usage": "randommember",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/fun randommember",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
   "name": "randomnumber",
   "description": "Generate a random number in a range.",
   "category": "fun",
@@ -6061,30 +4111,6 @@
   ]
  },
  {
-  "name": "repeattext",
-  "description": "Repeat text N times (max 2000 characters).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "repeattext <times> <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text repeattext",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "resetlevels",
   "description": "Reset XP for a member or the whole server.",
   "category": "leveling",
@@ -6154,33 +4180,6 @@
   "options": []
  },
  {
-  "name": "reverse",
-  "description": "Reverse text.",
-  "category": "utility",
-  "aliases": [
-   "backwards",
-   "rev"
-  ],
-  "usage": "reverse <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text reverse",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "richest",
   "description": "Show the server's richest members.",
   "category": "economy",
@@ -6205,23 +4204,6 @@
     "required": false
    }
   ]
- },
- {
-  "name": "riddle",
-  "description": "A riddle with the answer hidden in a spoiler.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "riddle",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game riddle",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "roast",
@@ -6728,99 +4710,6 @@
   ]
  },
  {
-  "name": "rollstats",
-  "description": "Roll tabletop RPG stats (4d6, drop the lowest, six times).",
-  "category": "fun",
-  "aliases": [
-   "dndstats"
-  ],
-  "usage": "rollstats",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game rollstats",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "roman",
-  "description": "Convert between numbers and Roman numerals.",
-  "category": "utility",
-  "aliases": [
-   "romannumeral"
-  ],
-  "usage": "roman <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math roman",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "value",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "rot13",
-  "description": "ROT13 a message (run it again to decode).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "rot13 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode rot13",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "round",
-  "description": "Round a number to N decimals.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "round <number> [decimals]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math round",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "values",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "rps",
   "description": "Play rock-paper-scissors against INFERA.",
   "category": "fun",
@@ -6843,64 +4732,6 @@
     "required": true
    }
   ]
- },
- {
-  "name": "rpsls",
-  "description": "Rock, paper, scissors, lizard, Spock.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "rpsls <rock|paper|scissors|lizard|spock>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game rpsls",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "choice",
-    "description": "Your pick",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "savedsongs",
-  "description": "List your saved songs (play them from the DJ panel).",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music saved",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "savesong",
-  "description": "Save the song that's playing to your saved songs.",
-  "category": "music",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music save",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
  },
  {
   "name": "say",
@@ -7349,80 +5180,6 @@
   ]
  },
  {
-  "name": "sha1",
-  "description": "SHA-1 hash of text.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "sha1 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode sha1",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "sha256",
-  "description": "SHA-256 hash of text.",
-  "category": "utility",
-  "aliases": [
-   "hash"
-  ],
-  "usage": "sha256 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode sha256",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "sha512",
-  "description": "SHA-512 hash of text.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "sha512 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode sha512",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "ship",
   "description": "Measure the compatibility of two members.",
   "category": "fun",
@@ -7470,77 +5227,6 @@
   "options": []
  },
  {
-  "name": "shuffle",
-  "description": "Shuffle a list of items.",
-  "category": "fun",
-  "aliases": [
-   "randomorder"
-  ],
-  "usage": "shuffle <items…>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun shuffle",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "items",
-    "description": "Items separated by commas or spaces",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "shufflequeue",
-  "description": "Shuffle the music queue.",
-  "category": "music",
-  "aliases": [
-   "sq"
-  ],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/music shuffle",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "shufflewords",
-  "description": "Shuffle the order of words.",
-  "category": "utility",
-  "aliases": [
-   "scramblewords"
-  ],
-  "usage": "shufflewords <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text shufflewords",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "skip",
   "description": "Skip to the next song.",
   "category": "music",
@@ -7558,30 +5244,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "slap",
-  "description": "Fictional roleplay: slap another user.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "slap <@user>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/action slap",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "user",
-    "description": "Target user",
-    "type": "user",
-    "required": true
-   }
-  ]
  },
  {
   "name": "slots",
@@ -7666,58 +5328,6 @@
   ]
  },
  {
-  "name": "slugify",
-  "description": "Make a URL slug.",
-  "category": "utility",
-  "aliases": [
-   "slug"
-  ],
-  "usage": "slugify <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text slugify",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "smallcaps",
-  "description": "Sᴍᴀʟʟ ᴄᴀᴘs text.",
-  "category": "utility",
-  "aliases": [
-   "tinycaps"
-  ],
-  "usage": "smallcaps <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts smallcaps",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "snipe",
   "description": "Show the last deleted message in this channel (kept 15 minutes).",
   "category": "utility",
@@ -7735,33 +5345,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "snowflake",
-  "description": "When a Discord ID (snowflake) was created.",
-  "category": "utility",
-  "aliases": [
-   "idtime",
-   "snowflakeinfo"
-  ],
-  "usage": "snowflake <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert snowflake",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "id",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "softban",
@@ -7798,56 +5381,6 @@
   ]
  },
  {
-  "name": "sortwords",
-  "description": "Sort words alphabetically.",
-  "category": "utility",
-  "aliases": [
-   "alphabetize"
-  ],
-  "usage": "sortwords <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text sortwords",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "speed",
-  "description": "Convert speeds (m/s, km/h, mph, knots, ft/s).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "speed <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert speed",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "splash",
   "description": "This server's invite splash image.",
   "category": "utility",
@@ -7863,58 +5396,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "spoilerall",
-  "description": "||Spoiler|| ||every|| ||character||.",
-  "category": "utility",
-  "aliases": [
-   "spoilerchars"
-  ],
-  "usage": "spoilerall <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts spoilerall",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "sqrt",
-  "description": "Square root (and cube root) of a number.",
-  "category": "utility",
-  "aliases": [
-   "root"
-  ],
-  "usage": "sqrt <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math sqrt",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "number",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "stealemoji",
@@ -8078,32 +5559,6 @@
   ]
  },
  {
-  "name": "strike",
-  "description": "S̶t̶r̶i̶k̶e̶ through text with unicode.",
-  "category": "utility",
-  "aliases": [
-   "strikethrough"
-  ],
-  "usage": "strike <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts strike",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "suggest",
   "description": "Submit a suggestion for this server.",
   "category": "community",
@@ -8218,33 +5673,6 @@
   ]
  },
  {
-  "name": "superscript",
-  "description": "ˢᵘᵖᵉʳˢᶜʳⁱᵖᵗ text.",
-  "category": "utility",
-  "aliases": [
-   "tiny",
-   "sup"
-  ],
-  "usage": "superscript <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts superscript",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "support",
   "description": "Join the INFERA support server.",
   "category": "general",
@@ -8263,64 +5691,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "swapcase",
-  "description": "sWAP the case of every letter.",
-  "category": "utility",
-  "aliases": [
-   "invertcase"
-  ],
-  "usage": "swapcase <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text swapcase",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "teams",
-  "description": "Split names into random teams.",
-  "category": "fun",
-  "aliases": [
-   "splitteams"
-  ],
-  "usage": "teams <count> <names…>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/game teams",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "count",
-    "description": "Number of teams",
-    "type": "integer",
-    "required": true
-   },
-   {
-    "name": "names",
-    "description": "Names separated by spaces or commas",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "tempban",
@@ -8658,60 +6028,6 @@
   ]
  },
  {
-  "name": "timeconvert",
-  "description": "Convert time units (ms, s, min, h, d, week, month, year).",
-  "category": "utility",
-  "aliases": [
-   "timeunits"
-  ],
-  "usage": "timeconvert <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert timeconvert",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "timein",
-  "description": "Current time in a timezone (IANA name, e.g. Europe/Berlin).",
-  "category": "utility",
-  "aliases": [
-   "time",
-   "tz",
-   "worldtime"
-  ],
-  "usage": "timein <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert timein",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "timezone",
-    "description": "IANA timezone, e.g. Europe/Berlin",
-    "type": "string",
-    "required": false
-   }
-  ]
- },
- {
   "name": "timeout",
   "description": "Time out a member.",
   "category": "moderation",
@@ -8921,58 +6237,6 @@
   ]
  },
  {
-  "name": "tip",
-  "description": "Split a bill with tip.",
-  "category": "utility",
-  "aliases": [
-   "splitbill"
-  ],
-  "usage": "tip <bill> [tip %] [people]",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/math tip",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "values",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "titlecase",
-  "description": "Capitalize Each Word.",
-  "category": "utility",
-  "aliases": [
-   "title"
-  ],
-  "usage": "titlecase <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text titlecase",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "topic",
   "description": "Show a channel's topic.",
   "category": "utility",
@@ -9097,59 +6361,6 @@
   ]
  },
  {
-  "name": "unbase64",
-  "description": "Decode Base64 to text.",
-  "category": "utility",
-  "aliases": [
-   "b64decode",
-   "frombase64"
-  ],
-  "usage": "unbase64 <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode unbase64",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "unbinary",
-  "description": "Decode binary to text.",
-  "category": "utility",
-  "aliases": [
-   "frombinary"
-  ],
-  "usage": "unbinary <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode unbinary",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "undeafen",
   "description": "Remove a server deafen.",
   "category": "moderation",
@@ -9178,32 +6389,6 @@
   ]
  },
  {
-  "name": "underlinetext",
-  "description": "U̲n̲d̲e̲r̲l̲i̲n̲e̲ text with unicode.",
-  "category": "utility",
-  "aliases": [
-   "underscore"
-  ],
-  "usage": "underlinetext <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts underlinetext",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "unhide",
   "description": "Make this channel visible to @everyone.",
   "category": "moderation",
@@ -9223,59 +6408,6 @@
    "ManageChannels"
   ],
   "options": []
- },
- {
-  "name": "uniquewords",
-  "description": "Remove duplicate words.",
-  "category": "utility",
-  "aliases": [
-   "dedupe"
-  ],
-  "usage": "uniquewords <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text uniquewords",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "unix",
-  "description": "Convert a Unix timestamp to a date, or a date to Unix.",
-  "category": "utility",
-  "aliases": [
-   "epoch",
-   "unixtime"
-  ],
-  "usage": "unix <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert unix",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "value",
-    "description": "Unix seconds, a date, or now",
-    "type": "string",
-    "required": false
-   }
-  ]
  },
  {
   "name": "unlock",
@@ -9341,32 +6473,6 @@
    "ManageChannels"
   ],
   "options": []
- },
- {
-  "name": "unmorse",
-  "description": "Decode Morse code (use / between words).",
-  "category": "utility",
-  "aliases": [
-   "morsedecode"
-  ],
-  "usage": "unmorse <.... ..>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode unmorse",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "unstick",
@@ -9451,125 +6557,6 @@
   ]
  },
  {
-  "name": "upper",
-  "description": "Make text UPPERCASE.",
-  "category": "utility",
-  "aliases": [
-   "uppercase",
-   "caps"
-  ],
-  "usage": "upper <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text upper",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "upsidedown",
-  "description": "uʍop ǝpısdn text.",
-  "category": "utility",
-  "aliases": [
-   "flip",
-   "flipped"
-  ],
-  "usage": "upsidedown <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts upsidedown",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "uptime",
-  "description": "Show how long the bot has been online.",
-  "category": "general",
-  "aliases": [],
-  "usage": null,
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 3000,
-  "guildOnly": true,
-  "slash": true,
-  "slashPath": "/uptime",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": []
- },
- {
-  "name": "urldecode",
-  "description": "Decode URL-encoded text.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "urldecode <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode urldecode",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "urlencode",
-  "description": "URL-encode text.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "urlencode <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode urlencode",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "user",
   "description": "Look up any Discord user by mention or ID, even outside this server.",
   "category": "general",
@@ -9619,32 +6606,6 @@
     "name": "member",
     "description": "Member to inspect",
     "type": "member",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "uuid",
-  "description": "Generate a random UUID.",
-  "category": "utility",
-  "aliases": [
-   "guid"
-  ],
-  "usage": "uuid",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/encode uuid",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "Optional input",
-    "type": "string",
     "required": false
    }
   ]
@@ -9748,34 +6709,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "vaporwave",
-  "description": "Ｗｉｄｅ　ａｅｓｔｈｅｔｉｃ text.",
-  "category": "utility",
-  "aliases": [
-   "aesthetic",
-   "wide",
-   "fullwidth"
-  ],
-  "usage": "vaporwave <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts vaporwave",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "vcdisconnectall",
@@ -9950,30 +6883,6 @@
   ]
  },
  {
-  "name": "volume",
-  "description": "Convert volumes (ml, l, tsp, tbsp, cup, pt, qt, gal…).",
-  "category": "utility",
-  "aliases": [],
-  "usage": "volume <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert volume",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
   "name": "vote",
   "description": "Quick yes/no vote with reactions.",
   "category": "utility",
@@ -9994,30 +6903,6 @@
    {
     "name": "question",
     "description": "The question",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "vowels",
-  "description": "Count vowels and consonants.",
-  "category": "utility",
-  "aliases": [],
-  "usage": "vowels <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text vowels",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -10099,32 +6984,6 @@
   "userPermissions": [],
   "botPermissions": [],
   "options": []
- },
- {
-  "name": "weight",
-  "description": "Convert weights (mg, g, kg, t, oz, lb, st).",
-  "category": "utility",
-  "aliases": [
-   "mass"
-  ],
-  "usage": "weight <value> <from> to <to>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/convert weight",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "conversion",
-    "description": "e.g. 5 km to mi",
-    "type": "string",
-    "required": true
-   }
-  ]
  },
  {
   "name": "welcome",
@@ -10218,59 +7077,6 @@
    {
     "name": "amount",
     "description": "Amount or all",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "wordcount",
-  "description": "Count words, sentences and reading time.",
-  "category": "utility",
-  "aliases": [
-   "words",
-   "wc"
-  ],
-  "usage": "wordcount <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text wordcount",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "wordfreq",
-  "description": "Most used words in a text.",
-  "category": "utility",
-  "aliases": [
-   "frequency"
-  ],
-  "usage": "wordfreq <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/text wordfreq",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }
@@ -10522,57 +7328,6 @@
    {
     "name": "state",
     "description": "on or off",
-    "type": "string",
-    "required": true
-   }
-  ]
- },
- {
-  "name": "yesno",
-  "description": "Ask a yes/no question and get an answer.",
-  "category": "fun",
-  "aliases": [],
-  "usage": "yesno <question>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2500,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fun yesno",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "question",
-    "description": "Your question",
-    "type": "string",
-    "required": false
-   }
-  ]
- },
- {
-  "name": "zalgo",
-  "description": "Z̷͖a̸͓l̴̠g̵̹o̷̙ glitch text.",
-  "category": "utility",
-  "aliases": [
-   "glitch",
-   "cursed"
-  ],
-  "usage": "zalgo <text>",
-  "examples": [],
-  "level": 0,
-  "cooldownMs": 2000,
-  "guildOnly": false,
-  "slash": true,
-  "slashPath": "/fonts zalgo",
-  "module": null,
-  "userPermissions": [],
-  "botPermissions": [],
-  "options": [
-   {
-    "name": "text",
-    "description": "The text to use",
     "type": "string",
     "required": true
    }

@@ -27,6 +27,20 @@ export interface ReleaseNote {
 
 export const RELEASES: ReleaseNote[] = [
   {
+    version: "2026.12.27-1",
+    date: "2026-12-27",
+    title: "Leaner command list",
+    summary: "INFERA now focuses on moderation, security, Roblox, community and server tools.",
+    features: [
+      "Removed the bot status commands (ping, uptime, botinfo).",
+      "Removed extra music controls (dj, savesong, savedsongs, loop, shufflequeue). Playback commands stay.",
+      "Removed the text, font, encoding, math and conversion tools, action GIFs and filler fun commands.",
+      "Kept every moderation, security and Roblox command, plus avatar/banner grabbers, server info and the info tools.",
+    ],
+    downtime: "The bot restarts for about a minute.",
+    major: false,
+  },
+  {
     version: "2026.11.30-9",
     date: "2026-11-30",
     title: "INFERA in group chats",
