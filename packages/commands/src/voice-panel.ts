@@ -1,7 +1,12 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } from "discord.js";
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, type MessageCreateOptions } from "discord.js";
+import { toComponentsV2 } from "@infera/shared";
 
-/** Control panel for join-to-create voice channels (buttons handled by the bot). */
-export function voicePanel(lobbyId?: string | null) {
+/**
+ * Control panel for join-to-create voice channels (buttons handled by the bot).
+ * Sent as a Components V2 panel with the buttons inside it. V2 messages can't
+ * have `content`, so text above the panel goes in `intro`.
+ */
+export function voicePanel(lobbyId?: string | null, intro?: string): MessageCreateOptions {
   const embed = new EmbedBuilder()
     .setColor(0xd6d6db)
     .setTitle("🔊 Voice channel controls")
@@ -28,5 +33,6 @@ export function voicePanel(lobbyId?: string | null) {
     new ActionRowBuilder<ButtonBuilder>().addComponents(button("limit", "Limit", "👥"), button("rename", "Rename", "✏️"), button("kick", "Kick", "👢"), button("permit", "Permit", "✅")),
     new ActionRowBuilder<ButtonBuilder>().addComponents(button("claim", "Claim", "👑"), button("transfer", "Transfer", "🔁"), button("delete", "Delete", "🗑️", ButtonStyle.Danger)),
   ];
-  return { embeds: [embed], components: rows };
+  const classic = { ...(intro ? { content: intro } : {}), embeds: [embed], components: rows };
+  return (toComponentsV2(classic) as MessageCreateOptions | null) ?? classic;
 }
